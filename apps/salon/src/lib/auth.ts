@@ -238,7 +238,41 @@ export const authConfig: NextAuthConfig = {
             }
           }
 
-          if (!user || !user.password) {
+          if (!user) {
+            // Bootstrap mode: if user not found and credentials match bootstrap env vars,
+            // create the admin user on first login
+            const bootstrapEmail = process.env.BOOTSTRAP_ADMIN_EMAIL;
+            const bootstrapPassword = process.env.BOOTSTRAP_ADMIN_PASSWORD;
+            const bootstrapName = process.env.BOOTSTRAP_ADMIN_NAME || 'Admin';
+
+            if (bootstrapEmail && bootstrapPassword && email === bootstrapEmail && password === bootstrapPassword) {
+              console.log('[Auth Bootstrap] Creating first admin user:', email);
+              const hashedPassword = await (async () => {
+                const { hash } = await import('bcryptjs');
+                return hash(password, 10);
+              })();
+
+              const newUser = await prisma.user.create({
+                data: {
+                  email,
+                  name: bootstrapName,
+                  password: hashedPassword,
+                  role: 'ADMIN',
+                },
+              });
+
+              return {
+                id: newUser.id,
+                email: newUser.email,
+                name: newUser.name,
+                role: newUser.role,
+                telegramId: newUser.telegramId
+              } as User;
+            }
+            return null;
+          }
+
+          if (!user.password) {
             return null;
           }
 

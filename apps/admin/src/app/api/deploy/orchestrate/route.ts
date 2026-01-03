@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { setupTenantDatabase, validateSupabaseCredentials } from '@/lib/supabase-api';
-import { getTenantClient, disconnectTenantClient } from '@/lib/tenant-client';
 import { sendWelcomeEmail } from '@/lib/email';
 import { generatePassword } from '@/lib/utils';
 import { VercelAPI } from '@/lib/vercel-api';
@@ -102,32 +101,15 @@ export async function POST(request: NextRequest) {
       logs.push('⚠️ Skipping migrations - will be executed by Vercel during first deployment');
       logs.push('ℹ️ Salon app will run `prisma db push` or `prisma migrate deploy` in build step');
 
-      // Step 4: Create admin user in tenant database
-      logs.push('Creating admin user...');
+      // Step 4: Admin user will be created automatically on first login
+      // salon app has bootstrap mode enabled - first login with correct credentials
+      // will create admin user in tenant database
+      logs.push('ℹ️ Admin user will be created automatically on first login to salon app');
+      logs.push(`ℹ️ Login with email: ${company.adminEmail}`);
+      logs.push(`ℹ️ Password: Will be provided separately`);
+      
+      // Generate temp password for reference (not stored in DB until salon creates user)
       const adminPassword = generatePassword(16);
-      const passwordHash = await bcrypt.hash(adminPassword, 10);
-
-      const tenantClient = getTenantClient(databaseSetup.connectionString, company.slug);
-
-      // First, create User in tenant database
-      const adminUser = await tenantClient.user.create({
-        data: {
-          email: company.adminEmail,
-          name: company.adminName,
-          password: passwordHash,
-          role: 'ADMIN',
-        },
-      });
-
-      logs.push(`✅ Admin user created: ${company.adminEmail}`);
-
-      // Save temp password to company record
-      await prisma.company.update({
-        where: { id: companyId },
-        data: {
-          tempAdminPassword: adminPassword,
-        },
-      });
 
       // Step 5: Deploy to Vercel (обязательно)
       logs.push('Deploying to Vercel...');
@@ -218,6 +200,24 @@ export async function POST(request: NextRequest) {
               type: 'plain' as const,
               target: ['production', 'preview', 'development'] as const,
             },
+            {
+              key: 'BOOTSTRAP_ADMIN_EMAIL',
+              value: company.adminEmail,
+              type: 'encrypted' as const,
+              target: ['production', 'preview', 'development'] as const,
+            },
+            {
+              key: 'BOOTSTRAP_ADMIN_PASSWORD',
+              value: adminPassword,
+              type: 'encrypted' as const,
+              target: ['production', 'preview', 'development'] as const,
+            },
+            {
+              key: 'BOOTSTRAP_ADMIN_NAME',
+              value: company.adminName,
+              type: 'encrypted' as const,
+              target: ['production', 'preview', 'development'] as const,
+            },
           ];
 
           // Get existing env vars and remove conflicts
@@ -296,9 +296,6 @@ export async function POST(request: NextRequest) {
 
       logs.push(`[${new Date().toISOString()}] Deployment completed successfully!`);
 
-      // Disconnect tenant client
-      await disconnectTenantClient(company.slug);
-
       return NextResponse.json({
         success: true,
         deploymentId,
@@ -317,9 +314,6 @@ export async function POST(request: NextRequest) {
           deploymentStatus: 'FAILED',
         },
       });
-
-      // Disconnect tenant client
-      await disconnectTenantClient(company.slug);
 
       return NextResponse.json(
         {
