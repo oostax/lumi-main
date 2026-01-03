@@ -3,7 +3,7 @@
  * Creates isolated Prisma clients for each company's tenant database
  */
 
-import { PrismaClient } from '@prisma/client';
+import { PrismaClient } from '@/generated/client';
 
 // Cache for tenant clients to avoid recreating them
 const tenantClients = new Map<string, PrismaClient>();
