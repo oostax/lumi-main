@@ -10,9 +10,9 @@ const prisma = new PrismaClient();
 async function main() {
   console.log("🌱 Starting seed...");
 
-  const email = "admin@lumi.local";
-  const password = "TestPassword123!";
-  const name = "Lumi Admin";
+  const email = process.env.SEED_ADMIN_EMAIL ?? "admin@lumi.local";
+  const password = process.env.SEED_ADMIN_PASSWORD ?? "TestPassword123!";
+  const name = process.env.SEED_ADMIN_NAME ?? "Lumi Admin";
 
   const existingUser = await prisma.user.findUnique({
     where: { email },

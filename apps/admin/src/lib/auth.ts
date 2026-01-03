@@ -19,6 +19,10 @@ const NEXTAUTH_SECRET = (() => {
   return secret;
 })();
 
+const BOOTSTRAP_ADMIN_EMAIL = process.env.BOOTSTRAP_ADMIN_EMAIL;
+const BOOTSTRAP_ADMIN_PASSWORD = process.env.BOOTSTRAP_ADMIN_PASSWORD;
+const BOOTSTRAP_ADMIN_NAME = process.env.BOOTSTRAP_ADMIN_NAME ?? "Lumi Admin";
+
 export const authConfig: NextAuthConfig = {
   adapter: PrismaAdapter(prisma as any) as any,
   session: {
@@ -40,31 +44,59 @@ export const authConfig: NextAuthConfig = {
           return null;
         }
 
+        const email = credentials.email as string;
+        const password = credentials.password as string;
+
         const user = await prisma.user.findUnique({
           where: {
-            email: credentials.email as string,
+            email,
           },
         });
 
-        if (!user) {
-          return null;
+        // 1) Обычная авторизация для существующего пользователя
+        if (user) {
+          const isPasswordValid = await bcrypt.compare(password, user.password);
+
+          if (!isPasswordValid) {
+            return null;
+          }
+
+          return {
+            id: user.id,
+            email: user.email,
+            name: user.name,
+            role: user.role,
+          };
         }
 
-        const isPasswordValid = await bcrypt.compare(
-          credentials.password as string,
-          user.password
-        );
+        // 2) Bootstrap-режим: создание первого админа из переменных окружения
+        if (
+          BOOTSTRAP_ADMIN_EMAIL &&
+          BOOTSTRAP_ADMIN_PASSWORD &&
+          email === BOOTSTRAP_ADMIN_EMAIL &&
+          password === BOOTSTRAP_ADMIN_PASSWORD
+        ) {
+          const hashedPassword = await bcrypt.hash(password, 10);
 
-        if (!isPasswordValid) {
-          return null;
+          const newUser = await prisma.user.create({
+            data: {
+              email: BOOTSTRAP_ADMIN_EMAIL,
+              password: hashedPassword,
+              name: BOOTSTRAP_ADMIN_NAME,
+              role: "ADMIN",
+            },
+          });
+
+          return {
+            id: newUser.id,
+            email: newUser.email,
+            name: newUser.name,
+            role: newUser.role,
+          };
         }
 
-        return {
-          id: user.id,
-          email: user.email,
-          name: user.name,
-          role: user.role,
-        };
+        // 3) Никаких совпадений — не пускаем
+        return null;
       },
     }),
   ],
