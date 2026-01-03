@@ -1,6 +1,6 @@
 import dotenv from "dotenv";
 import path from "path";
-import { PrismaClient } from "@prisma/client";
+import { PrismaClient } from "../src/generated/client";
 import bcrypt from "bcryptjs";
 
 dotenv.config({ path: path.join(__dirname, "..", ".env") });
