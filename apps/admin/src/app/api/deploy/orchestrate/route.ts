@@ -138,17 +138,19 @@ export async function POST(request: NextRequest) {
         },
       });
 
-      // Step 5: Deploy to Vercel
+      // Step 5: Deploy to Vercel (обязательно)
       logs.push('Deploying to Vercel...');
 
-      // Vercel токен и teamId всегда берём только у компании/из формы
+      // Vercel токен и teamId: либо из формы, либо сохранённые у компании
       const vercelTokenToUse = vercelToken || company.vercelToken || undefined;
       const vercelTeamIdToUse = vercelTeamId || company.vercelTeamId || undefined;
 
+      if (!vercelTokenToUse) {
+        throw new Error('Vercel token is required for deployment. Заполните Vercel Access Token в мастере развертывания.');
+      }
+
       // Если есть токен Vercel — по умолчанию считаем, что URL будет на Vercel
-      let deploymentUrl = vercelTokenToUse
-        ? `https://${company.slug}.vercel.app`
-        : `${process.env.SALON_APP_URL || 'https://salon.example.com'}/${company.slug}`;
+      let deploymentUrl = `https://${company.slug}.vercel.app`;
 
       let vercelProjectIdToStore = company.vercelProjectId;
       
@@ -262,10 +264,8 @@ export async function POST(request: NextRequest) {
       } catch (vercelError) {
         const message = vercelError instanceof Error ? vercelError.message : String(vercelError);
         logs.push(`❌ Vercel deployment error: ${message}`);
-        // Если пользователь явно дал токен, считаем ошибку критичной и валим деплой
-        if (vercelTokenToUse) {
-          throw new Error(`Vercel deployment failed: ${message}`);
-        }
+        // Для админки деплой без Vercel не имеет смысла — любая ошибка критична
+        throw new Error(`Vercel deployment failed: ${message}`);
       }
 
       // Step 6: Update final deployment status

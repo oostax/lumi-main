@@ -100,21 +100,23 @@ export default function DeploymentPage() {
     {
       id: "vercel-config",
       title: "Vercel конфигурация",
-      description: "Опциональные Vercel данные",
+      description: "Vercel данные для прод-раскатки салон-приложения",
       fields: [
         {
           name: "vercelToken",
-          label: "Vercel Access Token (опционально)",
+          label: "Vercel Access Token *",
           type: "password",
           placeholder: "vercel_xxxxxxxxxxxxx",
-          description: "Оставьте пустым для тестирования без пока",
+          required: true,
+          description:
+            "Обязательный персональный токен Vercel (Account Settings → Tokens). Используется только для этой панели.",
         },
         {
           name: "vercelTeamId",
           label: "Team ID (опционально)",
           type: "text",
           placeholder: "team_xxxxxxxxxxxxx",
-          description: "Если используете тим или организацию",
+          description: "Если используете команду или организацию в Vercel.",
         },
       ],
     },

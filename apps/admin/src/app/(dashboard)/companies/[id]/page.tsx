@@ -13,6 +13,7 @@ import { PlanBadge } from "@/components/plan-badge";
 import { formatDateTime } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { prisma } from "@/lib/prisma";
+import { CompanyActions } from "./CompanyActions";
 
 async function getCompany(id: string) {
   try {
@@ -53,12 +54,7 @@ export default async function CompanyDetailsPage({
               Детальная информация о компании
             </p>
           </div>
-          <div className="flex gap-2">
-            <Link href={`/companies/${company.id}/edit`}>
-              <Button variant="outline">Редактировать</Button>
-            </Link>
-            <Button variant="destructive">Удалить</Button>
-          </div>
+          <CompanyActions companyId={company.id} />
         </div>
       </div>
 
