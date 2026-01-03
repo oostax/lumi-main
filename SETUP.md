@@ -51,14 +51,15 @@ git branch -M main
 git push -u origin main
 ```
 
-## Шаг 2: Neon Database Setup (15 мин)
+## Шаг 2: Supabase Database Setup (15 мин)
 
 ### 2.1 Создать admin database
 
 ```bash
-# Перейти на https://console.neon.tech
-# Создать проект "lumi-admin"
-# Скопировать connection string
+# Перейти на https://supabase.com/dashboard
+# Создать project "lumi-admin"
+# Settings → Database → Connection string → URI
+# Скопировать (выбрать "PostgreSQL" если спросит)
 ```
 
 ### 2.2 Добавить в .env
@@ -70,9 +71,10 @@ cd /Users/sergey/Desktop/projects/main_lumi/apps/admin
 cp .env.example .env
 
 # Добавить в .env:
-DATABASE_URL="postgresql://..." # Скопировать из Neon
-NEON_API_KEY="neon_xxxxx"  # Из https://console.neon.tech/settings/api-keys
-NEON_PROJECT_ID="project-id"  # Из Neon dashboard
+DATABASE_URL="postgresql://..." # Скопировать из Supabase
+SUPABASE_URL="https://xxxxx.supabase.co"  # Из https://supabase.com/dashboard
+SUPABASE_ANON_KEY="eyJxxxxx"  # Из Project Settings → API
+SUPABASE_SERVICE_KEY="eyJxxxxx"  # Secret key из Project Settings
 ```
 
 ### 2.3 Инициализировать schema
@@ -104,8 +106,9 @@ pnpm db:seed   # Заполнить тестовыми данными
 DATABASE_URL=postgresql://...
 NEXTAUTH_SECRET=<generate: openssl rand -base64 32>
 NEXTAUTH_URL=https://lumi-admin-*.vercel.app
-NEON_API_KEY=neon_xxxxx
-NEON_PROJECT_ID=project-id
+SUPABASE_URL=https://xxxxx.supabase.co
+SUPABASE_ANON_KEY=eyJxxxxx
+SUPABASE_SERVICE_KEY=eyJxxxxx
 VERCEL_TOKEN=vercel_xxxxx
 VERCEL_TEAM_ID=team_xxxxx (опционально)
 SMTP_HOST=smtp.gmail.com
