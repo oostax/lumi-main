@@ -95,6 +95,13 @@ export default function DeploymentPage() {
           required: true,
           description: "Пароль базы из Settings → Database → Reset password. Нужен для создания схемы и пользователя.",
         },
+        {
+          name: "supabasePoolerHost",
+          label: "Supabase Pooler Host (опционально)",
+          type: "text",
+          placeholder: "aws-0-us-west-1.pooler.supabase.com",
+          description: "Хост pooler-а из Connect → Pooler → Session mode (port 5432). Если не указано, будет использован стандартный формат.",
+        },
       ],
     },
     {
@@ -141,6 +148,7 @@ export default function DeploymentPage() {
           companyId,
           supabaseProjectUrl: data.supabaseProjectUrl,
           supabaseDbPassword: data.supabaseDbPassword,
+          supabasePoolerHost: data.supabasePoolerHost || undefined,
           vercelToken: data.vercelToken || undefined,
           vercelTeamId: data.vercelTeamId || undefined,
         }),

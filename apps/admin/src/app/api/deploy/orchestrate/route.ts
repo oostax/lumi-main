@@ -25,7 +25,7 @@ export async function POST(request: NextRequest) {
     }
 
     const body = await request.json();
-    const { companyId, supabaseProjectUrl, supabaseDbPassword, vercelToken, vercelTeamId } = body;
+    const { companyId, supabaseProjectUrl, supabaseDbPassword, supabasePoolerHost, vercelToken, vercelTeamId } = body;
 
     if (!companyId) {
       return NextResponse.json(
@@ -64,7 +64,8 @@ export async function POST(request: NextRequest) {
       logs.push('Validating Supabase credentials...');
       const credentialsValidation = await validateSupabaseCredentials(
         supabaseProjectUrl,
-        supabaseDbPassword
+        supabaseDbPassword,
+        supabasePoolerHost
       );
 
       if (!credentialsValidation.valid) {
@@ -77,7 +78,8 @@ export async function POST(request: NextRequest) {
       const databaseSetup = await setupTenantDatabase(
         supabaseProjectUrl,
         supabaseDbPassword,
-        company.slug
+        company.slug,
+        supabasePoolerHost
       );
 
       if (databaseSetup.error) {

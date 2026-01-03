@@ -37,16 +37,22 @@ function projectRefFromUrl(supabaseUrl: string): string {
   throw new Error("Cannot extract Supabase project ref from URL. Please use Project URL from Supabase settings.");
 }
 
-function poolerHost(projectRef: string): string {
-  // Use project-specific pooler hostname
-  // Supabase pooler format: <project-ref>.pooler.supabase.com
+function poolerHost(projectRef: string, customPoolerHost?: string): string {
+  // If custom pooler host is provided, use it
+  if (customPoolerHost) {
+    return customPoolerHost;
+  }
+  // Otherwise, try to construct from region pattern
+  // Default to a generic pooler endpoint if we can't determine region
+  // In practice, users should provide the pooler host from their Supabase dashboard
   return `${projectRef}.pooler.supabase.com`;
 }
 
 export async function setupTenantDatabase(
   supabaseUrl: string,
   supabaseDbPassword: string,
-  companySlug: string
+  companySlug: string,
+  poolerHostOverride?: string
 ): Promise<TenantDatabaseSetupResult> {
   try {
     if (!supabaseUrl || !supabaseDbPassword || !companySlug) {
@@ -64,7 +70,7 @@ export async function setupTenantDatabase(
 
     const { Pool } = await import("pg");
     const ref = projectRefFromUrl(supabaseUrl);
-    const host = poolerHost(ref);
+    const host = poolerHost(ref, poolerHostOverride);
     // Как в Supabase Session pooler connection string:
     // user: postgres.<project-ref>, port: 5432, db: postgres
     const adminUser = `postgres.${ref}`;
@@ -121,13 +127,14 @@ export async function setupTenantDatabase(
 
 export async function validateSupabaseCredentials(
   supabaseUrl: string,
-  supabaseDbPassword: string
+  supabaseDbPassword: string,
+  poolerHostOverride?: string
 ): Promise<{ valid: boolean; error?: string }> {
   try {
     const { Pool } = await import("pg");
     const ref = projectRefFromUrl(supabaseUrl);
     const pool = new Pool({
-      host: poolerHost(ref),
+      host: poolerHost(ref, poolerHostOverride),
       port: 5432,
       database: "postgres",
       user: `postgres.${ref}`,
