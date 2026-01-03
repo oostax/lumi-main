@@ -1,0 +1,24 @@
+{
+    "name": "lumi-monorepo",
+    "private": true,
+    "scripts": {
+        "build": "turbo run build",
+        "dev": "turbo run dev",
+        "lint": "turbo run lint",
+        "format": "prettier --write \"**/*.{ts,tsx,md}\""
+    },
+    "devDependencies": {
+        "prettier": "^3.4.2",
+        "turbo": "^2.3.3"
+    },
+    "workspaces": [
+        "apps/*",
+        "packages/*"
+    ],
+    "packageManager": "pnpm@10.16.1",
+    "dependencies": {
+        "@types/nodemailer": "^6.4.21",
+        "bcryptjs": "^3.0.3",
+        "nodemailer": "^6.10.1"
+    }
+}

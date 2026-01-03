@@ -1,0 +1,8 @@
+# Игнорировать автоматически сгенерированные файлы Next.js
+.next/
+out/
+build/
+dist/
+
+# Игнорировать node_modules
+node_modules/ 

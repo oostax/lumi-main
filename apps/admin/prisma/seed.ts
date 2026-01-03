@@ -1,0 +1,52 @@
+import dotenv from "dotenv";
+import path from "path";
+import { PrismaClient } from "@prisma/client";
+import bcrypt from "bcryptjs";
+
+dotenv.config({ path: path.join(__dirname, "..", ".env") });
+
+const prisma = new PrismaClient();
+
+async function main() {
+  console.log("🌱 Starting seed...");
+
+  const email = "admin@lumi.local";
+  const password = "TestPassword123!";
+  const name = "Lumi Admin";
+
+  const existingUser = await prisma.user.findUnique({
+    where: { email },
+  });
+
+  if (existingUser) {
+    console.log(`✓ Admin user already exists: ${email}`);
+    return;
+  }
+
+  const hashedPassword = await bcrypt.hash(password, 10);
+
+  const user = await prisma.user.create({
+    data: {
+      email,
+      password: hashedPassword,
+      name,
+      role: "ADMIN",
+    },
+  });
+
+  console.log("✅ Admin user created successfully!");
+  console.log("📧 Email:", email);
+  console.log("🔐 Password:", password);
+  console.log("⚠️  CHANGE THIS PASSWORD IN PRODUCTION!");
+  console.log("");
+  console.log("Login URL: http://localhost:3001/login");
+}
+
+main()
+  .catch((e) => {
+    console.error("❌ Seed failed:", e);
+    process.exit(1);
+  })
+  .finally(async () => {
+    await prisma.$disconnect();
+  });

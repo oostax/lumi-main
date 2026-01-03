@@ -1,0 +1,399 @@
+/**
+ * Интеграция с Vercel API для управления деплоями
+ */
+
+export interface VercelProject {
+  id: string;
+  name: string;
+  accountId: string;
+  updatedAt: number;
+  createdAt: number;
+  target?: string;
+  alias?: string[];
+}
+
+export interface VercelDeployment {
+  uid: string;
+  name: string;
+  url: string;
+  state: 'BUILDING' | 'ERROR' | 'INITIALIZING' | 'QUEUED' | 'READY' | 'CANCELED';
+  type: 'LAMBDAS';
+  createdAt: number;
+  buildingAt?: number;
+  readyAt?: number;
+}
+
+export interface VercelEnvVar {
+  type: 'system' | 'secret' | 'encrypted' | 'plain';
+  id: string;
+  key: string;
+  value: string;
+  target: ('production' | 'preview' | 'development')[];
+  gitBranch?: string;
+  configurationId?: string;
+  updatedAt?: number;
+  createdAt?: number;
+}
+
+export class VercelAPI {
+  private token: string;
+  private teamId?: string;
+  private baseUrl = 'https://api.vercel.com';
+
+  constructor(token: string, teamId?: string) {
+    this.token = token;
+    this.teamId = teamId;
+  }
+
+  /**
+   * Проверяет валидность токена и возвращает пользователя
+   */
+  async getUser(): Promise<{ user: { id: string; email?: string; name?: string } }> {
+    const url = this.teamId
+      ? `${this.baseUrl}/v2/user?teamId=${this.teamId}`
+      : `${this.baseUrl}/v2/user`;
+
+    const response = await fetch(url, {
+      headers: { Authorization: `Bearer ${this.token}` },
+    });
+
+    if (!response.ok) {
+      const error = await response.json().catch(() => ({ error: response.statusText }));
+      throw new Error(`Vercel token invalid or insufficient: ${JSON.stringify(error)}`);
+    }
+    return response.json();
+  }
+
+  /**
+   * Создает новый проект на Vercel
+   */
+  async createProject(params: {
+    name: string;
+    framework?: string;
+    gitRepository?: {
+      type: 'github' | 'gitlab' | 'bitbucket';
+      repo: string; // "owner/repo"
+      branch?: string;
+    };
+    rootDirectory?: string; // e.g. "apps/salon" for monorepo
+  }): Promise<VercelProject> {
+    const url = this.teamId
+      ? `${this.baseUrl}/v9/projects?teamId=${this.teamId}`
+      : `${this.baseUrl}/v9/projects`;
+
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${this.token}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        name: params.name,
+        framework: params.framework || 'nextjs',
+        ...(params.gitRepository && {
+          gitRepository: {
+            type: params.gitRepository.type,
+            repo: params.gitRepository.repo,
+            ...(params.gitRepository.branch && {
+              branch: params.gitRepository.branch,
+            }),
+          },
+        }),
+        ...(params.rootDirectory && {
+          rootDirectory: params.rootDirectory,
+        }),
+      }),
+    });
+
+    if (!response.ok) {
+      const error = await response.json().catch(() => ({ error: response.statusText }));
+      throw new Error(`Vercel API error: ${JSON.stringify(error)}`);
+    }
+
+    return response.json();
+  }
+
+  /**
+   * Получает информацию о проекте
+   */
+  async getProject(projectId: string): Promise<VercelProject> {
+    const url = this.teamId
+      ? `${this.baseUrl}/v9/projects/${projectId}?teamId=${this.teamId}`
+      : `${this.baseUrl}/v9/projects/${projectId}`;
+
+    const response = await fetch(url, {
+      headers: {
+        Authorization: `Bearer ${this.token}`,
+      },
+    });
+
+    if (!response.ok) {
+      throw new Error(`Failed to get project: ${response.statusText}`);
+    }
+
+    return response.json();
+  }
+
+  /**
+   * Добавляет переменную окружения в проект
+   */
+  async addEnvironmentVariable(
+    projectId: string,
+    envVar: {
+      key: string;
+      value: string;
+      type?: 'system' | 'secret' | 'encrypted' | 'plain';
+      target: readonly ('production' | 'preview' | 'development')[];
+      gitBranch?: string;
+    }
+  ): Promise<VercelEnvVar> {
+    const url = this.teamId
+      ? `${this.baseUrl}/v10/projects/${projectId}/env?teamId=${this.teamId}`
+      : `${this.baseUrl}/v10/projects/${projectId}/env`;
+
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${this.token}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        key: envVar.key,
+        value: envVar.value,
+        type: envVar.type || 'encrypted',
+        target: envVar.target,
+        ...(envVar.gitBranch && { gitBranch: envVar.gitBranch }),
+      }),
+    });
+
+    if (!response.ok) {
+      const error = await response.json().catch(() => ({ error: response.statusText }));
+      throw new Error(`Failed to add env var: ${JSON.stringify(error)}`);
+    }
+
+    return response.json();
+  }
+
+  /**
+   * Получает список переменных окружения проекта
+   */
+  async getEnvironmentVariables(projectId: string): Promise<VercelEnvVar[]> {
+    const url = this.teamId
+      ? `${this.baseUrl}/v10/projects/${projectId}/env?teamId=${this.teamId}`
+      : `${this.baseUrl}/v10/projects/${projectId}/env`;
+
+    const response = await fetch(url, {
+      headers: {
+        Authorization: `Bearer ${this.token}`,
+      },
+    });
+
+    if (!response.ok) {
+      throw new Error(`Failed to get env vars: ${response.statusText}`);
+    }
+
+    const data = await response.json();
+    return data.envs || [];
+  }
+
+  /**
+   * Удаляет переменную окружения
+   */
+  async deleteEnvironmentVariable(projectId: string, envVarId: string): Promise<void> {
+    const url = this.teamId
+      ? `${this.baseUrl}/v10/projects/${projectId}/env/${envVarId}?teamId=${this.teamId}`
+      : `${this.baseUrl}/v10/projects/${projectId}/env/${envVarId}`;
+
+    const response = await fetch(url, {
+      method: 'DELETE',
+      headers: {
+        Authorization: `Bearer ${this.token}`,
+      },
+    });
+
+    if (!response.ok) {
+      throw new Error(`Failed to delete env var: ${response.statusText}`);
+    }
+  }
+
+  /**
+   * Создает новый деплой
+   */
+  async createDeployment(
+    projectId: string,
+    params: {
+      name: string;
+      files: Record<string, string>;
+      target?: 'production' | 'staging';
+      env?: Record<string, string>;
+    }
+  ): Promise<VercelDeployment> {
+    const url = this.teamId
+      ? `${this.baseUrl}/v13/deployments?teamId=${this.teamId}`
+      : `${this.baseUrl}/v13/deployments`;
+
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${this.token}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        name: params.name,
+        project: projectId,
+        files: params.files,
+        target: params.target || 'production',
+        ...(params.env && { env: params.env }),
+      }),
+    });
+
+    if (!response.ok) {
+      const error = await response.json().catch(() => ({ error: response.statusText }));
+      throw new Error(`Failed to create deployment: ${JSON.stringify(error)}`);
+    }
+
+    return response.json();
+  }
+
+  /**
+   * Получает список деплоев проекта
+   */
+  async getDeployments(
+    projectId: string,
+    options?: {
+      limit?: number;
+      target?: 'production' | 'staging';
+      state?: string;
+    }
+  ): Promise<VercelDeployment[]> {
+    const params = new URLSearchParams();
+    if (options?.limit) params.append('limit', options.limit.toString());
+    if (options?.target) params.append('target', options.target);
+    if (options?.state) params.append('state', options.state);
+
+    const url = this.teamId
+      ? `${this.baseUrl}/v6/deployments?projectId=${projectId}&teamId=${this.teamId}&${params}`
+      : `${this.baseUrl}/v6/deployments?projectId=${projectId}&${params}`;
+
+    const response = await fetch(url, {
+      headers: {
+        Authorization: `Bearer ${this.token}`,
+      },
+    });
+
+    if (!response.ok) {
+      throw new Error(`Failed to get deployments: ${response.statusText}`);
+    }
+
+    const data = await response.json();
+    return data.deployments || [];
+  }
+
+  /**
+   * Получает информацию о конкретном деплое
+   */
+  async getDeployment(deploymentId: string): Promise<VercelDeployment> {
+    const url = this.teamId
+      ? `${this.baseUrl}/v13/deployments/${deploymentId}?teamId=${this.teamId}`
+      : `${this.baseUrl}/v13/deployments/${deploymentId}`;
+
+    const response = await fetch(url, {
+      headers: {
+        Authorization: `Bearer ${this.token}`,
+      },
+    });
+
+    if (!response.ok) {
+      throw new Error(`Failed to get deployment: ${response.statusText}`);
+    }
+
+    return response.json();
+  }
+
+  /**
+   * Получает логи деплоя
+   */
+  async getDeploymentLogs(deploymentId: string): Promise<string> {
+    const url = this.teamId
+      ? `${this.baseUrl}/v2/deployments/${deploymentId}/events?teamId=${this.teamId}`
+      : `${this.baseUrl}/v2/deployments/${deploymentId}/events`;
+
+    const response = await fetch(url, {
+      headers: {
+        Authorization: `Bearer ${this.token}`,
+      },
+    });
+
+    if (!response.ok) {
+      throw new Error(`Failed to get deployment logs: ${response.statusText}`);
+    }
+
+    const logs: string[] = [];
+    const reader = response.body?.getReader();
+    if (!reader) {
+      return '';
+    }
+
+    // Читаем поток логов
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      const chunk = new TextDecoder().decode(value);
+      logs.push(chunk);
+    }
+
+    return logs.join('');
+  }
+
+  /**
+   * Удаляет проект
+   */
+  async deleteProject(projectId: string): Promise<void> {
+    const url = this.teamId
+      ? `${this.baseUrl}/v9/projects/${projectId}?teamId=${this.teamId}`
+      : `${this.baseUrl}/v9/projects/${projectId}`;
+
+    const response = await fetch(url, {
+      method: 'DELETE',
+      headers: {
+        Authorization: `Bearer ${this.token}`,
+      },
+    });
+
+    if (!response.ok) {
+      throw new Error(`Failed to delete project: ${response.statusText}`);
+    }
+  }
+
+  /**
+   * Проверяет статус деплоя
+   */
+  async checkDeploymentStatus(deploymentId: string): Promise<{
+    state: VercelDeployment['state'];
+    url?: string;
+    readyAt?: number;
+  }> {
+    const deployment = await this.getDeployment(deploymentId);
+    return {
+      state: deployment.state,
+      url: deployment.url,
+      readyAt: deployment.readyAt,
+    };
+  }
+}
+
+/**
+ * Создает экземпляр VercelAPI из переменных окружения
+ */
+export function createVercelAPI(): VercelAPI {
+  const token = process.env.VERCEL_TOKEN;
+  if (!token) {
+    throw new Error('VERCEL_TOKEN environment variable is required');
+  }
+
+  const teamId = process.env.VERCEL_TEAM_ID;
+  return new VercelAPI(token, teamId);
+}
+
+
+

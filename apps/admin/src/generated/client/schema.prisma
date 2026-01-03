@@ -1,0 +1,327 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/client"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Company {
+  id                       String           @id @default(cuid())
+  name                     String
+  slug                     String           @unique
+  industry                 CompanyIndustry  @default(GENERAL)
+  companyType              CompanyType      @default(SOLO)
+  enabledModules           Json?
+  vercelProjectId          String?
+  vercelDeploymentUrl      String?
+  vercelDeploymentId       String?
+  vercelToken              String?
+  vercelTeamId             String?
+  vpsServerUrl             String?
+  vpsSshHost               String?
+  vpsSshUser               String?
+  vpsSshKey                String?
+  instanceUrl              String?
+  databaseUrl              String?
+  deploymentStatus         DeploymentStatus @default(PENDING)
+  deploymentTarget         DeploymentTarget @default(VERCEL)
+  migrationStatus          Json?
+  lastDeployedAt           DateTime?
+  lastMigratedAt           DateTime?
+  plan                     Plan             @default(FREE)
+  status                   Status           @default(TRIAL)
+  trialEndsAt              DateTime?
+  billingPeriod            BillingPeriod    @default(MONTHLY)
+  subscriptionStartDate    DateTime?
+  subscriptionEndDate      DateTime?
+  subscriptionPrice        Decimal?         @db.Decimal(10, 2)
+  subscriptionDiscount     Decimal?         @db.Decimal(10, 2)
+  subscriptionDiscountType DiscountType?
+  subscriptionCurrency     String           @default("RUB")
+  promoCodeId              String?
+  autoRenew                Boolean          @default(false)
+  cancelAtPeriodEnd        Boolean          @default(false)
+  adminName                String
+  adminEmail               String
+  adminPhone               String
+  salonsCount              Int              @default(0)
+  employeesCount           Int              @default(0)
+  clientsCount             Int              @default(0)
+  tempAdminPassword        String?
+  createdAt                DateTime         @default(now())
+  updatedAt                DateTime         @updatedAt
+  supabaseDbPassword       String?
+  supabaseProjectUrl       String?
+  promoCode                PromoCode?       @relation("CompanyPromoCode", fields: [promoCodeId], references: [id])
+  invoices                 Invoice[]
+  payments                 Payment[]
+  usage                    Usage[]
+
+  @@index([slug])
+  @@index([status])
+  @@index([plan])
+  @@index([deploymentStatus])
+  @@index([deploymentTarget])
+  @@index([promoCodeId])
+}
+
+model User {
+  id        String    @id @default(cuid())
+  name      String?
+  email     String    @unique
+  password  String
+  role      UserRole  @default(ADMIN)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  accounts  Account[]
+  sessions  Session[]
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+model Invoice {
+  id            String        @id @default(cuid())
+  companyId     String
+  invoiceNumber String        @unique
+  invoiceDate   DateTime      @default(now())
+  dueDate       DateTime
+  subtotal      Decimal       @db.Decimal(10, 2)
+  discount      Decimal?      @db.Decimal(10, 2)
+  tax           Decimal?      @db.Decimal(10, 2)
+  total         Decimal       @db.Decimal(10, 2)
+  currency      String        @default("RUB")
+  status        InvoiceStatus @default(DRAFT)
+  paidAt        DateTime?
+  pdfUrl        String?
+  notes         String?
+  metadata      Json?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  company       Company       @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  payments      Payment[]
+
+  @@index([companyId])
+  @@index([status])
+  @@index([invoiceNumber])
+  @@index([dueDate])
+}
+
+model Payment {
+  id             String        @id @default(cuid())
+  companyId      String
+  invoiceId      String?
+  amount         Decimal       @db.Decimal(10, 2)
+  currency       String        @default("RUB")
+  paymentMethod  PaymentMethod @default(MANUAL)
+  status         PaymentStatus @default(PENDING)
+  provider       String?
+  transactionId  String?
+  providerData   Json?
+  refundedAmount Decimal?      @db.Decimal(10, 2)
+  refundedAt     DateTime?
+  refundReason   String?
+  notes          String?
+  metadata       Json?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  paidAt         DateTime?
+  company        Company       @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  invoice        Invoice?      @relation(fields: [invoiceId], references: [id])
+
+  @@index([companyId])
+  @@index([invoiceId])
+  @@index([status])
+  @@index([transactionId])
+}
+
+model PromoCode {
+  id              String       @id @default(cuid())
+  code            String       @unique
+  description     String?
+  discountType    DiscountType @default(PERCENTAGE)
+  discountValue   Decimal      @db.Decimal(10, 2)
+  applicablePlans Json
+  validFrom       DateTime
+  validUntil      DateTime?
+  maxUses         Int?
+  currentUses     Int          @default(0)
+  isActive        Boolean      @default(true)
+  isSingleUse     Boolean      @default(false)
+  metadata        Json?
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+  companies       Company[]    @relation("CompanyPromoCode")
+
+  @@index([code])
+  @@index([isActive])
+  @@index([validFrom, validUntil])
+}
+
+model PlanLimits {
+  id                      String   @id @default(cuid())
+  plan                    Plan     @unique
+  maxSalons               Int?
+  maxEmployees            Int?
+  maxClients              Int?
+  maxAppointmentsPerMonth Int?
+  maxStorageGB            Int?
+  features                Json?
+  monthlyPrice            Decimal  @db.Decimal(10, 2)
+  yearlyPrice             Decimal? @db.Decimal(10, 2)
+  currency                String   @default("RUB")
+  isActive                Boolean  @default(true)
+  description             String?
+  metadata                Json?
+  createdAt               DateTime @default(now())
+  updatedAt               DateTime @updatedAt
+
+  @@index([plan])
+  @@index([isActive])
+}
+
+model Usage {
+  id                String          @id @default(cuid())
+  companyId         String
+  period            String
+  periodType        UsagePeriodType @default(MONTHLY)
+  salonsCount       Int             @default(0)
+  employeesCount    Int             @default(0)
+  clientsCount      Int             @default(0)
+  appointmentsCount Int             @default(0)
+  storageUsedMB     Int             @default(0)
+  metadata          Json?
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+  company           Company         @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@unique([companyId, period, periodType])
+  @@index([companyId])
+  @@index([period])
+}
+
+enum Plan {
+  FREE
+  PROFESSIONAL
+  BUSINESS
+  ENTERPRISE
+}
+
+enum Status {
+  TRIAL
+  ACTIVE
+  PAST_DUE
+  SUSPENDED
+  CANCELED
+  EXPIRED
+}
+
+enum BillingPeriod {
+  MONTHLY
+  YEARLY
+}
+
+enum DiscountType {
+  PERCENTAGE
+  FIXED
+}
+
+enum DeploymentStatus {
+  PENDING
+  DEPLOYING
+  DEPLOYED
+  FAILED
+  MIGRATING
+}
+
+enum DeploymentTarget {
+  VERCEL
+  VPS
+}
+
+enum CompanyIndustry {
+  GENERAL
+  BEAUTY
+  MEDICINE
+  FITNESS
+  EDUCATION
+  SERVICES
+}
+
+enum CompanyType {
+  SOLO
+  MULTI_LOCATION
+  NETWORK
+  FRANCHISE
+}
+
+enum UserRole {
+  ADMIN
+  VIEWER
+}
+
+enum InvoiceStatus {
+  DRAFT
+  SENT
+  PAID
+  FAILED
+  CANCELED
+  OVERDUE
+}
+
+enum PaymentMethod {
+  MANUAL
+  CARD
+  BANK_TRANSFER
+  STRIPE
+  YOOKASSA
+  CLOUDPAYMENTS
+}
+
+enum PaymentStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+  REFUNDED
+  PARTIALLY_REFUNDED
+}
+
+enum UsagePeriodType {
+  MONTHLY
+  YEARLY
+}

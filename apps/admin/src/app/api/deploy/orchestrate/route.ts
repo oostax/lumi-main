@@ -1,0 +1,353 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { auth } from '@/lib/auth';
+import { prisma } from '@/lib/prisma';
+import { setupTenantDatabase, validateSupabaseCredentials } from '@/lib/supabase-api';
+import { executeMigrations } from '@/lib/migrations';
+import { getTenantClient, disconnectTenantClient } from '@/lib/tenant-client';
+import { sendWelcomeEmail } from '@/lib/email';
+import { generatePassword } from '@/lib/utils';
+import { VercelAPI } from '@/lib/vercel-api';
+import * as bcrypt from 'bcryptjs';
+
+const VERCEL_TOKEN = process.env.VERCEL_TOKEN;
+const VERCEL_TEAM_ID = process.env.VERCEL_TEAM_ID;
+
+/**
+ * POST /api/deploy/orchestrate
+ * Main deployment orchestration endpoint
+ * Flow: Create DB -> Migrate -> Create admin -> Vercel setup -> Send email
+ */
+export async function POST(request: NextRequest) {
+  try {
+    const session = await auth();
+    if (!session?.user) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
+    const body = await request.json();
+    const { companyId, supabaseProjectUrl, supabaseDbPassword, vercelToken, vercelTeamId } = body;
+
+    if (!companyId) {
+      return NextResponse.json(
+        { error: 'Company ID is required' },
+        { status: 400 }
+      );
+    }
+
+    if (!supabaseProjectUrl || !supabaseDbPassword) {
+      return NextResponse.json(
+        { error: 'Supabase Project URL and DB password are required' },
+        { status: 400 }
+      );
+    }
+
+    // Get company
+    const company = await prisma.company.findUnique({
+      where: { id: companyId },
+    });
+
+    if (!company) {
+      return NextResponse.json(
+        { error: 'Company not found' },
+        { status: 404 }
+      );
+    }
+
+    // Start deployment
+    const deploymentId = `deploy_${Date.now()}`;
+    const logs: string[] = [];
+
+    try {
+      logs.push(`[${new Date().toISOString()}] Starting deployment for ${company.name}`);
+
+      // Step 1: Validate Supabase credentials
+      logs.push('Validating Supabase credentials...');
+      const credentialsValidation = await validateSupabaseCredentials(
+        supabaseProjectUrl,
+        supabaseDbPassword
+      );
+
+      if (!credentialsValidation.valid) {
+        throw new Error(`Invalid Supabase credentials: ${credentialsValidation.error}`);
+      }
+      logs.push('✅ Supabase credentials validated');
+
+      // Step 2: Create database schema on Supabase
+      logs.push('Creating database schema on Supabase...');
+      const databaseSetup = await setupTenantDatabase(
+        supabaseProjectUrl,
+        supabaseDbPassword,
+        company.slug
+      );
+
+      if (databaseSetup.error) {
+        throw new Error(`Failed to create database: ${databaseSetup.error}`);
+      }
+
+      logs.push(`✅ Database schema created: ${databaseSetup.databaseName}`);
+
+      // Update company with database info and credentials
+      await prisma.company.update({
+        where: { id: companyId },
+        data: {
+          databaseUrl: databaseSetup.connectionString,
+          supabaseProjectUrl: supabaseProjectUrl,
+          supabaseDbPassword: supabaseDbPassword,
+          deploymentStatus: 'DEPLOYING',
+        },
+      });
+
+      // Step 3: Execute migrations
+      logs.push('Executing database migrations...');
+      const migrationResult = await executeMigrations(
+        databaseSetup.connectionString,
+        '../salon/prisma/schema.prisma'
+      );
+
+      if (!migrationResult.success) {
+        throw new Error(`Migration failed: ${migrationResult.error}`);
+      }
+
+      logs.push(`✅ Migrations completed`);
+      migrationResult.logs.forEach((log) => logs.push(log));
+
+      // Step 4: Create admin user in tenant database
+      logs.push('Creating admin user...');
+      const adminPassword = generatePassword(16);
+      const passwordHash = await bcrypt.hash(adminPassword, 10);
+
+      const tenantClient = getTenantClient(databaseSetup.connectionString, company.slug);
+
+      // First, create User in tenant database
+      const adminUser = await tenantClient.user.create({
+        data: {
+          email: company.adminEmail,
+          name: company.adminName,
+          password: passwordHash,
+          role: 'ADMIN',
+        },
+      });
+
+      logs.push(`✅ Admin user created: ${company.adminEmail}`);
+
+      // Save temp password to company record
+      await prisma.company.update({
+        where: { id: companyId },
+        data: {
+          tempAdminPassword: adminPassword,
+        },
+      });
+
+      // Step 5: Deploy to Vercel
+      logs.push('Deploying to Vercel...');
+
+      // Vercel токен и teamId всегда берём только у компании/из формы
+      const vercelTokenToUse = vercelToken || company.vercelToken || undefined;
+      const vercelTeamIdToUse = vercelTeamId || company.vercelTeamId || undefined;
+
+      // Если есть токен Vercel — по умолчанию считаем, что URL будет на Vercel
+      let deploymentUrl = vercelTokenToUse
+        ? `https://${company.slug}.vercel.app`
+        : `${process.env.SALON_APP_URL || 'https://salon.example.com'}/${company.slug}`;
+
+      let vercelProjectIdToStore = company.vercelProjectId;
+      
+      try {
+        if (vercelTokenToUse) {
+          const vercelAPI = new VercelAPI(vercelTokenToUse, vercelTeamIdToUse);
+          // Validate token early (and resolve team context)
+          const { user } = await vercelAPI.getUser();
+          logs.push(`Vercel token OK. User: ${user.email || user.id}`);
+          const projectName = `salon-${company.slug}`;
+
+          // Create or get Vercel project
+          let projectId = company.vercelProjectId;
+          if (!projectId) {
+            logs.push(`Creating Vercel project: ${projectName}`);
+
+            const repoProvider = (process.env.SALON_REPO_PROVIDER || 'github') as
+              | 'github'
+              | 'gitlab'
+              | 'bitbucket';
+            const repoSlug = process.env.SALON_REPO_SLUG;
+            const repoBranch = process.env.SALON_REPO_BRANCH || 'main';
+            const rawRepoRoot = process.env.SALON_REPO_ROOT;
+            const repoRoot = rawRepoRoot && rawRepoRoot !== '.' ? rawRepoRoot : undefined;
+
+            if (!repoSlug) {
+              throw new Error(
+                'SALON_REPO_SLUG is not configured. Please set it in .env (e.g. "your-org/main_lumi").',
+              );
+            }
+
+            const project = await vercelAPI.createProject({
+              name: projectName,
+              framework: 'nextjs',
+              gitRepository: {
+                type: repoProvider,
+                repo: repoSlug,
+                branch: repoBranch,
+              },
+              rootDirectory: repoRoot,
+            });
+
+            projectId = project.id;
+            vercelProjectIdToStore = projectId;
+            logs.push(`✅ Vercel project created: ${projectId}`);
+          } else {
+            logs.push(`Using existing Vercel project: ${projectId}`);
+          }
+
+          // Configure environment variables
+          logs.push('Configuring Vercel environment variables...');
+          const envVars = [
+            {
+              key: 'DATABASE_URL',
+              value: databaseSetup.connectionString,
+              type: 'encrypted' as const,
+              target: ['production', 'preview', 'development'] as const,
+            },
+            {
+              key: 'NEXTAUTH_SECRET',
+              value: generatePassword(32),
+              type: 'encrypted' as const,
+              target: ['production', 'preview', 'development'] as const,
+            },
+            {
+              key: 'NEXTAUTH_URL',
+              value: `https://${company.slug}.vercel.app`,
+              type: 'encrypted' as const,
+              target: ['production'] as const,
+            },
+            {
+              key: 'COMPANY_SLUG',
+              value: company.slug,
+              type: 'plain' as const,
+              target: ['production', 'preview', 'development'] as const,
+            },
+          ];
+
+          // Get existing env vars and remove conflicts
+          const existingEnvVars = await vercelAPI.getEnvironmentVariables(projectId);
+          const existingKeys = new Set(existingEnvVars.map((v) => v.key));
+
+          for (const envVar of envVars) {
+            if (existingKeys.has(envVar.key)) {
+              const existingVar = existingEnvVars.find((v) => v.key === envVar.key);
+              if (existingVar) {
+                await vercelAPI.deleteEnvironmentVariable(projectId, existingVar.id);
+              }
+            }
+            await vercelAPI.addEnvironmentVariable(projectId, envVar);
+          }
+
+          logs.push(`✅ Vercel environment variables configured`);
+
+          // Get latest deployment or set expected URL
+          const deployments = await vercelAPI.getDeployments(projectId, {
+            limit: 1,
+            target: 'production',
+          });
+
+          if (deployments.length > 0) {
+            deploymentUrl = `https://${deployments[0].url}`;
+            logs.push(`✅ Vercel deployment URL: ${deploymentUrl}`);
+          } else {
+            deploymentUrl = `https://${company.slug}.vercel.app`;
+            logs.push(`✅ Vercel project ready (URL will be available after first deployment)`);
+          }
+        } else {
+          logs.push('⚠️ Vercel token not configured, skipping Vercel deployment');
+        }
+      } catch (vercelError) {
+        const message = vercelError instanceof Error ? vercelError.message : String(vercelError);
+        logs.push(`❌ Vercel deployment error: ${message}`);
+        // Если пользователь явно дал токен, считаем ошибку критичной и валим деплой
+        if (vercelTokenToUse) {
+          throw new Error(`Vercel deployment failed: ${message}`);
+        }
+      }
+
+      // Step 6: Update final deployment status
+      await prisma.company.update({
+        where: { id: companyId },
+        data: {
+          deploymentStatus: 'DEPLOYED',
+          instanceUrl: deploymentUrl,
+          lastDeployedAt: new Date(),
+          // сохраняем персонифицированные Vercel креды компании
+          vercelToken: vercelToken || company.vercelToken,
+          vercelTeamId: vercelTeamId || company.vercelTeamId,
+          vercelProjectId: vercelProjectIdToStore,
+          vercelDeploymentUrl: deploymentUrl,
+        },
+      });
+
+      logs.push(`✅ Deployment status updated`);
+
+      // Step 7: Send welcome email
+      logs.push('Sending welcome email...');
+      const emailResult = await sendWelcomeEmail({
+        adminEmail: company.adminEmail,
+        adminName: company.adminName,
+        companyName: company.name,
+        adminPassword,
+        deploymentUrl,
+      });
+
+      if (emailResult.success) {
+        logs.push(`✅ Welcome email sent to ${company.adminEmail}`);
+      } else {
+        logs.push(
+          `⚠️ Failed to send welcome email: ${emailResult.error}`
+        );
+      }
+
+      logs.push(`[${new Date().toISOString()}] Deployment completed successfully!`);
+
+      // Disconnect tenant client
+      await disconnectTenantClient(company.slug);
+
+      return NextResponse.json({
+        success: true,
+        deploymentId,
+        deploymentUrl,
+        adminPassword, // вернуть для мгновенной выдачи демо-доступа
+        message: 'Deployment completed successfully',
+        logs,
+      });
+    } catch (error) {
+      logs.push(`❌ Deployment failed: ${error instanceof Error ? error.message : String(error)}`);
+
+      // Update status to FAILED
+      await prisma.company.update({
+        where: { id: companyId },
+        data: {
+          deploymentStatus: 'FAILED',
+        },
+      });
+
+      // Disconnect tenant client
+      await disconnectTenantClient(company.slug);
+
+      return NextResponse.json(
+        {
+          success: false,
+          deploymentId,
+          error: error instanceof Error ? error.message : 'Unknown error',
+          logs,
+        },
+        { status: 500 }
+      );
+    }
+  } catch (error) {
+    console.error('Error in deployment orchestration:', error);
+    return NextResponse.json(
+      {
+        error: 'Internal server error',
+        details: error instanceof Error ? error.message : String(error),
+      },
+      { status: 500 }
+    );
+  }
+}

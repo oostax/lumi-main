@@ -1,0 +1,410 @@
+// @ts-nocheck - отключаем проверку типов для этого файла
+import { createApiRoute, ApiHandler } from "@/lib/api-route";
+import { NextRequest, NextResponse } from 'next/server';
+import { prisma } from '@/lib/prisma';
+import { auth } from '@/lib/auth';
+import { CacheProvider } from '@/lib/cache-provider';
+import { db } from "@/lib/db";
+import { serverCache } from "@/lib/server-cache";
+
+// Тип для настроек сайта
+type SiteSettingsData = Record<string, unknown>;
+
+const CACHE_KEY = "site_settings";
+const CACHE_TTL = 60 * 5; // 5 минут
+
+// Добавляем заголовок для кэширования на фронтенде
+export const revalidate = 300; // 5 минут
+
+// Получение настроек сайта
+export async function GET(request: NextRequest) {
+  try {
+    // Проверяем кэш
+    const settings = await serverCache.get(CACHE_KEY, async () => {
+      console.log("[SITE_SETTINGS_GET] Cache miss, fetching from database");
+      // Функция для получения данных, если их нет в кэше
+      let settings = await db.siteSettings.findUnique({
+        where: {
+          id: 'default'
+        }
+      });
+
+      if (!settings) {
+        console.log("[SITE_SETTINGS_GET] Settings not found, creating default settings");
+        // Создаем настройки по умолчанию
+        settings = await db.siteSettings.create({
+          data: {
+            id: 'default',
+            data: {
+              projectName: "Lumi Salon",
+              headerTitle: "Lumi Salon",
+              subTitle: "Beauty & Style",
+              baseTheme: "light"
+            }
+          }
+        });
+      }
+
+      return settings;
+    }, { ttl: CACHE_TTL });
+
+    return new NextResponse(
+      JSON.stringify(settings.data || {}),
+      {
+        status: 200,
+        headers: {
+          "Content-Type": "application/json; charset=utf-8",
+          "Cache-Control": "public, max-age=300, s-maxage=300", // Кэшировать на 5 минут
+        }
+      }
+    );
+  } catch (error) {
+    console.error("Error fetching site settings:", error);
+    return NextResponse.json(
+      { error: "Failed to fetch site settings" },
+      { status: 500 }
+    );
+  }
+}
+
+// POST: Добавляем метод POST (аналогичный PUT) для обновления настроек
+export async function POST(request: Request) {
+  try {
+    const session = await auth();
+
+    // Проверяем авторизацию (можно упростить для админов в панели управления)
+    if (!session || !session.user) {
+      return new NextResponse("Unauthorized", { status: 401 });
+    }
+
+    // Получаем данные из запроса
+    const body = await request.json();
+
+    console.log("[SITE_SETTINGS_POST] Received data:", body);
+
+    // Извлекаем все возможные поля, как в методе PUT
+    const {
+      // Настройки главной страницы
+      badgeText,
+      projectName,
+      headerTitle,
+      subTitle,
+
+      // Настройки страницы услуг
+      servicesBadgeText,
+      servicesTitle,
+      servicesSubtitle,
+
+      // Настройки страницы стилистов
+      stylistsBadgeText,
+      stylistsTitle,
+      stylistsSubtitle,
+
+      // Настройки страницы салонов
+      salonsBadgeText,
+      salonsTitle,
+      salonsSubtitle,
+
+      // Настройки футера
+      footerDescription,
+      footerPhone,
+      footerEmail,
+      footerAddress,
+      footerWorkHours,
+      footerWeekendHours,
+      footerVkLink,
+      footerInstagramLink,
+      footerTelegramLink,
+
+      // Прочие настройки
+      baseTheme,
+      salonImage,
+
+      // Новые поля для адаптивности
+      industry,
+      companyType,
+      landingTemplate,
+      modules,
+    } = body;
+
+    // Подготавливаем данные для обновления
+    // Внимание: структурные поля (industry/companyType/landingTemplate/modules)
+    // считаются платформенными и не должны изменяться из tenant-панели.
+    // Поэтому здесь мы ИГНОРИРУЕМ их из body и не перезаписываем существующие значения.
+    const settingsData = {
+      badgeText,
+      projectName,
+      headerTitle,
+      subTitle,
+      servicesBadgeText,
+      servicesTitle,
+      servicesSubtitle,
+      stylistsBadgeText,
+      stylistsTitle,
+      stylistsSubtitle,
+      salonsBadgeText,
+      salonsTitle,
+      salonsSubtitle,
+      footerDescription,
+      footerPhone,
+      footerEmail,
+      footerAddress,
+      footerWorkHours,
+      footerWeekendHours,
+      footerVkLink,
+      footerInstagramLink,
+      footerTelegramLink,
+      baseTheme,
+      // industry/companyType/landingTemplate/modules берём только из существующих данных в БД
+    };
+
+    // Фильтруем undefined значения
+    const filteredData = Object.fromEntries(
+      Object.entries(settingsData).filter(([_, v]) => v !== undefined)
+    );
+
+    console.log("[SITE_SETTINGS_POST] Updating settings with:", filteredData);
+
+    // Сначала получаем текущие настройки
+    const currentSettings = await prisma.siteSettings.findUnique({
+      where: {
+        id: 'default'
+      }
+    });
+
+    // Объединяем существующие настройки с новыми
+    let mergedData = {};
+
+    if (currentSettings && currentSettings.data) {
+      // Если есть существующие настройки, объединяем их с новыми
+      mergedData = {
+        ...currentSettings.data,
+        ...filteredData
+      };
+      console.log("[SITE_SETTINGS_POST] Merged with existing settings:", mergedData);
+    } else {
+      // Если настроек нет, используем только новые
+      mergedData = filteredData;
+    }
+
+    // Обновляем настройки в базе с объединенными данными
+    const updatedSettings = await prisma.siteSettings.upsert({
+      where: {
+        id: 'default'
+      },
+      update: {
+        data: mergedData,
+        updatedAt: new Date()
+      },
+      create: {
+        id: 'default',
+        data: mergedData
+      }
+    });
+
+    // Инвалидируем кэш настроек сайта
+    await serverCache.invalidate(CACHE_KEY);
+
+    // Явно устанавливаем кодировку UTF-8 для корректного отображения кириллицы
+    return new NextResponse(
+      JSON.stringify(updatedSettings.data),
+      {
+        status: 200,
+        headers: {
+          "Content-Type": "application/json; charset=utf-8",
+        }
+      }
+    );
+  } catch (error) {
+    console.error("[SITE_SETTINGS_POST]", error);
+    return new NextResponse(
+      JSON.stringify({ error: "Failed to update site settings" }),
+      {
+        status: 500,
+        headers: { "Content-Type": "application/json; charset=utf-8" }
+      }
+    );
+  }
+}
+
+// PUT: Обновление настроек сайта
+export async function PUT(request: Request) {
+  try {
+    const session = await auth();
+
+    if (!session || !session.user || session.user.role !== "ADMIN") {
+      return new NextResponse("Unauthorized", { status: 401 });
+    }
+
+    // Получаем данные из запроса
+    const body = await request.json();
+
+    // Извлекаем все возможные поля
+    const {
+      // Настройки главной страницы
+      badgeText,
+      projectName,
+      headerTitle,
+      subTitle,
+
+      // Настройки страницы услуг
+      servicesBadgeText,
+      servicesTitle,
+      servicesSubtitle,
+
+      // Настройки страницы стилистов
+      stylistsBadgeText,
+      stylistsTitle,
+      stylistsSubtitle,
+
+      // Настройки страницы салонов
+      salonsBadgeText,
+      salonsTitle,
+      salonsSubtitle,
+
+      // Настройки футера
+      footerDescription,
+      footerPhone,
+      footerEmail,
+      footerAddress,
+      footerWorkHours,
+      footerWeekendHours,
+      footerVkLink,
+      footerInstagramLink,
+      footerTelegramLink,
+
+      // Прочие настройки
+      baseTheme,
+      salonImage,
+
+      // Новые поля для адаптивности
+      industry,
+      companyType,
+      landingTemplate,
+      modules,
+    } = body;
+
+    // Подготавливаем данные для обновления
+    // Внимание: структурные поля (industry/companyType/landingTemplate/modules)
+    // считаются платформенными и не должны изменяться из tenant-панели.
+    // Поэтому здесь мы ИГНОРИРУЕМ их из body и не перезаписываем существующие значения.
+    const settingsData = {
+      badgeText,
+      projectName,
+      headerTitle,
+      subTitle,
+      servicesBadgeText,
+      servicesTitle,
+      servicesSubtitle,
+      stylistsBadgeText,
+      stylistsTitle,
+      stylistsSubtitle,
+      salonsBadgeText,
+      salonsTitle,
+      salonsSubtitle,
+      footerDescription,
+      footerPhone,
+      footerEmail,
+      footerAddress,
+      footerWorkHours,
+      footerWeekendHours,
+      footerVkLink,
+      footerInstagramLink,
+      footerTelegramLink,
+      baseTheme,
+      // industry/companyType/landingTemplate/modules берём только из существующих данных в БД
+    };
+
+    // Фильтруем undefined значения
+    const filteredData = Object.fromEntries(
+      Object.entries(settingsData).filter(([_, v]) => v !== undefined)
+    );
+
+    console.log("[SITE_SETTINGS_PUT] Updating settings with:", filteredData);
+
+    // Обновляем настройки в базе
+    const updatedSettings = await prisma.siteSettings.upsert({
+      where: {
+        id: 'default'
+      },
+      update: {
+        data: filteredData,
+        updatedAt: new Date()
+      },
+      create: {
+        id: 'default',
+        data: filteredData
+      }
+    });
+
+    // Если передано новое изображение салона, обновляем его в таблице salon
+    if (salonImage !== undefined) {
+      await prisma.salon.updateMany({
+        data: {
+          image: salonImage
+        }
+      });
+    }
+
+    // Инвалидируем кэш настроек сайта
+    CacheProvider.invalidate.settings();
+
+    // Получаем обновленные настройки
+    const settings = await CacheProvider.getSiteSettings(true);
+
+    // Получаем изображение салона для ответа
+    const salon = await prisma.salon.findFirst({
+      select: {
+        image: true
+      }
+    });
+
+    // Формируем ответ, используя Object.assign вместо оператора распространения
+    const responseData = Object.assign(
+      {},
+      settings as Record<string, unknown>,
+      { salonImage: salon?.image || null }
+    );
+
+    return NextResponse.json({ data: responseData });
+  } catch (error) {
+    console.error("[SITE_SETTINGS_PUT]", error);
+    return new NextResponse("Internal error", { status: 500 });
+  }
+}
+
+export async function PATCH(request: NextRequest) {
+  try {
+    const body = await request.json();
+
+    // Обновляем настройки сайта
+    const updatedSettings = await db.siteSettings.update({
+      where: {
+        id: body.id || 'default'
+      },
+      data: {
+        ...body
+      }
+    });
+
+    // Инвалидируем кэш
+    serverCache.invalidate(CACHE_KEY);
+
+    // Явно устанавливаем кодировку UTF-8 для корректного отображения кириллицы
+    return new NextResponse(
+      JSON.stringify({ data: updatedSettings }),
+      {
+        status: 200,
+        headers: {
+          "Content-Type": "application/json; charset=utf-8",
+        }
+      }
+    );
+  } catch (error) {
+    console.error("Error updating site settings:", error);
+    return NextResponse.json(
+      { error: "Failed to update site settings" },
+      { status: 500 }
+    );
+  }
+} 
