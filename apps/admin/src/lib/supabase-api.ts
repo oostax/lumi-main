@@ -64,7 +64,8 @@ export async function setupTenantDatabase(
     const { Pool } = await import("pg");
     const ref = projectRefFromUrl(supabaseUrl);
     const host = poolerHost(ref);
-    const adminUser = `postgres.${ref}`; // pooler user that definitely exists
+    // Для большинства Supabase проектов достаточно стандартного пользователя postgres
+    const adminUser = "postgres";
 
     const pool = new Pool({
       host,
@@ -127,7 +128,8 @@ export async function validateSupabaseCredentials(
       host: poolerHost(ref),
       port: 5432,
       database: "postgres",
-      user: `postgres.${ref}`,
+      // используем стандартного пользователя postgres
+      user: "postgres",
       password: supabaseDbPassword,
       ssl: { rejectUnauthorized: false },
     });
