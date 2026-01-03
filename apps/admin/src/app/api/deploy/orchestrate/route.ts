@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { setupTenantDatabase, validateSupabaseCredentials } from '@/lib/supabase-api';
-import { executeMigrations } from '@/lib/migrations';
 import { getTenantClient, disconnectTenantClient } from '@/lib/tenant-client';
 import { sendWelcomeEmail } from '@/lib/email';
 import { generatePassword } from '@/lib/utils';
@@ -99,19 +98,9 @@ export async function POST(request: NextRequest) {
         },
       });
 
-      // Step 3: Execute migrations
-      logs.push('Executing database migrations...');
-      const migrationResult = await executeMigrations(
-        databaseSetup.connectionString,
-        '../salon/prisma/schema.prisma'
-      );
-
-      if (!migrationResult.success) {
-        throw new Error(`Migration failed: ${migrationResult.error}`);
-      }
-
-      logs.push(`✅ Migrations completed`);
-      migrationResult.logs.forEach((log) => logs.push(log));
+      // Step 3: Skip migrations - they will run on Vercel during salon build
+      logs.push('⚠️ Skipping migrations - will be executed by Vercel during first deployment');
+      logs.push('ℹ️ Salon app will run `prisma db push` or `prisma migrate deploy` in build step');
 
       // Step 4: Create admin user in tenant database
       logs.push('Creating admin user...');
