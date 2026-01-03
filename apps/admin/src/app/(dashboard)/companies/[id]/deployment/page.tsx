@@ -6,7 +6,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Credentials } from "./Credentials";
 import { AnimatedCard } from "@/components/animated-card";
-import { DeploymentProgress } from "@/components/deployment-progress";
+import { DeploymentProgress, type DeploymentStep } from "@/components/deployment-progress";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { DeploymentWizard, Step } from "@/components/deployment-wizard";
@@ -189,7 +189,7 @@ export default function DeploymentPage() {
     );
   }
 
-  const deploymentSteps = [
+  const deploymentSteps: DeploymentStep[] = [
     {
       id: "database",
       label: "Создание БД",

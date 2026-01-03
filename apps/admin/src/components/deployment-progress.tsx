@@ -4,7 +4,7 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 import { CheckCircle2, Circle, AlertCircle, Loader2 } from "lucide-react";
 
-interface DeploymentStep {
+export interface DeploymentStep {
   id: string;
   label: string;
   status: "pending" | "loading" | "completed" | "error";
