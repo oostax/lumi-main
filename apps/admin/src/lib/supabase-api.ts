@@ -38,8 +38,9 @@ function projectRefFromUrl(supabaseUrl: string): string {
 }
 
 function poolerHost(projectRef: string): string {
-  // Use shared IPv4 pooler hostname (region-agnostic alias includes region in prefix)
-  return `aws-1-eu-central-1.pooler.supabase.com`;
+  // Use project-specific pooler hostname
+  // Supabase pooler format: <project-ref>.pooler.supabase.com
+  return `${projectRef}.pooler.supabase.com`;
 }
 
 export async function setupTenantDatabase(
@@ -64,8 +65,9 @@ export async function setupTenantDatabase(
     const { Pool } = await import("pg");
     const ref = projectRefFromUrl(supabaseUrl);
     const host = poolerHost(ref);
-    // Для большинства Supabase проектов достаточно стандартного пользователя postgres
-    const adminUser = "postgres";
+    // Как в Supabase Session pooler connection string:
+    // user: postgres.<project-ref>, port: 5432, db: postgres
+    const adminUser = `postgres.${ref}`;
 
     const pool = new Pool({
       host,
@@ -128,8 +130,7 @@ export async function validateSupabaseCredentials(
       host: poolerHost(ref),
       port: 5432,
       database: "postgres",
-      // используем стандартного пользователя postgres
-      user: "postgres",
+      user: `postgres.${ref}`,
       password: supabaseDbPassword,
       ssl: { rejectUnauthorized: false },
     });
