@@ -336,6 +336,7 @@ export async function POST(request: NextRequest) {
               vercelToken: vercelTokenToUse,
               vercelTeamId: vercelTeamIdToUse,
               projectId: projectId!,
+              projectName,
               repoSlug,
               repoBranch,
               repoRoot,
@@ -442,6 +443,7 @@ async function createUploadDeployment(params: {
   vercelToken: string;
   vercelTeamId?: string;
   projectId: string;
+  projectName: string;
   repoSlug: string;
   repoBranch: string;
   repoRoot: string;
@@ -507,6 +509,7 @@ async function createUploadDeployment(params: {
   }
 
   const payload = {
+    name: params.projectName,
     project: params.projectId,
     target: 'production',
     files: files.map((f) => ({
