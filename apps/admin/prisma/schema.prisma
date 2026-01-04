@@ -35,6 +35,11 @@ model Company {
   plan                     Plan             @default(FREE)
   status                   Status           @default(TRIAL)
   trialEndsAt              DateTime?
+  trialStartedAt           DateTime?
+  planUpgradedAt           DateTime?
+  isAccessible             Boolean          @default(true)
+  manualStatusOverride     String?
+  lastStatusCheckAt        DateTime?
   billingPeriod            BillingPeriod    @default(MONTHLY)
   subscriptionStartDate    DateTime?
   subscriptionEndDate      DateTime?
@@ -48,6 +53,9 @@ model Company {
   adminName                String
   adminEmail               String
   adminPhone               String
+  demoAdminEmail           String?
+  demoAdminPassword        String?
+  demoAdminCreatedAt       DateTime?
   salonsCount              Int              @default(0)
   employeesCount           Int              @default(0)
   clientsCount             Int              @default(0)
@@ -376,4 +384,42 @@ model DeploymentMapping {
   @@index([companyId])
   @@index([vercelAccountId])
   @@index([supabaseAccountId])
+}
+
+model AdminLog {
+  id             String   @id @default(cuid())
+  userId         String
+  action         AdminAction
+  companyId      String?
+  resourceType   String
+  resourceId     String?
+  oldValues      Json?
+  newValues      Json?
+  reason         String?
+  ipAddress      String?
+  userAgent      String?
+  status         String   @default("SUCCESS")
+  errorMessage   String?
+  metadata       Json?
+  createdAt      DateTime @default(now())
+
+  @@index([userId])
+  @@index([action])
+  @@index([companyId])
+  @@index([createdAt])
+  @@index([resourceType])
+}
+
+enum AdminAction {
+  CREATE_COMPANY
+  UPDATE_COMPANY
+  DELETE_COMPANY
+  CHANGE_STATUS
+  TOGGLE_ACCESS
+  UPGRADE_PLAN
+  EXTEND_TRIAL
+  CREATE_ACCOUNT
+  DELETE_ACCOUNT
+  DEPLOY_COMPANY
+  OTHER
 }

@@ -10,6 +10,7 @@ import { DeploymentProgress, type DeploymentStep } from "@/components/deployment
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { DeploymentWizard, Step } from "@/components/deployment-wizard";
+import { AdminCredentialsDialog, type AdminCredentials } from "@/components/admin-credentials-dialog";
 import {
   Cloud,
   Server,
@@ -52,6 +53,9 @@ export default function DeploymentPage() {
   const [isDeploying, setIsDeploying] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [deploymentUrl, setDeploymentUrl] = useState<string | null>(null);
+  const [showCredentialsDialog, setShowCredentialsDialog] = useState(false);
+  const [credentials, setCredentials] = useState<AdminCredentials | null>(null);
+  const [companyName, setCompanyName] = useState('');
 
   const loadDeploymentStatus = useCallback(async () => {
     try {
@@ -59,6 +63,7 @@ export default function DeploymentPage() {
       if (response.ok) {
         const data = await response.json();
         setDeploymentStatus((data.deploymentStatus ?? null) as DeploymentStatusType);
+        setCompanyName(data.name || '');
         if (data.instanceUrl) {
           setDeploymentUrl(data.instanceUrl);
         }
@@ -164,9 +169,18 @@ export default function DeploymentPage() {
       const result = await response.json();
       setShowDeploymentWizard(false);
       setDeploymentUrl(result.deploymentUrl);
+      
+      // Show credentials dialog if demo credentials were generated
+      if (result.demoAdminEmail && result.demoAdminPassword) {
+        setCredentials({
+          email: result.demoAdminEmail,
+          password: result.demoAdminPassword,
+          createdAt: new Date(),
+        });
+        setShowCredentialsDialog(true);
+      }
+      
       await loadDeploymentStatus();
-      const extra = result.adminPassword ? `\nВременный пароль админа: ${result.adminPassword}` : '';
-      alert(`✅ Деплой запущен успешно!\nURL: ${result.deploymentUrl}${extra}`);
     } catch (error) {
       alert(`❌ Ошибка: ${error instanceof Error ? error.message : "Неизвестная ошибка"}`);
     } finally {
@@ -270,6 +284,18 @@ export default function DeploymentPage() {
 
   return (
     <div className="space-y-6">
+      {/* Credentials Dialog */}
+      {credentials && (
+        <AdminCredentialsDialog
+          open={showCredentialsDialog}
+          onOpenChange={setShowCredentialsDialog}
+          credentials={credentials}
+          companyId={companyId}
+          companyName={companyName}
+          onRegenerateSuccess={(newCreds) => setCredentials(newCreds)}
+        />
+      )}
+      
       <div>
         <Link href={`/companies/${companyId}`}>
           <Button variant="ghost" size="sm" className="mb-4 gap-2">

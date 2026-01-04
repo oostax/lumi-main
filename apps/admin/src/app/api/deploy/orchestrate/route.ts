@@ -9,6 +9,7 @@ import * as bcrypt from 'bcryptjs';
 import { Octokit } from '@octokit/rest';
 import { getAvailableVercelAccount, getAvailableSupabaseAccount, incrementVercelProjectCount, incrementSupabaseProjectCount, createDeploymentMapping } from '@/lib/accounts';
 import { generateSlug } from '@/lib/slug-utils';
+import { generateDemoAdminCredentials } from '@/lib/credentials';
 
 const VERCEL_TOKEN = process.env.VERCEL_TOKEN;
 const VERCEL_TEAM_ID = process.env.VERCEL_TEAM_ID;
@@ -138,15 +139,17 @@ export async function POST(request: NextRequest) {
       logs.push('⚠️ Skipping migrations - will be executed by Vercel during first deployment');
       logs.push('ℹ️ Salon app will run `prisma db push` or `prisma migrate deploy` in build step');
 
-      // Step 4: Admin user will be created automatically on first login
-      // salon app has bootstrap mode enabled - first login with correct credentials
-      // will create admin user in tenant database
+      // Step 4: Generate demo admin credentials for the tenant
+      logs.push('Generating demo admin credentials...');
+      const demoCredentials = await generateDemoAdminCredentials(company.slug);
+      logs.push(`✅ Demo admin email: ${demoCredentials.email}`);
+      logs.push('ℹ️ Password: Will be displayed in admin panel');
       logs.push('ℹ️ Admin user will be created automatically on first login to salon app');
-      logs.push(`ℹ️ Login with email: ${company.adminEmail}`);
-      logs.push(`ℹ️ Password: Will be provided separately`);
       
-      // Generate temp password for reference (not stored in DB until salon creates user)
-      const adminPassword = generatePassword(16);
+      // Store encrypted credentials in company record
+      // These will be decrypted and displayed in the UI
+      const adminPassword = demoCredentials.plainPassword; // For email
+      const encryptedDemoPassword = demoCredentials.encryptedPassword; // For storage
 
       // Step 5: Deploy to Vercel (обязательно)
       logs.push('Deploying to Vercel...');
@@ -380,13 +383,17 @@ export async function POST(request: NextRequest) {
         throw new Error(`Vercel deployment failed: ${message}`);
       }
 
-      // Step 6: Update final deployment status
+      // Step 6: Update final deployment status and store demo credentials
       await prisma.company.update({
         where: { id: companyId },
         data: {
           deploymentStatus: 'DEPLOYED',
           instanceUrl: deploymentUrl,
           lastDeployedAt: new Date(),
+          // Store encrypted demo admin credentials
+          demoAdminEmail: demoCredentials.email,
+          demoAdminPassword: encryptedDemoPassword,
+          demoAdminCreatedAt: new Date(),
           // сохраняем персонифицированные Vercel креды компании
           vercelToken: vercelToken || company.vercelToken,
           vercelTeamId: vercelTeamId || company.vercelTeamId,
@@ -422,6 +429,8 @@ export async function POST(request: NextRequest) {
         deploymentId,
         deploymentUrl,
         adminPassword, // вернуть для мгновенной выдачи демо-доступа
+        demoAdminEmail: demoCredentials.email,
+        demoAdminPassword: demoCredentials.plainPassword, // IMPORTANT: Only in response, never stored plaintext
         message: 'Deployment completed successfully',
         logs,
       });
