@@ -455,7 +455,24 @@ async function createUploadDeployment(params: {
   const [owner, repo] = params.repoSlug.split('/');
   const octokit = new Octokit({ auth: process.env.GITHUB_TOKEN });
   const shouldSkip = (path: string) => {
-    const skipDirs = ['.git/', '.github/', '.vercel/', '.next/', 'node_modules/', '.turbo/', '.vscode/', 'coverage/', 'dist/', 'build/'];
+    const skipDirs = [
+      '.git/',
+      '.github/',
+      '.vercel/',
+      '.next/',
+      'node_modules/',
+      '.turbo/',
+      '.vscode/',
+      'coverage/',
+      'dist/',
+      'build/',
+      // reduce payload size
+      'src/generated/',
+      'prisma/generated/',
+      'public/uploads/',
+      'public/export/',
+      'public/files/',
+    ];
     if (skipDirs.some((d) => path.startsWith(d))) return true;
     const skipExt = ['.log', '.zip', '.tar', '.gz', '.png', '.jpg', '.jpeg', '.webp', '.mp4', '.mov', '.pdf'];
     if (skipExt.some((ext) => path.toLowerCase().endsWith(ext))) return true;
