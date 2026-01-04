@@ -126,7 +126,7 @@ export function OnboardingForm() {
 
       {/* Form Content */}
       <form onSubmit={handleSubmit}>
-        <AnimatedCard variant="gradient" className="p-8">
+        <AnimatedCard variant="default" className="p-8">
           <div className="animate-fade-in">
             {currentStep === 0 && (
               <div className="space-y-6">
@@ -228,7 +228,7 @@ export function OnboardingForm() {
                 </div>
                 <div className="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-900/50">
                   <p className="text-sm text-blue-900 dark:text-blue-200">
-                    <strong>Триал на 14 дней:</strong> Компания будет сохранена в Professional плане с триалом на 14 дней.
+                    <strong>Триал на 7 дней:</strong> Компания будет сохранена в Professional плане с триалом на 7 дней.
                   </p>
                 </div>
               </div>

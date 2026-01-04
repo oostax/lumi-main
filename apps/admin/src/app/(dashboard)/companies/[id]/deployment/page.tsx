@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import { useParams, useRouter } from "next/navigation";
+import { useParams } from "next/navigation";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -12,16 +12,29 @@ import { Loader2, ArrowLeft, CheckCircle2, XCircle, RefreshCw } from "lucide-rea
 
 type DeploymentStatusType = "PENDING" | "DEPLOYING" | "DEPLOYED" | "FAILED" | null;
 
+interface DeploymentData {
+  status: DeploymentStatusType;
+  url: string | null;
+  credentials?: {
+    supabaseProjectUrl: string;
+    supabaseDbPassword: string;
+    supabasePoolerHost?: string;
+    vercelToken: string;
+    vercelTeamId?: string;
+  };
+}
+
 export default function DeploymentPage() {
   const params = useParams();
-  const router = useRouter();
   const companyId = params.id as string;
 
   const [loading, setLoading] = useState(true);
   const [deploying, setDeploying] = useState(false);
-  const [deploymentStatus, setDeploymentStatus] = useState<DeploymentStatusType>(null);
-  const [deploymentUrl, setDeploymentUrl] = useState<string | null>(null);
-  const [showForm, setShowForm] = useState(false);
+  const [redeploying, setRedeploying] = useState(false);
+  const [deploymentData, setDeploymentData] = useState<DeploymentData>({
+    status: null,
+    url: null,
+  });
 
   const [formData, setFormData] = useState({
     supabaseProjectUrl: "",
@@ -31,24 +44,29 @@ export default function DeploymentPage() {
     vercelTeamId: "",
   });
 
-  const loadStatus = useCallback(async () => {
+  const isDeployed = deploymentData.status === "DEPLOYED";
+
+  const loadDeploymentData = useCallback(async () => {
     try {
       const response = await fetch(`/api/companies/${companyId}`);
       if (response.ok) {
         const data = await response.json();
-        setDeploymentStatus(data.deploymentStatus || null);
-        if (data.instanceUrl) setDeploymentUrl(data.instanceUrl);
+        setDeploymentData({
+          status: data.deploymentStatus || null,
+          url: data.instanceUrl || null,
+          credentials: data.deploymentCredentials || undefined,
+        });
       }
     } catch (error) {
-      console.error("Error loading status:", error);
+      console.error("Error loading deployment data:", error);
     } finally {
       setLoading(false);
     }
   }, [companyId]);
 
   useEffect(() => {
-    loadStatus();
-  }, [loadStatus]);
+    loadDeploymentData();
+  }, [loadDeploymentData]);
 
   const handleDeploy = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -75,14 +93,50 @@ export default function DeploymentPage() {
 
       const result = await response.json();
       toast.success("Развертывание начато!");
-      setDeploymentUrl(result.deploymentUrl);
-      setShowForm(false);
-      setFormData({ supabaseProjectUrl: "", supabaseDbPassword: "", supabasePoolerHost: "", vercelToken: "", vercelTeamId: "" });
-      await loadStatus();
+      setFormData({
+        supabaseProjectUrl: "",
+        supabaseDbPassword: "",
+        supabasePoolerHost: "",
+        vercelToken: "",
+        vercelTeamId: "",
+      });
+      await loadDeploymentData();
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Ошибка");
     } finally {
       setDeploying(false);
+    }
+  };
+
+  const handleRedeploy = async () => {
+    if (!window.confirm("Переразвернуть приложение?")) return;
+    if (!deploymentData.credentials) {
+      toast.error("Не найдены сохранённые данные для переразвертывания");
+      return;
+    }
+
+    setRedeploying(true);
+
+    try {
+      const response = await fetch("/api/deploy/redeploy", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          companyId,
+        }),
+      });
+
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || "Ошибка переразвертывания");
+      }
+
+      toast.success("Переразвертывание начато!");
+      await loadDeploymentData();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Ошибка");
+    } finally {
+      setRedeploying(false);
     }
   };
 
@@ -95,15 +149,12 @@ export default function DeploymentPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           companyId,
-          vercelToken: formData.vercelToken || undefined,
-          vercelTeamId: formData.vercelTeamId || undefined,
         }),
       });
 
       if (!response.ok) throw new Error("Ошибка удаления");
       toast.success("Развертывание удалено");
-      setDeploymentUrl(null);
-      await loadStatus();
+      await loadDeploymentData();
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Ошибка");
     }
@@ -117,8 +168,6 @@ export default function DeploymentPage() {
     );
   }
 
-  const isDeployed = deploymentStatus === "DEPLOYED";
-
   return (
     <div className="max-w-3xl mx-auto space-y-6">
       <Link href={`/companies/${companyId}`}>
@@ -130,20 +179,20 @@ export default function DeploymentPage() {
 
       <div>
         <h1 className="text-3xl font-bold">Развертывание приложения</h1>
-        <p className="text-sm text-muted-foreground mt-2">Настройка и запуск приложения для компании</p>
+        <p className="text-sm text-muted-foreground mt-2">Настройка и управление развертыванием</p>
       </div>
 
       {/* Status Card */}
       <Card className="p-6 border">
         <div className="flex items-center justify-between mb-4">
-          <h3 className="font-semibold text-lg">Статус развертывания</h3>
+          <h3 className="font-semibold text-lg">Статус</h3>
           <div className="flex items-center gap-2">
             {isDeployed ? (
               <>
                 <CheckCircle2 className="w-5 h-5 text-green-600" />
                 <span className="text-sm font-medium text-green-600">Развернуто</span>
               </>
-            ) : deploymentStatus === "DEPLOYING" ? (
+            ) : deploymentData.status === "DEPLOYING" ? (
               <>
                 <Loader2 className="w-5 h-5 animate-spin text-blue-600" />
                 <span className="text-sm font-medium text-blue-600">В процессе</span>
@@ -157,23 +206,23 @@ export default function DeploymentPage() {
           </div>
         </div>
 
-        {deploymentUrl && (
+        {deploymentData.url && (
           <div className="p-3 bg-green-50 dark:bg-green-950/20 rounded-lg border border-green-200 dark:border-green-900/50">
             <p className="text-xs text-muted-foreground mb-1">URL приложения</p>
             <a
-              href={deploymentUrl}
+              href={deploymentData.url}
               target="_blank"
               rel="noopener noreferrer"
               className="text-sm font-mono text-primary hover:underline break-all"
             >
-              {deploymentUrl}
+              {deploymentData.url}
             </a>
           </div>
         )}
       </Card>
 
-      {/* Form Section */}
-      {!isDeployed || showForm ? (
+      {/* Deployment Form - Show only if not deployed */}
+      {!isDeployed ? (
         <Card className="p-6 border">
           <h3 className="font-semibold text-lg mb-6">Данные для развертывания</h3>
           <form onSubmit={handleDeploy} className="space-y-6">
@@ -251,25 +300,52 @@ export default function DeploymentPage() {
                     Развертывание...
                   </>
                 ) : (
-                  "Начать развертывание"
+                  "Развернуть приложение"
                 )}
               </Button>
-              {isDeployed && (
-                <Button type="button" variant="destructive" onClick={handleDelete}>
-                  Удалить
-                </Button>
-              )}
             </div>
           </form>
         </Card>
       ) : (
-        <Card className="p-6 border text-center">
-          <CheckCircle2 className="w-12 h-12 text-green-600 mx-auto mb-3" />
-          <h3 className="font-semibold mb-2">Приложение готово к работе</h3>
-          <p className="text-sm text-muted-foreground mb-4">Пользователи могут начинать использовать систему</p>
-          <Button variant="outline" onClick={() => setShowForm(true)}>
-            Изменить настройки
-          </Button>
+        /* Deployed State - Show redeploy and delete buttons */
+        <Card className="p-6 border">
+          <div className="space-y-4">
+            <div className="flex items-center gap-3 p-3 bg-green-50 dark:bg-green-950/20 rounded-lg border border-green-200 dark:border-green-900/50">
+              <CheckCircle2 className="w-5 h-5 text-green-600 flex-shrink-0" />
+              <div>
+                <p className="text-sm font-medium text-green-900 dark:text-green-200">Приложение развернуто и готово к работе</p>
+                <p className="text-xs text-green-700 dark:text-green-300 mt-0.5">Пользователи могут начинать использовать систему</p>
+              </div>
+            </div>
+
+            <div className="flex gap-3 pt-4">
+              <Button
+                onClick={handleRedeploy}
+                disabled={redeploying}
+                className="flex-1"
+                variant="outline"
+              >
+                {redeploying ? (
+                  <>
+                    <RefreshCw className="w-4 h-4 animate-spin mr-2" />
+                    Переразвертывание...
+                  </>
+                ) : (
+                  <>
+                    <RefreshCw className="w-4 h-4 mr-2" />
+                    Переразвернуть
+                  </>
+                )}
+              </Button>
+              <Button
+                onClick={handleDelete}
+                variant="destructive"
+                className="flex-1"
+              >
+                Удалить
+              </Button>
+            </div>
+          </div>
         </Card>
       )}
     </div>

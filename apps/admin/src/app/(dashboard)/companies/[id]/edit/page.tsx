@@ -159,7 +159,7 @@ export default function EditCompanyPage() {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="TRIAL">Триал (14 дней)</SelectItem>
+                  <SelectItem value="TRIAL">Триал (7 дней)</SelectItem>
                   <SelectItem value="ACTIVE">Активна (Pro)</SelectItem>
                   <SelectItem value="SUSPENDED">Приостановлена</SelectItem>
                   <SelectItem value="EXPIRED">Истекла</SelectItem>
