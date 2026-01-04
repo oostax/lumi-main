@@ -475,9 +475,11 @@ async function createUploadDeployment(params: {
   }
 
   const prefix = params.repoRoot.replace(/\\/g, '/').replace(/\/$/, '') + '/';
-  const blobs = tree.data.tree.filter(
-    (item) => item.type === 'blob' && item.path && item.path.startsWith(prefix) && !shouldSkip(item.path.substring(prefix.length))
-  );
+  const blobs = tree.data.tree.filter((item) => {
+    if (!(item.type === 'blob' && item.path && item.path.startsWith(prefix))) return false;
+    const relativeForSkip = item.path.substring(prefix.length);
+    return !shouldSkip(relativeForSkip);
+  });
 
   const files: { file: string; data: string }[] = [];
   let totalBytes = 0;
@@ -492,7 +494,8 @@ async function createUploadDeployment(params: {
     if (blob.data.encoding !== 'base64') {
       throw new Error(`Unexpected blob encoding: ${blob.data.encoding}`);
     }
-    const relPath = blobRef.path.substring(prefix.length);
+    // Use full path (including repoRoot) so Vercel rootDirectory matches existing project
+    const relPath = blobRef.path;
     // skip blobs larger than 1.5MB (base64 ~2MB)
     const rawLen = (blob.data.content.length * 3) / 4;
     if (rawLen > 1.5 * 1024 * 1024) continue;
