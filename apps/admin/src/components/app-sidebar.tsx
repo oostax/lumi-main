@@ -4,13 +4,14 @@ import * as React from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import {
-  LayoutDashboard,
-  Building2,
-  UserPlus,
-  Settings,
-  BarChart3,
-  CreditCard,
-} from "lucide-react"
+  IconDashboard,
+  IconBuildingWarehouse,
+  IconUserPlus,
+  IconSettings,
+  IconChartBar,
+  IconCreditCard,
+  IconInnerShadowTop,
+} from "@tabler/icons-react"
 import {
   Sidebar,
   SidebarContent,
@@ -37,32 +38,32 @@ export function AppSidebar({ user }: AppSidebarProps) {
     {
       title: "Dashboard",
       href: "/dashboard",
-      icon: LayoutDashboard,
+      icon: IconDashboard,
     },
     {
       title: "Компании",
       href: "/companies",
-      icon: Building2,
+      icon: IconBuildingWarehouse,
     },
     {
       title: "Добавить компанию",
       href: "/onboarding",
-      icon: UserPlus,
+      icon: IconUserPlus,
     },
     {
       title: "Аналитика",
       href: "/analytics",
-      icon: BarChart3,
+      icon: IconChartBar,
     },
     {
       title: "Подписки",
       href: "/subscriptions",
-      icon: CreditCard,
+      icon: IconCreditCard,
     },
     {
       title: "Настройки",
       href: "/settings",
-      icon: Settings,
+      icon: IconSettings,
     },
   ]
 
@@ -74,16 +75,16 @@ export function AppSidebar({ user }: AppSidebarProps) {
             <SidebarMenuButton
               asChild
               size="lg"
-              className="data-[slot=sidebar-menu-button]:!p-1.5 hover:bg-muted/50 transition-colors"
+              className="data-[slot=sidebar-menu-button]:!p-1.5 hover:bg-muted/50 transition-colors duration-200"
             >
               <Link href="/dashboard">
                 <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-gradient-to-br from-blue-500 to-purple-500 text-white shadow-lg shadow-blue-500/30">
-                  <Building2 className="size-4" />
+                  <IconInnerShadowTop className="size-4" />
                 </div>
                 <div className="grid flex-1 text-left text-sm leading-tight">
-                  <span className="truncate font-semibold text-gradient">Lumi</span>
+                  <span className="truncate font-semibold">Lumi</span>
                   <span className="truncate text-xs text-muted-foreground">
-                    Admin Panel
+                    Admin
                   </span>
                 </div>
               </Link>

@@ -132,9 +132,14 @@ function CompanyActions({ company }: { company: any }) {
   };
 
   return (
-    <div className="flex gap-1">
+    <div className="flex gap-2">
       <Link href={`/companies/${company.id}`}>
-        <Button variant="ghost" size="sm" disabled={isLoading} className="text-xs">
+        <Button
+          variant="outline"
+          size="sm"
+          disabled={isLoading}
+          className="text-xs transition-all duration-200 hover:shadow-md"
+        >
           Детали
         </Button>
       </Link>
@@ -146,18 +151,20 @@ function CompanyActions({ company }: { company: any }) {
             size="sm"
             disabled={isLoading}
             onClick={handleExtendTrial}
-            className="text-xs"
+            className="text-xs transition-all duration-200 hover:shadow-md hover:bg-cyan-50 dark:hover:bg-cyan-950/20"
+            title="Расширить триал"
           >
-            <Calendar className="w-3 h-3" />
+            <Calendar className="w-4 h-4" />
           </Button>
           <Button
             variant="outline"
             size="sm"
             disabled={isLoading}
             onClick={handleUpgradeToPro}
-            className="text-xs"
+            className="text-xs transition-all duration-200 hover:shadow-md hover:bg-amber-50 dark:hover:bg-amber-950/20"
+            title="Обновить на Pro"
           >
-            <Zap className="w-3 h-3" />
+            <Zap className="w-4 h-4" />
           </Button>
         </>
       )}
@@ -167,7 +174,7 @@ function CompanyActions({ company }: { company: any }) {
         size="sm"
         disabled={isLoading}
         onClick={() => handleToggleAccess(!company.isAccessible)}
-        className="text-xs"
+        className="text-xs transition-all duration-200 hover:shadow-md"
       >
         {company.isAccessible ? "Вкл" : "Выкл"}
       </Button>
@@ -257,32 +264,36 @@ export function CompaniesTable({ companies }: CompaniesTableProps) {
         </select>
       </div>
 
-      <div className="rounded-2xl border overflow-hidden animate-fade-in">
+      <div className="rounded-2xl border shadow-lg overflow-hidden animate-in fade-in-50 duration-300">
         {filteredCompanies.length === 0 ? (
-          <div className="text-center py-12 text-muted-foreground bg-muted/20">
-            <p className="mb-4">Компании не найдены</p>
-            <p className="text-xs">Попробуйте изменить критерии поиска</p>
+          <div className="text-center py-12 text-muted-foreground bg-gradient-to-br from-muted/30 to-muted/10">
+            <Search className="w-8 h-8 mx-auto mb-3 text-muted-foreground/50" />
+            <p className="mb-2 font-medium">Компании не найдены</p>
+            <p className="text-xs text-muted-foreground/75">Попробуйте изменить критерии поиска</p>
           </div>
         ) : (
           <Table>
             <TableHeader>
-              <TableRow className="border-b border-border/50 bg-muted/30 hover:bg-muted/30">
-                <TableHead>Название</TableHead>
-                <TableHead>Slug</TableHead>
-                <TableHead>Админ</TableHead>
-                <TableHead>Отрасль</TableHead>
-                <TableHead>План</TableHead>
-                <TableHead>Статус</TableHead>
-                <TableHead>Триал</TableHead>
-                <TableHead>Дата создания</TableHead>
-                <TableHead className="text-right">Действия</TableHead>
+              <TableRow className="border-b border-border/30 bg-gradient-to-r from-slate-50 to-slate-50/50 dark:from-slate-900/50 dark:to-slate-900/30 hover:bg-slate-50 dark:hover:bg-slate-900/50 transition-colors duration-200">
+                <TableHead className="font-semibold">Название</TableHead>
+                <TableHead className="font-semibold">Slug</TableHead>
+                <TableHead className="font-semibold">Админ</TableHead>
+                <TableHead className="font-semibold">Отрасль</TableHead>
+                <TableHead className="font-semibold">План</TableHead>
+                <TableHead className="font-semibold">Статус</TableHead>
+                <TableHead className="font-semibold">Триал</TableHead>
+                <TableHead className="font-semibold">Дата создания</TableHead>
+                <TableHead className="text-right font-semibold">Действия</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {filteredCompanies.map((company: any) => (
+              {filteredCompanies.map((company: any, index: number) => (
                 <TableRow
                   key={company.id}
-                  className="hover:bg-muted/50 transition-colors"
+                  className="hover:bg-muted/50 transition-all duration-200 border-border/50"
+                  style={{
+                    animation: `fadeIn 0.3s ease-out ${index * 0.05}s both`,
+                  }}
                 >
                   <TableCell className="font-medium">{company.name}</TableCell>
                   <TableCell className="font-mono text-sm text-muted-foreground">

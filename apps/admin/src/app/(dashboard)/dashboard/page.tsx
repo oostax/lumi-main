@@ -17,11 +17,16 @@ import {
 } from "@/components/ui/table";
 import { StatusBadge } from "@/components/status-badge";
 import { PlanBadge } from "@/components/plan-badge";
-import { StatsCard } from "@/components/stats-card";
-import { AnimatedCard } from "@/components/animated-card";
+import { StatCard } from "@/components/stat-card";
 import { formatDate } from "@/lib/utils";
 import { prisma } from "@/lib/prisma";
-import { Users, TrendingUp, Zap, AlertTriangle } from "lucide-react";
+import {
+  IconUsers,
+  IconTrendingUp,
+  IconBolt,
+  IconAlertTriangle,
+  IconArrowRight,
+} from "@tabler/icons-react";
 
 async function getStats() {
   try {
@@ -87,55 +92,58 @@ export default async function DashboardPage() {
 
       {/* Stats Cards */}
       {stats && (
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-          <StatsCard
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4 animate-in fade-in-50 duration-500">
+          <StatCard
             label="Всего компаний"
             value={stats.totalCompanies}
-            icon={<Users className="w-8 h-8" />}
+            icon={<IconUsers className="w-6 h-6" />}
             color="primary"
           />
-          <StatsCard
+          <StatCard
             label="Активные"
             value={stats.activeCompanies}
-            icon={<TrendingUp className="w-8 h-8" />}
+            icon={<IconTrendingUp className="w-6 h-6" />}
             color="success"
           />
-          <StatsCard
+          <StatCard
             label="На триале"
             value={stats.trialCompanies}
-            icon={<Zap className="w-8 h-8" />}
+            icon={<IconBolt className="w-6 h-6" />}
             color="info"
           />
-          <StatsCard
+          <StatCard
             label="Приостановлено"
             value={stats.suspendedCompanies}
-            icon={<AlertTriangle className="w-8 h-8" />}
+            icon={<IconAlertTriangle className="w-6 h-6" />}
             color="destructive"
           />
         </div>
       )}
 
       {/* Recent Companies */}
-      <AnimatedCard variant="gradient">
-        <div className="flex items-center justify-between gap-4 mb-6">
-          <div>
-            <h2 className="text-2xl font-semibold">Последние компании</h2>
-            <p className="text-sm text-muted-foreground mt-1">
-              Недавно добавленные в систему
-            </p>
+      <Card className="border-0 shadow-lg overflow-hidden transition-all duration-300 hover:shadow-xl">
+        <div className="bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 px-6 py-8">
+          <div className="flex items-center justify-between gap-4">
+            <div>
+              <h2 className="text-2xl font-bold text-white">Последние компании</h2>
+              <p className="text-sm text-slate-400 mt-1">
+                Недавно добавленные в систему
+              </p>
+            </div>
+            <Link href="/companies">
+              <Button variant="ghost" size="sm" className="text-white hover:bg-white/10 transition-colors duration-200">
+                Все компании
+                <IconArrowRight className="w-4 h-4 ml-2" />
+              </Button>
+            </Link>
           </div>
-          <Link href="/companies">
-            <Button variant="outline" size="sm">
-              Все компании →
-            </Button>
-          </Link>
         </div>
-        <div>
+        <div className="overflow-x-auto">
           {recentCompanies.length === 0 ? (
-            <div className="text-center py-8 text-muted-foreground">
-              <p>Компании еще не добавлены</p>
+            <div className="text-center py-12 text-muted-foreground">
+              <p className="mb-4">Компании еще не добавлены</p>
               <Link href="/onboarding">
-                <Button variant="link">Добавить первую компанию</Button>
+                <Button>Добавить первую компанию</Button>
               </Link>
             </div>
           ) : (
@@ -178,7 +186,7 @@ export default async function DashboardPage() {
             </Table>
           )}
         </div>
-      </AnimatedCard>
+      </Card>
     </div>
   );
 }

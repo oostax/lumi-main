@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import type { LucideIcon } from "lucide-react"
+import React from "react"
 
 import {
   SidebarGroup,
@@ -18,7 +18,7 @@ export function NavMain({
   items: {
     title: string
     href: string
-    icon: LucideIcon
+    icon: React.ComponentType<any>
   }[]
 }) {
   const pathname = usePathname()
