@@ -239,9 +239,7 @@ export function OnboardingForm() {
                       <SelectValue placeholder="Выберите план" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="PROFESSIONAL">Professional - $99/месяц</SelectItem>
-                      <SelectItem value="BUSINESS">Business - $299/месяц</SelectItem>
-                      <SelectItem value="ENTERPRISE">Enterprise - По запросу</SelectItem>
+                      <SelectItem value="PROFESSIONAL">Professional</SelectItem>
                     </SelectContent>
                   </Select>
                   <p className="text-sm text-muted-foreground mt-4 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg">

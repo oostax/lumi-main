@@ -7,10 +7,10 @@ interface PlanBadgeProps {
 
 export function PlanBadge({ plan }: PlanBadgeProps) {
   const variants: Record<Plan, { variant: any; label: string }> = {
-    FREE: { variant: "outline", label: "Бесплатный" },
-    PROFESSIONAL: { variant: "secondary", label: "Профессионал" },
-    BUSINESS: { variant: "default", label: "Бизнес" },
-    ENTERPRISE: { variant: "success", label: "Корпоративный" },
+    FREE: { variant: "outline", label: "Trial/Free" },
+    PROFESSIONAL: { variant: "default", label: "Professional" },
+    BUSINESS: { variant: "default", label: "Professional" },
+    ENTERPRISE: { variant: "default", label: "Professional" },
   };
 
   const { variant, label } = variants[plan];

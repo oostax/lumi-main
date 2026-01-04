@@ -6,12 +6,10 @@ import { usePathname } from "next/navigation"
 import {
   IconDashboard,
   IconBuildingWarehouse,
-  IconUserPlus,
   IconSettings,
-  IconChartBar,
-  IconCreditCard,
-  IconInnerShadowTop,
+  IconServer,
 } from "@tabler/icons-react"
+
 import {
   Sidebar,
   SidebarContent,
@@ -20,9 +18,9 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  SidebarSeparator,
 } from "@/components/ui/sidebar"
 import { NavMain } from "@/components/nav-main"
-import { NavUser } from "@/components/nav-user"
 
 interface AppSidebarProps {
   user?: {
@@ -32,9 +30,7 @@ interface AppSidebarProps {
 }
 
 export function AppSidebar({ user }: AppSidebarProps) {
-  const pathname = usePathname()
-
-  const navigation = [
+  const mainNavigation = [
     {
       title: "Dashboard",
       href: "/dashboard",
@@ -45,20 +41,13 @@ export function AppSidebar({ user }: AppSidebarProps) {
       href: "/companies",
       icon: IconBuildingWarehouse,
     },
+  ]
+
+  const secondaryNavigation = [
     {
-      title: "Добавить компанию",
-      href: "/onboarding",
-      icon: IconUserPlus,
-    },
-    {
-      title: "Аналитика",
-      href: "/analytics",
-      icon: IconChartBar,
-    },
-    {
-      title: "Подписки",
-      href: "/subscriptions",
-      icon: IconCreditCard,
+      title: "Аккаунты",
+      href: "/accounts",
+      icon: IconServer,
     },
     {
       title: "Настройки",
@@ -68,24 +57,22 @@ export function AppSidebar({ user }: AppSidebarProps) {
   ]
 
   return (
-    <Sidebar variant="inset" collapsible="offcanvas">
-      <SidebarHeader>
+    <Sidebar variant="inset" collapsible="icon">
+      <SidebarHeader className="border-b border-border/50 py-3">
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton
               asChild
               size="lg"
-              className="data-[slot=sidebar-menu-button]:!p-1.5 hover:bg-muted/50 transition-colors duration-200"
+              className="data-[slot=sidebar-menu-button]:!p-2 hover:bg-muted/70 transition-colors duration-200 rounded-lg"
             >
-              <Link href="/dashboard">
-                <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-gradient-to-br from-blue-500 to-purple-500 text-white shadow-lg shadow-blue-500/30">
-                  <IconInnerShadowTop className="size-4" />
+              <Link href="/dashboard" className="gap-3">
+                <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-blue-600 text-white font-bold text-sm">
+                  L
                 </div>
-                <div className="grid flex-1 text-left text-sm leading-tight">
-                  <span className="truncate font-semibold">Lumi</span>
-                  <span className="truncate text-xs text-muted-foreground">
-                    Admin
-                  </span>
+                <div className="flex flex-col">
+                  <span className="text-sm font-semibold">Lumi</span>
+                  <span className="text-xs text-muted-foreground">Admin</span>
                 </div>
               </Link>
             </SidebarMenuButton>
@@ -93,16 +80,42 @@ export function AppSidebar({ user }: AppSidebarProps) {
         </SidebarMenu>
       </SidebarHeader>
 
-      <SidebarContent>
-        <NavMain items={navigation.map(item => ({
-          title: item.title,
-          href: item.href,
-          icon: item.icon,
-        }))} />
+      <SidebarContent className="px-0">
+        <div className="px-2 py-3">
+          <p className="px-2 text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">Главное</p>
+          <NavMain items={mainNavigation.map(item => ({
+            title: item.title,
+            href: item.href,
+            icon: item.icon,
+          }))} />
+        </div>
+
+        <SidebarSeparator className="my-2 mx-2" />
+
+        <div className="px-2 py-3">
+          <p className="px-2 text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">Управление</p>
+          <NavMain items={secondaryNavigation.map(item => ({
+            title: item.title,
+            href: item.href,
+            icon: item.icon,
+          }))} />
+        </div>
       </SidebarContent>
 
-      <SidebarFooter>
-        {user && <NavUser user={user} />}
+      <SidebarFooter className="border-t border-border/50 py-3">
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <div className="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-muted/70 transition-colors duration-200">
+              <div className="size-8 rounded-full bg-gradient-to-br from-blue-500 to-purple-500 flex items-center justify-center text-white text-xs font-bold flex-shrink-0">
+                {user?.email?.[0].toUpperCase() || "A"}
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-xs font-medium truncate">{user?.name || "Admin"}</p>
+                <p className="text-xs text-muted-foreground truncate">{user?.email}</p>
+              </div>
+            </div>
+          </SidebarMenuItem>
+        </SidebarMenu>
       </SidebarFooter>
     </Sidebar>
   )

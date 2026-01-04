@@ -121,22 +121,20 @@ export default async function DashboardPage() {
       )}
 
       {/* Recent Companies */}
-      <Card className="border-0 shadow-lg overflow-hidden transition-all duration-300 hover:shadow-xl">
-        <div className="bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 px-6 py-8">
-          <div className="flex items-center justify-between gap-4">
-            <div>
-              <h2 className="text-2xl font-bold text-white">Последние компании</h2>
-              <p className="text-sm text-slate-400 mt-1">
-                Недавно добавленные в систему
-              </p>
-            </div>
-            <Link href="/companies">
-              <Button variant="ghost" size="sm" className="text-white hover:bg-white/10 transition-colors duration-200">
-                Все компании
-                <IconArrowRight className="w-4 h-4 ml-2" />
-              </Button>
-            </Link>
+      <Card className="border overflow-hidden transition-all duration-300 hover:shadow-lg">
+        <div className="px-6 py-4 border-b border-border/50 flex items-center justify-between">
+          <div>
+            <h2 className="text-lg font-semibold">Последние компании</h2>
+            <p className="text-xs text-muted-foreground mt-0.5">
+              Недавно добавленные в систему
+            </p>
           </div>
+          <Link href="/companies">
+            <Button variant="ghost" size="sm" className="transition-colors duration-200">
+              Все компании
+              <IconArrowRight className="w-4 h-4 ml-2" />
+            </Button>
+          </Link>
         </div>
         <div className="overflow-x-auto">
           {recentCompanies.length === 0 ? (
