@@ -140,31 +140,31 @@ export async function POST(request: NextRequest) {
           if (!projectId) {
             logs.push(`Creating Vercel project: ${projectName}`);
 
-            const repoProvider = (process.env.SALON_REPO_PROVIDER || 'github') as
-              | 'github'
-              | 'gitlab'
-              | 'bitbucket';
-            const repoSlug = process.env.SALON_REPO_SLUG;
+            const repoSlug = process.env.SALON_REPO_SLUG || 'oostax/main_lumi';
             const repoBranch = process.env.SALON_REPO_BRANCH || 'main';
-            const rawRepoRoot = process.env.SALON_REPO_ROOT;
-            const repoRoot = rawRepoRoot && rawRepoRoot !== '.' ? rawRepoRoot : undefined;
-
-            if (!repoSlug) {
-              throw new Error(
-                'SALON_REPO_SLUG is not configured. Please set it in .env (e.g. "your-org/main_lumi").',
-              );
-            }
-
-            const project = await vercelAPI.createProject({
+            const repoRoot = process.env.SALON_REPO_ROOT;
+            
+            // Create project with GitHub integration (using admin's GitHub token)
+            const projectConfig: any = {
               name: projectName,
               framework: 'nextjs',
-              gitRepository: {
-                type: repoProvider,
+            };
+            
+            // Link to GitHub repo if configured
+            if (repoSlug) {
+              projectConfig.gitRepository = {
+                type: 'github',
                 repo: repoSlug,
                 branch: repoBranch,
-              },
-              rootDirectory: repoRoot,
-            });
+              };
+              if (repoRoot && repoRoot !== '.') {
+                projectConfig.rootDirectory = repoRoot;
+              }
+              logs.push(`ℹ️ Linking GitHub repository: ${repoSlug}/${repoBranch}`);
+              logs.push(`ℹ️ Root directory: ${repoRoot || 'root'}`);
+            }
+            
+            const project = await vercelAPI.createProject(projectConfig);
 
             projectId = project.id;
             vercelProjectIdToStore = projectId;
