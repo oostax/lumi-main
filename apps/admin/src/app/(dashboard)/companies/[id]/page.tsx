@@ -14,6 +14,7 @@ import { formatDateTime } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { prisma } from "@/lib/prisma";
 import { CompanyActions } from "./CompanyActions";
+import { DeploymentStatusMonitor } from "@/components/deployment-status-monitor";
 
 async function getCompany(id: string) {
   try {
@@ -156,106 +157,7 @@ export default async function CompanyDetailsPage({
             <CardTitle>Развертывание</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4 pt-0">
-            <div>
-              <div className="text-sm text-muted-foreground mb-1">
-                Статус развертывания
-              </div>
-              <Badge
-                variant={
-                  company.deploymentStatus === "DEPLOYED"
-                    ? "default"
-                    : company.deploymentStatus === "DEPLOYING"
-                    ? "secondary"
-                    : company.deploymentStatus === "FAILED"
-                    ? "destructive"
-                    : "outline"
-                }
-              >
-                {company.deploymentStatus === "DEPLOYED" && "Развернуто"}
-                {company.deploymentStatus === "DEPLOYING" &&
-                  "Идет развертывание..."}
-                {company.deploymentStatus === "PENDING" &&
-                  "Ожидает развертывания"}
-                {company.deploymentStatus === "FAILED" &&
-                  "Ошибка развертывания"}
-                {company.deploymentStatus === "MIGRATING" &&
-                  "Миграция..."}
-              </Badge>
-            </div>
-            {company.instanceUrl && (
-              <div>
-                <div className="text-sm text-muted-foreground mb-1">
-                  URL инстанса
-                </div>
-                <div className="font-medium">
-                  <a
-                    href={company.instanceUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-primary hover:underline"
-                  >
-                    {company.instanceUrl}
-                  </a>
-                </div>
-              </div>
-            )}
-            {company.databaseUrl && (
-              <div>
-                <div className="text-sm text-muted-foreground mb-1">
-                  Database URL
-                </div>
-                <div className="font-mono text-xs bg-muted p-2 rounded">
-                  {company.databaseUrl.replace(
-                    /postgresql:\/\/[^:]+:[^@]+@/,
-                    "postgresql://***:***@"
-                  )}
-                </div>
-              </div>
-            )}
-            {company.deploymentTarget && (
-              <div>
-                <div className="text-sm text-muted-foreground mb-1">
-                  Целевая платформа
-                </div>
-                <Badge variant="outline">
-                  {company.deploymentTarget === "VERCEL" ? "Vercel" : "VPS"}
-                </Badge>
-              </div>
-            )}
-            {company.vercelDeploymentUrl && (
-              <div>
-                <div className="text-sm text-muted-foreground mb-1">
-                  Vercel URL
-                </div>
-                <div className="font-medium">
-                  <a
-                    href={company.vercelDeploymentUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-primary hover:underline text-sm"
-                  >
-                    {company.vercelDeploymentUrl}
-                  </a>
-                </div>
-              </div>
-            )}
-            {company.vpsServerUrl && (
-              <div>
-                <div className="text-sm text-muted-foreground mb-1">
-                  VPS URL
-                </div>
-                <div className="font-medium">
-                  <a
-                    href={company.vpsServerUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-primary hover:underline text-sm"
-                  >
-                    {company.vpsServerUrl}
-                  </a>
-                </div>
-              </div>
-            )}
+            <DeploymentStatusMonitor companyId={company.id} pollingInterval={5000} />
             <Link href={`/companies/${company.id}/deployment`}>
               <Button className="w-full">Управление развертыванием</Button>
             </Link>

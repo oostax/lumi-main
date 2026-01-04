@@ -56,10 +56,11 @@ model Company {
   updatedAt                DateTime         @updatedAt
   supabaseDbPassword       String?
   supabaseProjectUrl       String?
-  promoCode                PromoCode?       @relation("CompanyPromoCode", fields: [promoCodeId], references: [id])
+  promoCode                PromoCode?           @relation("CompanyPromoCode", fields: [promoCodeId], references: [id])
   invoices                 Invoice[]
   payments                 Payment[]
   usage                    Usage[]
+  deploymentMapping        DeploymentMapping?
 
   @@index([slug])
   @@index([status])
@@ -325,4 +326,54 @@ enum PaymentStatus {
 enum UsagePeriodType {
   MONTHLY
   YEARLY
+}
+
+model VercelAccount {
+  id              String   @id @default(cuid())
+  token           String   @unique
+  teamId          String?
+  email           String
+  isActive        Boolean  @default(true)
+  projectsCount   Int      @default(0)
+  maxProjects     Int      @default(3)
+  lastCheckedAt   DateTime?
+  deployments     DeploymentMapping[] @relation("VercelDeployments")
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([email])
+  @@index([isActive])
+}
+
+model SupabaseAccount {
+  id              String   @id @default(cuid())
+  token           String   @unique
+  organizationId  String
+  email           String
+  isActive        Boolean  @default(true)
+  projectsCount   Int      @default(0)
+  maxProjects     Int      @default(3)
+  lastCheckedAt   DateTime?
+  deployments     DeploymentMapping[] @relation("SupabaseDeployments")
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([email])
+  @@index([isActive])
+}
+
+model DeploymentMapping {
+  id                String           @id @default(cuid())
+  companyId         String           @unique
+  company           Company          @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  vercelAccountId   String?
+  vercelAccount     VercelAccount?   @relation("VercelDeployments", fields: [vercelAccountId], references: [id], onDelete: SetNull)
+  supabaseAccountId String?
+  supabaseAccount   SupabaseAccount? @relation("SupabaseDeployments", fields: [supabaseAccountId], references: [id], onDelete: SetNull)
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+
+  @@index([companyId])
+  @@index([vercelAccountId])
+  @@index([supabaseAccountId])
 }

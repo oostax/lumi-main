@@ -7,6 +7,8 @@ import { generatePassword } from '@/lib/utils';
 import { VercelAPI } from '@/lib/vercel-api';
 import * as bcrypt from 'bcryptjs';
 import { Octokit } from '@octokit/rest';
+import { getAvailableVercelAccount, getAvailableSupabaseAccount, incrementVercelProjectCount, incrementSupabaseProjectCount, createDeploymentMapping } from '@/lib/accounts';
+import { generateSlug } from '@/lib/slug-utils';
 
 const VERCEL_TOKEN = process.env.VERCEL_TOKEN;
 const VERCEL_TEAM_ID = process.env.VERCEL_TEAM_ID;
@@ -28,7 +30,7 @@ export async function POST(request: NextRequest) {
     }
 
     const body = await request.json();
-    const { companyId, supabaseProjectUrl, supabaseDbPassword, supabasePoolerHost, vercelToken, vercelTeamId } = body;
+    const { companyId, supabaseProjectUrl, supabaseDbPassword, supabasePoolerHost, vercelToken, vercelTeamId, useAutoAccounts } = body;
 
     if (!companyId) {
       return NextResponse.json(
@@ -37,11 +39,26 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    if (!supabaseProjectUrl || !supabaseDbPassword) {
-      return NextResponse.json(
-        { error: 'Supabase Project URL and DB password are required' },
-        { status: 400 }
-      );
+    // Check if using auto accounts or manual credentials
+    if (useAutoAccounts) {
+      // Find available accounts
+      const vercelAcc = await getAvailableVercelAccount();
+      const supabaseAcc = await getAvailableSupabaseAccount();
+      
+      if (!vercelAcc || !supabaseAcc) {
+        return NextResponse.json(
+          { error: 'No available Vercel or Supabase accounts. Please add more accounts in the admin panel.' },
+          { status: 400 }
+        );
+      }
+    } else {
+      // Manual mode requires credentials
+      if (!supabaseProjectUrl || !supabaseDbPassword) {
+        return NextResponse.json(
+          { error: 'Supabase Project URL and DB password are required' },
+          { status: 400 }
+        );
+      }
     }
 
     if (!ENCRYPTION_SECRET_KEY) {
@@ -254,6 +271,12 @@ export async function POST(request: NextRequest) {
             {
               key: 'COMPANY_SLUG',
               value: company.slug,
+              type: 'plain' as const,
+              target: ['production', 'preview', 'development'] as const,
+            },
+            {
+              key: 'COMPANY_INDUSTRY',
+              value: company.industry || 'GENERAL',
               type: 'plain' as const,
               target: ['production', 'preview', 'development'] as const,
             },
