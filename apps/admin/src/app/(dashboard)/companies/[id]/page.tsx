@@ -9,7 +9,6 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { StatusBadge } from "@/components/status-badge";
-import { PlanBadge } from "@/components/plan-badge";
 import { formatDateTime } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { prisma } from "@/lib/prisma";
@@ -94,10 +93,6 @@ export default async function CompanyDetailsPage({
                 {company.companyType === "NETWORK" && "Сеть / холдинг"}
                 {company.companyType === "FRANCHISE" && "Франчизная сеть"}
               </div>
-            </div>
-            <div>
-              <div className="text-sm text-muted-foreground mb-1">План</div>
-              <PlanBadge plan={company.plan} />
             </div>
             <div>
               <div className="text-sm text-muted-foreground mb-1">Статус</div>

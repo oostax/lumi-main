@@ -17,10 +17,9 @@ import { ArrowRight, ArrowLeft, Loader2, Check } from "lucide-react";
 import { toast } from "sonner";
 
 const steps = [
-  { id: 1, title: "Основная информация", description: "Назначение компании" },
-  { id: 2, title: "Контакты администратора", description: "Данные админа" },
-  { id: 3, title: "Отрасль и тип", description: "Категоризация" },
-  { id: 4, title: "План подписки", description: "Выбор плана" },
+  { id: 1, title: "Основная информация", description: "Название компании" },
+  { id: 2, title: "Контакты админа", description: "Данные администратора" },
+  { id: 3, title: "Настройки", description: "Отрасль и тип" },
 ];
 
 export function OnboardingForm() {
@@ -227,23 +226,9 @@ export function OnboardingForm() {
                     </SelectContent>
                   </Select>
                 </div>
-              </div>
-            )}
-
-            {currentStep === 3 && (
-              <div className="space-y-6">
-                <div>
-                  <Label htmlFor="plan">План подписки *</Label>
-                  <Select value={formData.plan} onValueChange={(value) => handleInputChange("plan", value)}>
-                    <SelectTrigger className="mt-2">
-                      <SelectValue placeholder="Выберите план" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="PROFESSIONAL">Professional</SelectItem>
-                    </SelectContent>
-                  </Select>
-                  <p className="text-sm text-muted-foreground mt-4 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
-                    Компания получит 14 дней пробного периода после активации.
+                <div className="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-900/50">
+                  <p className="text-sm text-blue-900 dark:text-blue-200">
+                    <strong>Триал на 14 дней:</strong> Компания будет сохранена в Professional плане с триалом на 14 дней.
                   </p>
                 </div>
               </div>
