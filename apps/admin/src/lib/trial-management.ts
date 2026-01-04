@@ -1,1 +1,200 @@
-import { prisma } from './prisma';\nimport { addDays } from 'date-fns';\n\nexport type TrialManagementAction = \n  | 'CREATE_TRIAL'\n  | 'EXTEND_TRIAL'\n  | 'UPGRADE_TO_PRO'\n  | 'SUSPEND'\n  | 'ACTIVATE'\n  | 'DISABLE_ACCESS'\n  | 'ENABLE_ACCESS';\n\n/**\n * Создать пробный период (Trial) для компании\n * @param companyId ID компании\n * @param trialDaysCount Количество дней триала (по умолчанию 7)\n */\nexport async function createCompanyTrial(\n  companyId: string,\n  trialDaysCount: number = 7\n) {\n  const now = new Date();\n  const trialEndsAt = addDays(now, trialDaysCount);\n\n  return prisma.company.update({\n    where: { id: companyId },\n    data: {\n      status: 'TRIAL',\n      trialStartedAt: now,\n      trialEndsAt,\n      isAccessible: true,\n      lastStatusCheckAt: now,\n    },\n  });\n}\n\n/**\n * Расширить пробный период\n * @param companyId ID компании\n * @param additionalDays Количество дополнительных дней\n */\nexport async function extendCompanyTrial(\n  companyId: string,\n  additionalDays: number = 7\n) {\n  const company = await prisma.company.findUnique({\n    where: { id: companyId },\n  });\n\n  if (!company) {\n    throw new Error(`Company with ID ${companyId} not found`);\n  }\n\n  const currentTrialEnds = company.trialEndsAt || new Date();\n  const newTrialEndsAt = addDays(currentTrialEnds, additionalDays);\n\n  return prisma.company.update({\n    where: { id: companyId },\n    data: {\n      trialEndsAt: newTrialEndsAt,\n      lastStatusCheckAt: new Date(),\n    },\n  });\n}\n\n/**\n * Обновить компанию на Pro тариф\n * @param companyId ID компании\n * @param plan Название плана (PROFESSIONAL, BUSINESS, ENTERPRISE)\n */\nexport async function upgradeToPro(\n  companyId: string,\n  plan: 'PROFESSIONAL' | 'BUSINESS' | 'ENTERPRISE' = 'PROFESSIONAL'\n) {\n  const now = new Date();\n\n  return prisma.company.update({\n    where: { id: companyId },\n    data: {\n      status: 'ACTIVE',\n      plan,\n      planUpgradedAt: now,\n      trialEndsAt: null,\n      isAccessible: true,\n      subscriptionStartDate: now,\n      lastStatusCheckAt: now,\n    },\n  });\n}\n\n/**\n * Изменить статус компании с логированием\n * @param companyId ID компании\n * @param newStatus Новый статус\n * @param reason Причина изменения\n * @param manualOverride Флаг ручного изменения админом\n */\nexport async function changeCompanyStatus(\n  companyId: string,\n  newStatus: 'TRIAL' | 'ACTIVE' | 'PAST_DUE' | 'SUSPENDED' | 'CANCELED' | 'EXPIRED',\n  reason?: string,\n  manualOverride?: boolean\n) {\n  const company = await prisma.company.findUnique({\n    where: { id: companyId },\n  });\n\n  if (!company) {\n    throw new Error(`Company with ID ${companyId} not found`);\n  }\n\n  return prisma.company.update({\n    where: { id: companyId },\n    data: {\n      status: newStatus,\n      manualStatusOverride: manualOverride ? reason || 'Manual override by admin' : null,\n      lastStatusCheckAt: new Date(),\n    },\n  });\n}\n\n/**\n * Включить/отключить доступ к панели\n * @param companyId ID компании\n * @param isAccessible true для включения, false для отключения\n */\nexport async function toggleCompanyAccess(\n  companyId: string,\n  isAccessible: boolean\n) {\n  return prisma.company.update({\n    where: { id: companyId },\n    data: {\n      isAccessible,\n      lastStatusCheckAt: new Date(),\n    },\n  });\n}\n\n/**\n * Проверить, истек ли пробный период\n * @param company Объект компании\n * @returns true если триал истек\n */\nexport function isTrialExpired(company: any): boolean {\n  if (company.status !== 'TRIAL' || !company.trialEndsAt) {\n    return false;\n  }\n  return new Date() > new Date(company.trialEndsAt);\n}\n\n/**\n * Получить количество дней до конца триала\n * @param company Объект компании\n * @returns Количество дней или -1 если триал истек\n */\nexport function getDaysUntilTrialExpires(company: any): number {\n  if (company.status !== 'TRIAL' || !company.trialEndsAt) {\n    return -1;\n  }\n\n  const now = new Date();\n  const trialEnds = new Date(company.trialEndsAt);\n  const diffTime = trialEnds.getTime() - now.getTime();\n  const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));\n\n  return diffDays;\n}\n\n/**\n * Найти компании, триалы которых вот-вот истекут (в течение N дней)\n * @param daysUntilExpiry Количество дней до истечения\n * @returns Массив компаний с скоро истекающими триалами\n */\nexport async function findTrialsExpiringWithinDays(daysUntilExpiry: number = 1) {\n  const now = new Date();\n  const expiryDate = addDays(now, daysUntilExpiry);\n\n  return prisma.company.findMany({\n    where: {\n      status: 'TRIAL',\n      trialEndsAt: {\n        lte: expiryDate,\n        gt: now,\n      },\n    },\n  });\n}\n\n/**\n * Найти компании с истекшими триалами\n * @returns Массив компаний с истекшими триалами\n */\nexport async function findExpiredTrials() {\n  const now = new Date();\n\n  return prisma.company.findMany({\n    where: {\n      status: 'TRIAL',\n      trialEndsAt: {\n        lt: now,\n      },\n    },\n  });\n}\n\n/**\n * Автоматически отключить панели с истекшими триалами\n */\nexport async function disableExpiredTrials() {\n  const expiredTrials = await findExpiredTrials();\n\n  for (const company of expiredTrials) {\n    await changeCompanyStatus(\n      company.id,\n      'EXPIRED',\n      'Trial period has expired',\n      false\n    );\n    await toggleCompanyAccess(company.id, false);\n  }\n\n  return expiredTrials.length;\n}\n\n/**\n * Логирование действия администратора\n */\nexport async function logAdminAction(\n  userId: string,\n  action: string,\n  companyId: string | null,\n  resourceType: string,\n  resourceId: string | null,\n  oldValues?: any,\n  newValues?: any,\n  reason?: string,\n  ipAddress?: string,\n  userAgent?: string\n) {\n  return prisma.adminLog.create({\n    data: {\n      userId,\n      action: action as any,\n      companyId,\n      resourceType,\n      resourceId,\n      oldValues,\n      newValues,\n      reason,\n      ipAddress,\n      userAgent,\n      status: 'SUCCESS',\n    },\n  });\n}\n\n/**\n * Получить историю действий администратора\n */\nexport async function getAdminLogs(\n  filters?: {\n    userId?: string;\n    action?: string;\n    companyId?: string;\n    resourceType?: string;\n    limit?: number;\n    offset?: number;\n  }\n) {\n  const limit = filters?.limit || 100;\n  const offset = filters?.offset || 0;\n\n  const where: any = {};\n  if (filters?.userId) where.userId = filters.userId;\n  if (filters?.action) where.action = filters.action;\n  if (filters?.companyId) where.companyId = filters.companyId;\n  if (filters?.resourceType) where.resourceType = filters.resourceType;\n\n  return prisma.adminLog.findMany({\n    where,\n    orderBy: { createdAt: 'desc' },\n    take: limit,\n    skip: offset,\n  });\n}\n"}
+import { prisma } from "./prisma";
+import { addDays } from "date-fns";
+
+export async function createCompanyTrial(
+  companyId: string,
+  trialDaysCount: number = 7
+) {
+  const now = new Date();
+  const trialEndsAt = addDays(now, trialDaysCount);
+
+  return prisma.company.update({
+    where: { id: companyId },
+    data: {
+      status: "TRIAL",
+      trialStartedAt: now,
+      trialEndsAt,
+      isAccessible: true,
+      lastStatusCheckAt: now,
+    },
+  });
+}
+
+export async function extendCompanyTrial(
+  companyId: string,
+  additionalDays: number = 7
+) {
+  const company = await prisma.company.findUnique({
+    where: { id: companyId },
+  });
+
+  if (!company) {
+    throw new Error(`Company ${companyId} not found`);
+  }
+
+  const currentTrialEnds = company.trialEndsAt || new Date();
+  const newTrialEndsAt = addDays(currentTrialEnds, additionalDays);
+
+  return prisma.company.update({
+    where: { id: companyId },
+    data: {
+      trialEndsAt: newTrialEndsAt,
+      lastStatusCheckAt: new Date(),
+    },
+  });
+}
+
+export async function upgradeToPro(
+  companyId: string,
+  plan: "PROFESSIONAL" | "BUSINESS" | "ENTERPRISE" = "PROFESSIONAL"
+) {
+  const now = new Date();
+
+  return prisma.company.update({
+    where: { id: companyId },
+    data: {
+      status: "ACTIVE",
+      plan,
+      planUpgradedAt: now,
+      trialEndsAt: null,
+      isAccessible: true,
+      subscriptionStartDate: now,
+      lastStatusCheckAt: now,
+    },
+  });
+}
+
+export async function changeCompanyStatus(
+  companyId: string,
+  newStatus: "TRIAL" | "ACTIVE" | "PAST_DUE" | "SUSPENDED" | "CANCELED" | "EXPIRED",
+  reason?: string,
+  manualOverride?: boolean
+) {
+  const company = await prisma.company.findUnique({
+    where: { id: companyId },
+  });
+
+  if (!company) {
+    throw new Error(`Company ${companyId} not found`);
+  }
+
+  return prisma.company.update({
+    where: { id: companyId },
+    data: {
+      status: newStatus,
+      manualStatusOverride: manualOverride
+        ? reason || "Manual override by admin"
+        : null,
+      lastStatusCheckAt: new Date(),
+    },
+  });
+}
+
+export async function toggleCompanyAccess(
+  companyId: string,
+  isAccessible: boolean
+) {
+  return prisma.company.update({
+    where: { id: companyId },
+    data: {
+      isAccessible,
+      lastStatusCheckAt: new Date(),
+    },
+  });
+}
+
+export async function logAdminAction(
+  userId: string,
+  action: string,
+  companyId: string | null,
+  resourceType: string,
+  resourceId: string | null,
+  oldValues?: any,
+  newValues?: any,
+  reason?: string,
+  ipAddress?: string,
+  userAgent?: string
+) {
+  return prisma.adminLog.create({
+    data: {
+      userId,
+      action: action as any,
+      companyId,
+      resourceType,
+      resourceId,
+      oldValues,
+      newValues,
+      reason,
+      ipAddress,
+      userAgent,
+      status: "SUCCESS",
+    },
+  });
+}
+
+export async function getAdminLogs(filters?: {
+  userId?: string;
+  action?: string;
+  companyId?: string;
+  limit?: number;
+  offset?: number;
+}) {
+  const limit = Math.min(filters?.limit || 100, 500);
+  const offset = Math.max(filters?.offset || 0, 0);
+
+  const where: any = {};
+  if (filters?.userId) where.userId = filters.userId;
+  if (filters?.action) where.action = filters.action;
+  if (filters?.companyId) where.companyId = filters.companyId;
+
+  return prisma.adminLog.findMany({
+    where,
+    orderBy: { createdAt: "desc" },
+    take: limit,
+    skip: offset,
+  });
+}
+
+export async function findTrialsExpiringWithinDays(daysUntilExpiry: number = 1) {
+  const now = new Date();
+  const expiryDate = addDays(now, daysUntilExpiry);
+
+  return prisma.company.findMany({
+    where: {
+      status: "TRIAL",
+      trialEndsAt: {
+        lte: expiryDate,
+        gt: now,
+      },
+    },
+  });
+}
+
+export async function findExpiredTrials() {
+  const now = new Date();
+
+  return prisma.company.findMany({
+    where: {
+      status: "TRIAL",
+      trialEndsAt: {
+        lt: now,
+      },
+    },
+  });
+}
+
+export async function disableExpiredTrials() {
+  const expiredTrials = await findExpiredTrials();
+
+  for (const company of expiredTrials) {
+    await changeCompanyStatus(
+      company.id,
+      "EXPIRED",
+      "Trial period has expired",
+      false
+    );
+    await toggleCompanyAccess(company.id, false);
+  }
+
+  return expiredTrials.length;
+}

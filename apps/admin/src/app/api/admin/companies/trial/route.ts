@@ -1,1 +1,107 @@
-import { NextRequest, NextResponse } from 'next/server';\nimport { auth } from '@/lib/auth';\nimport { prisma } from '@/lib/prisma';\nimport {\n  createCompanyTrial,\n  extendCompanyTrial,\n  findTrialsExpiringWithinDays,\n  logAdminAction,\n} from '@/lib/trial-management';\n\nexport async function GET(request: NextRequest) {\n  try {\n    const session = await auth();\n    if (!session) {\n      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });\n    }\n\n    const { searchParams } = new URL(request.url);\n    const companyId = searchParams.get('companyId');\n    const expiringWithinDays = searchParams.get('expiringWithinDays');\n\n    if (companyId) {\n      const company = await prisma.company.findUnique({\n        where: { id: companyId },\n        select: {\n          id: true,\n          name: true,\n          status: true,\n          trialStartedAt: true,\n          trialEndsAt: true,\n          planUpgradedAt: true,\n          isAccessible: true,\n          plan: true,\n        },\n      });\n\n      if (!company) {\n        return NextResponse.json(\n          { error: 'Company not found' },\n          { status: 404 }\n        );\n      }\n\n      const daysUntilExpiry = company.trialEndsAt\n        ? Math.ceil(\n            (new Date(company.trialEndsAt).getTime() - Date.now()) /\n              (1000 * 60 * 60 * 24)\n          )\n        : null;\n\n      return NextResponse.json({\n        ...company,\n        daysUntilExpiry,\n      });\n    }\n\n    if (expiringWithinDays) {\n      const days = parseInt(expiringWithinDays, 10) || 1;\n      const companies = await findTrialsExpiringWithinDays(days);\n      return NextResponse.json({ companies, count: companies.length });\n    }\n\n    return NextResponse.json(\n      { error: 'Please provide companyId or expiringWithinDays' },\n      { status: 400 }\n    );\n  } catch (error) {\n    console.error('Error fetching trial info:', error);\n    return NextResponse.json(\n      { error: 'Failed to fetch trial information' },\n      { status: 500 }\n    );\n  }\n}\n\nexport async function POST(request: NextRequest) {\n  try {\n    const session = await auth();\n    if (!session || session.user?.role !== 'ADMIN') {\n      return NextResponse.json(\n        { error: 'Only admins can manage trials' },\n        { status: 403 }\n      );\n    }\n\n    const body = await request.json();\n    const { companyId, trialDaysCount = 7, action } = body;\n\n    if (!companyId) {\n      return NextResponse.json(\n        { error: 'companyId is required' },\n        { status: 400 }\n      );\n    }\n\n    const company = await prisma.company.findUnique({\n      where: { id: companyId },\n    });\n\n    if (!company) {\n      return NextResponse.json(\n        { error: 'Company not found' },\n        { status: 404 }\n      );\n    }\n\n    let result;\n    const ipAddress = request.headers.get('x-forwarded-for') || 'unknown';\n    const userAgent = request.headers.get('user-agent') || 'unknown';\n\n    if (action === 'extend') {\n      result = await extendCompanyTrial(companyId, trialDaysCount);\n\n      await logAdminAction(\n        session.user.id!,\n        'EXTEND_TRIAL',\n        companyId,\n        'COMPANY',\n        companyId,\n        { trialEndsAt: company.trialEndsAt },\n        { trialEndsAt: result.trialEndsAt },\n        `Extended trial by ${trialDaysCount} days`,\n        ipAddress,\n        userAgent\n      );\n    } else {\n      result = await createCompanyTrial(companyId, trialDaysCount);\n\n      await logAdminAction(\n        session.user.id!,\n        'CREATE_TRIAL',\n        companyId,\n        'COMPANY',\n        companyId,\n        { status: company.status },\n        { status: result.status, trialEndsAt: result.trialEndsAt },\n        `Created trial for ${trialDaysCount} days`,\n        ipAddress,\n        userAgent\n      );\n    }\n\n    return NextResponse.json(\n      {\n        success: true,\n        company: result,\n      },\n      { status: 200 }\n    );\n  } catch (error) {\n    console.error('Error managing trial:', error);\n    return NextResponse.json(\n      {\n        error: 'Failed to manage trial',\n        details: error instanceof Error ? error.message : String(error),\n      },\n      { status: 500 }\n    );\n  }\n}\n"}
+import { NextRequest, NextResponse } from "next/server";
+import { auth } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
+import {
+  createCompanyTrial,
+  extendCompanyTrial,
+  findTrialsExpiringWithinDays,
+  logAdminAction,
+} from "@/lib/trial-management";
+
+export async function GET(request: NextRequest) {
+  try {
+    const session = await auth();
+    if (!session) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const { searchParams } = new URL(request.url);
+    const companyId = searchParams.get("companyId");
+
+    if (!companyId) {
+      return NextResponse.json(
+        { error: "companyId is required" },
+        { status: 400 }
+      );
+    }
+
+    const company = await prisma.company.findUnique({
+      where: { id: companyId },
+      select: {
+        id: true,
+        name: true,
+        status: true,
+        trialEndsAt: true,
+        isAccessible: true,
+      },
+    });
+
+    if (!company) {
+      return NextResponse.json({ error: "Company not found" }, { status: 404 });
+    }
+
+    return NextResponse.json(company);
+  } catch (error) {
+    console.error("Error fetching trial info:", error);
+    return NextResponse.json(
+      { error: "Failed to fetch trial information" },
+      { status: 500 }
+    );
+  }
+}
+
+export async function POST(request: NextRequest) {
+  try {
+    const session = await auth();
+    if (!session || session.user?.role !== "ADMIN") {
+      return NextResponse.json(
+        { error: "Only admins can manage trials" },
+        { status: 403 }
+      );
+    }
+
+    const body = await request.json();
+    const { companyId, trialDaysCount = 7 } = body;
+
+    if (!companyId) {
+      return NextResponse.json(
+        { error: "companyId is required" },
+        { status: 400 }
+      );
+    }
+
+    const company = await prisma.company.findUnique({
+      where: { id: companyId },
+    });
+
+    if (!company) {
+      return NextResponse.json({ error: "Company not found" }, { status: 404 });
+    }
+
+    const result = await createCompanyTrial(companyId, trialDaysCount);
+
+    const ipAddress = request.headers.get("x-forwarded-for") || "unknown";
+    const userAgent = request.headers.get("user-agent") || "unknown";
+
+    await logAdminAction(
+      session.user.id!,
+      "CREATE_TRIAL",
+      companyId,
+      "COMPANY",
+      companyId,
+      { status: company.status },
+      { status: result.status, trialEndsAt: result.trialEndsAt },
+      `Created trial for ${trialDaysCount} days`,
+      ipAddress,
+      userAgent
+    );
+
+    return NextResponse.json({ success: true, company: result });
+  } catch (error) {
+    console.error("Error creating trial:", error);
+    return NextResponse.json(
+      { error: "Failed to create trial" },
+      { status: 500 }
+    );
+  }
+}

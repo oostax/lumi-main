@@ -1,1 +1,133 @@
-import { NextRequest, NextResponse } from 'next/server';\nimport { auth } from '@/lib/auth';\nimport { prisma } from '@/lib/prisma';\nimport {\n  toggleCompanyAccess,\n  changeCompanyStatus,\n  logAdminAction,\n} from '@/lib/trial-management';\n\nexport async function POST(request: NextRequest) {\n  try {\n    const session = await auth();\n    if (!session || session.user?.role !== 'ADMIN') {\n      return NextResponse.json(\n        { error: 'Only admins can manage access' },\n        { status: 403 }\n      );\n    }\n\n    const body = await request.json();\n    const { companyId, isAccessible, reason } = body;\n\n    if (!companyId || isAccessible === undefined) {\n      return NextResponse.json(\n        { error: 'companyId and isAccessible are required' },\n        { status: 400 }\n      );\n    }\n\n    const company = await prisma.company.findUnique({\n      where: { id: companyId },\n      select: { id: true, isAccessible: true, name: true },\n    });\n\n    if (!company) {\n      return NextResponse.json(\n        { error: 'Company not found' },\n        { status: 404 }\n      );\n    }\n\n    const result = await toggleCompanyAccess(companyId, isAccessible);\n\n    const ipAddress = request.headers.get('x-forwarded-for') || 'unknown';\n    const userAgent = request.headers.get('user-agent') || 'unknown';\n\n    await logAdminAction(\n      session.user.id!,\n      isAccessible ? 'ENABLE_ACCESS' : 'DISABLE_ACCESS',\n      companyId,\n      'COMPANY',\n      companyId,\n      { isAccessible: company.isAccessible },\n      { isAccessible: result.isAccessible },\n      reason || (isAccessible ? 'Enabled access' : 'Disabled access'),\n      ipAddress,\n      userAgent\n    );\n\n    return NextResponse.json(\n      {\n        success: true,\n        company: {\n          id: result.id,\n          name: result.name,\n          isAccessible: result.isAccessible,\n        },\n      },\n      { status: 200 }\n    );\n  } catch (error) {\n    console.error('Error toggling access:', error);\n    return NextResponse.json(\n      {\n        error: 'Failed to toggle access',\n        details: error instanceof Error ? error.message : String(error),\n      },\n      { status: 500 }\n    );\n  }\n}\n\nexport async function PUT(request: NextRequest) {\n  try {\n    const session = await auth();\n    if (!session || session.user?.role !== 'ADMIN') {\n      return NextResponse.json(\n        { error: 'Only admins can change company status' },\n        { status: 403 }\n      );\n    }\n\n    const body = await request.json();\n    const { companyId, newStatus, reason } = body;\n\n    if (\n      !companyId ||\n      !newStatus ||\n      !['TRIAL', 'ACTIVE', 'PAST_DUE', 'SUSPENDED', 'CANCELED', 'EXPIRED'].includes(newStatus)\n    ) {\n      return NextResponse.json(\n        {\n          error: 'Invalid parameters',\n        },\n        { status: 400 }\n      );\n    }\n\n    const company = await prisma.company.findUnique({\n      where: { id: companyId },\n      select: { id: true, status: true, name: true },\n    });\n\n    if (!company) {\n      return NextResponse.json(\n        { error: 'Company not found' },\n        { status: 404 }\n      );\n    }\n\n    const result = await changeCompanyStatus(\n      companyId,\n      newStatus as any,\n      reason,\n      true\n    );\n\n    const ipAddress = request.headers.get('x-forwarded-for') || 'unknown';\n    const userAgent = request.headers.get('user-agent') || 'unknown';\n\n    await logAdminAction(\n      session.user.id!,\n      'CHANGE_STATUS',\n      companyId,\n      'COMPANY',\n      companyId,\n      { status: company.status },\n      { status: result.status },\n      reason || `Changed status from ${company.status} to ${newStatus}`,\n      ipAddress,\n      userAgent\n    );\n\n    return NextResponse.json(\n      {\n        success: true,\n        company: {\n          id: result.id,\n          name: result.name,\n          status: result.status,\n        },\n      },\n      { status: 200 }\n    );\n  } catch (error) {\n    console.error('Error changing status:', error);\n    return NextResponse.json(\n      {\n        error: 'Failed to change status',\n        details: error instanceof Error ? error.message : String(error),\n      },\n      { status: 500 }\n    );\n  }\n}\n"}
+import { NextRequest, NextResponse } from "next/server";
+import { auth } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
+import { toggleCompanyAccess, changeCompanyStatus, logAdminAction } from "@/lib/trial-management";
+
+export async function POST(request: NextRequest) {
+  try {
+    const session = await auth();
+    if (!session || session.user?.role !== "ADMIN") {
+      return NextResponse.json(
+        { error: "Only admins can manage access" },
+        { status: 403 }
+      );
+    }
+
+    const body = await request.json();
+    const { companyId, isAccessible, reason } = body;
+
+    if (!companyId || isAccessible === undefined) {
+      return NextResponse.json(
+        { error: "companyId and isAccessible are required" },
+        { status: 400 }
+      );
+    }
+
+    const company = await prisma.company.findUnique({
+      where: { id: companyId },
+      select: { id: true, isAccessible: true, name: true },
+    });
+
+    if (!company) {
+      return NextResponse.json({ error: "Company not found" }, { status: 404 });
+    }
+
+    const result = await toggleCompanyAccess(companyId, isAccessible);
+
+    const ipAddress = request.headers.get("x-forwarded-for") || "unknown";
+    const userAgent = request.headers.get("user-agent") || "unknown";
+
+    await logAdminAction(
+      session.user.id!,
+      isAccessible ? "ENABLE_ACCESS" : "DISABLE_ACCESS",
+      companyId,
+      "COMPANY",
+      companyId,
+      { isAccessible: company.isAccessible },
+      { isAccessible: result.isAccessible },
+      reason || (isAccessible ? "Enabled access" : "Disabled access"),
+      ipAddress,
+      userAgent
+    );
+
+    return NextResponse.json({
+      success: true,
+      company: {
+        id: result.id,
+        name: result.name,
+        isAccessible: result.isAccessible,
+      },
+    });
+  } catch (error) {
+    console.error("Error toggling access:", error);
+    return NextResponse.json(
+      { error: "Failed to toggle access" },
+      { status: 500 }
+    );
+  }
+}
+
+export async function PUT(request: NextRequest) {
+  try {
+    const session = await auth();
+    if (!session || session.user?.role !== "ADMIN") {
+      return NextResponse.json(
+        { error: "Only admins can change status" },
+        { status: 403 }
+      );
+    }
+
+    const body = await request.json();
+    const { companyId, newStatus, reason } = body;
+
+    if (!companyId || !newStatus) {
+      return NextResponse.json(
+        { error: "companyId and newStatus are required" },
+        { status: 400 }
+      );
+    }
+
+    const company = await prisma.company.findUnique({
+      where: { id: companyId },
+      select: { id: true, status: true, name: true },
+    });
+
+    if (!company) {
+      return NextResponse.json({ error: "Company not found" }, { status: 404 });
+    }
+
+    const result = await changeCompanyStatus(
+      companyId,
+      newStatus as any,
+      reason,
+      true
+    );
+
+    const ipAddress = request.headers.get("x-forwarded-for") || "unknown";
+    const userAgent = request.headers.get("user-agent") || "unknown";
+
+    await logAdminAction(
+      session.user.id!,
+      "CHANGE_STATUS",
+      companyId,
+      "COMPANY",
+      companyId,
+      { status: company.status },
+      { status: result.status },
+      reason || `Changed status to ${newStatus}`,
+      ipAddress,
+      userAgent
+    );
+
+    return NextResponse.json({
+      success: true,
+      company: { id: result.id, name: result.name, status: result.status },
+    });
+  } catch (error) {
+    console.error("Error changing status:", error);
+    return NextResponse.json(
+      { error: "Failed to change status" },
+      { status: 500 }
+    );
+  }
+}

@@ -147,6 +147,11 @@ exports.Prisma.CompanyScalarFieldEnum = {
   plan: 'plan',
   status: 'status',
   trialEndsAt: 'trialEndsAt',
+  trialStartedAt: 'trialStartedAt',
+  planUpgradedAt: 'planUpgradedAt',
+  isAccessible: 'isAccessible',
+  manualStatusOverride: 'manualStatusOverride',
+  lastStatusCheckAt: 'lastStatusCheckAt',
   billingPeriod: 'billingPeriod',
   subscriptionStartDate: 'subscriptionStartDate',
   subscriptionEndDate: 'subscriptionEndDate',
@@ -160,6 +165,9 @@ exports.Prisma.CompanyScalarFieldEnum = {
   adminName: 'adminName',
   adminEmail: 'adminEmail',
   adminPhone: 'adminPhone',
+  demoAdminEmail: 'demoAdminEmail',
+  demoAdminPassword: 'demoAdminPassword',
+  demoAdminCreatedAt: 'demoAdminCreatedAt',
   salonsCount: 'salonsCount',
   employeesCount: 'employeesCount',
   clientsCount: 'clientsCount',
@@ -301,6 +309,59 @@ exports.Prisma.UsageScalarFieldEnum = {
   updatedAt: 'updatedAt'
 };
 
+exports.Prisma.VercelAccountScalarFieldEnum = {
+  id: 'id',
+  token: 'token',
+  teamId: 'teamId',
+  email: 'email',
+  isActive: 'isActive',
+  projectsCount: 'projectsCount',
+  maxProjects: 'maxProjects',
+  lastCheckedAt: 'lastCheckedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.SupabaseAccountScalarFieldEnum = {
+  id: 'id',
+  token: 'token',
+  organizationId: 'organizationId',
+  email: 'email',
+  isActive: 'isActive',
+  projectsCount: 'projectsCount',
+  maxProjects: 'maxProjects',
+  lastCheckedAt: 'lastCheckedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.DeploymentMappingScalarFieldEnum = {
+  id: 'id',
+  companyId: 'companyId',
+  vercelAccountId: 'vercelAccountId',
+  supabaseAccountId: 'supabaseAccountId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.AdminLogScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  action: 'action',
+  companyId: 'companyId',
+  resourceType: 'resourceType',
+  resourceId: 'resourceId',
+  oldValues: 'oldValues',
+  newValues: 'newValues',
+  reason: 'reason',
+  ipAddress: 'ipAddress',
+  userAgent: 'userAgent',
+  status: 'status',
+  errorMessage: 'errorMessage',
+  metadata: 'metadata',
+  createdAt: 'createdAt'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -422,6 +483,20 @@ exports.UsagePeriodType = exports.$Enums.UsagePeriodType = {
   YEARLY: 'YEARLY'
 };
 
+exports.AdminAction = exports.$Enums.AdminAction = {
+  CREATE_COMPANY: 'CREATE_COMPANY',
+  UPDATE_COMPANY: 'UPDATE_COMPANY',
+  DELETE_COMPANY: 'DELETE_COMPANY',
+  CHANGE_STATUS: 'CHANGE_STATUS',
+  TOGGLE_ACCESS: 'TOGGLE_ACCESS',
+  UPGRADE_PLAN: 'UPGRADE_PLAN',
+  EXTEND_TRIAL: 'EXTEND_TRIAL',
+  CREATE_ACCOUNT: 'CREATE_ACCOUNT',
+  DELETE_ACCOUNT: 'DELETE_ACCOUNT',
+  DEPLOY_COMPANY: 'DEPLOY_COMPANY',
+  OTHER: 'OTHER'
+};
+
 exports.Prisma.ModelName = {
   Company: 'Company',
   User: 'User',
@@ -432,7 +507,11 @@ exports.Prisma.ModelName = {
   Payment: 'Payment',
   PromoCode: 'PromoCode',
   PlanLimits: 'PlanLimits',
-  Usage: 'Usage'
+  Usage: 'Usage',
+  VercelAccount: 'VercelAccount',
+  SupabaseAccount: 'SupabaseAccount',
+  DeploymentMapping: 'DeploymentMapping',
+  AdminLog: 'AdminLog'
 };
 
 /**

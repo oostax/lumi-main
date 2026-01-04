@@ -63,6 +63,26 @@ export type PlanLimits = $Result.DefaultSelection<Prisma.$PlanLimitsPayload>
  * 
  */
 export type Usage = $Result.DefaultSelection<Prisma.$UsagePayload>
+/**
+ * Model VercelAccount
+ * 
+ */
+export type VercelAccount = $Result.DefaultSelection<Prisma.$VercelAccountPayload>
+/**
+ * Model SupabaseAccount
+ * 
+ */
+export type SupabaseAccount = $Result.DefaultSelection<Prisma.$SupabaseAccountPayload>
+/**
+ * Model DeploymentMapping
+ * 
+ */
+export type DeploymentMapping = $Result.DefaultSelection<Prisma.$DeploymentMappingPayload>
+/**
+ * Model AdminLog
+ * 
+ */
+export type AdminLog = $Result.DefaultSelection<Prisma.$AdminLogPayload>
 
 /**
  * Enums
@@ -198,6 +218,23 @@ export const UsagePeriodType: {
 
 export type UsagePeriodType = (typeof UsagePeriodType)[keyof typeof UsagePeriodType]
 
+
+export const AdminAction: {
+  CREATE_COMPANY: 'CREATE_COMPANY',
+  UPDATE_COMPANY: 'UPDATE_COMPANY',
+  DELETE_COMPANY: 'DELETE_COMPANY',
+  CHANGE_STATUS: 'CHANGE_STATUS',
+  TOGGLE_ACCESS: 'TOGGLE_ACCESS',
+  UPGRADE_PLAN: 'UPGRADE_PLAN',
+  EXTEND_TRIAL: 'EXTEND_TRIAL',
+  CREATE_ACCOUNT: 'CREATE_ACCOUNT',
+  DELETE_ACCOUNT: 'DELETE_ACCOUNT',
+  DEPLOY_COMPANY: 'DEPLOY_COMPANY',
+  OTHER: 'OTHER'
+};
+
+export type AdminAction = (typeof AdminAction)[keyof typeof AdminAction]
+
 }
 
 export type Plan = $Enums.Plan
@@ -251,6 +288,10 @@ export const PaymentStatus: typeof $Enums.PaymentStatus
 export type UsagePeriodType = $Enums.UsagePeriodType
 
 export const UsagePeriodType: typeof $Enums.UsagePeriodType
+
+export type AdminAction = $Enums.AdminAction
+
+export const AdminAction: typeof $Enums.AdminAction
 
 /**
  * ##  Prisma Client ʲˢ
@@ -469,6 +510,46 @@ export class PrismaClient<
     * ```
     */
   get usage(): Prisma.UsageDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.vercelAccount`: Exposes CRUD operations for the **VercelAccount** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more VercelAccounts
+    * const vercelAccounts = await prisma.vercelAccount.findMany()
+    * ```
+    */
+  get vercelAccount(): Prisma.VercelAccountDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.supabaseAccount`: Exposes CRUD operations for the **SupabaseAccount** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more SupabaseAccounts
+    * const supabaseAccounts = await prisma.supabaseAccount.findMany()
+    * ```
+    */
+  get supabaseAccount(): Prisma.SupabaseAccountDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.deploymentMapping`: Exposes CRUD operations for the **DeploymentMapping** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more DeploymentMappings
+    * const deploymentMappings = await prisma.deploymentMapping.findMany()
+    * ```
+    */
+  get deploymentMapping(): Prisma.DeploymentMappingDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.adminLog`: Exposes CRUD operations for the **AdminLog** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more AdminLogs
+    * const adminLogs = await prisma.adminLog.findMany()
+    * ```
+    */
+  get adminLog(): Prisma.AdminLogDelegate<ExtArgs, ClientOptions>;
 }
 
 export namespace Prisma {
@@ -919,7 +1000,11 @@ export namespace Prisma {
     Payment: 'Payment',
     PromoCode: 'PromoCode',
     PlanLimits: 'PlanLimits',
-    Usage: 'Usage'
+    Usage: 'Usage',
+    VercelAccount: 'VercelAccount',
+    SupabaseAccount: 'SupabaseAccount',
+    DeploymentMapping: 'DeploymentMapping',
+    AdminLog: 'AdminLog'
   };
 
   export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -938,7 +1023,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "company" | "user" | "account" | "session" | "verificationToken" | "invoice" | "payment" | "promoCode" | "planLimits" | "usage"
+      modelProps: "company" | "user" | "account" | "session" | "verificationToken" | "invoice" | "payment" | "promoCode" | "planLimits" | "usage" | "vercelAccount" | "supabaseAccount" | "deploymentMapping" | "adminLog"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -1682,6 +1767,302 @@ export namespace Prisma {
           }
         }
       }
+      VercelAccount: {
+        payload: Prisma.$VercelAccountPayload<ExtArgs>
+        fields: Prisma.VercelAccountFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.VercelAccountFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$VercelAccountPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.VercelAccountFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$VercelAccountPayload>
+          }
+          findFirst: {
+            args: Prisma.VercelAccountFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$VercelAccountPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.VercelAccountFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$VercelAccountPayload>
+          }
+          findMany: {
+            args: Prisma.VercelAccountFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$VercelAccountPayload>[]
+          }
+          create: {
+            args: Prisma.VercelAccountCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$VercelAccountPayload>
+          }
+          createMany: {
+            args: Prisma.VercelAccountCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.VercelAccountCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$VercelAccountPayload>[]
+          }
+          delete: {
+            args: Prisma.VercelAccountDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$VercelAccountPayload>
+          }
+          update: {
+            args: Prisma.VercelAccountUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$VercelAccountPayload>
+          }
+          deleteMany: {
+            args: Prisma.VercelAccountDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.VercelAccountUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.VercelAccountUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$VercelAccountPayload>[]
+          }
+          upsert: {
+            args: Prisma.VercelAccountUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$VercelAccountPayload>
+          }
+          aggregate: {
+            args: Prisma.VercelAccountAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateVercelAccount>
+          }
+          groupBy: {
+            args: Prisma.VercelAccountGroupByArgs<ExtArgs>
+            result: $Utils.Optional<VercelAccountGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.VercelAccountCountArgs<ExtArgs>
+            result: $Utils.Optional<VercelAccountCountAggregateOutputType> | number
+          }
+        }
+      }
+      SupabaseAccount: {
+        payload: Prisma.$SupabaseAccountPayload<ExtArgs>
+        fields: Prisma.SupabaseAccountFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.SupabaseAccountFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SupabaseAccountPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.SupabaseAccountFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SupabaseAccountPayload>
+          }
+          findFirst: {
+            args: Prisma.SupabaseAccountFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SupabaseAccountPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.SupabaseAccountFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SupabaseAccountPayload>
+          }
+          findMany: {
+            args: Prisma.SupabaseAccountFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SupabaseAccountPayload>[]
+          }
+          create: {
+            args: Prisma.SupabaseAccountCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SupabaseAccountPayload>
+          }
+          createMany: {
+            args: Prisma.SupabaseAccountCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.SupabaseAccountCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SupabaseAccountPayload>[]
+          }
+          delete: {
+            args: Prisma.SupabaseAccountDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SupabaseAccountPayload>
+          }
+          update: {
+            args: Prisma.SupabaseAccountUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SupabaseAccountPayload>
+          }
+          deleteMany: {
+            args: Prisma.SupabaseAccountDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.SupabaseAccountUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.SupabaseAccountUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SupabaseAccountPayload>[]
+          }
+          upsert: {
+            args: Prisma.SupabaseAccountUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SupabaseAccountPayload>
+          }
+          aggregate: {
+            args: Prisma.SupabaseAccountAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateSupabaseAccount>
+          }
+          groupBy: {
+            args: Prisma.SupabaseAccountGroupByArgs<ExtArgs>
+            result: $Utils.Optional<SupabaseAccountGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.SupabaseAccountCountArgs<ExtArgs>
+            result: $Utils.Optional<SupabaseAccountCountAggregateOutputType> | number
+          }
+        }
+      }
+      DeploymentMapping: {
+        payload: Prisma.$DeploymentMappingPayload<ExtArgs>
+        fields: Prisma.DeploymentMappingFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.DeploymentMappingFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DeploymentMappingPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.DeploymentMappingFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DeploymentMappingPayload>
+          }
+          findFirst: {
+            args: Prisma.DeploymentMappingFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DeploymentMappingPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.DeploymentMappingFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DeploymentMappingPayload>
+          }
+          findMany: {
+            args: Prisma.DeploymentMappingFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DeploymentMappingPayload>[]
+          }
+          create: {
+            args: Prisma.DeploymentMappingCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DeploymentMappingPayload>
+          }
+          createMany: {
+            args: Prisma.DeploymentMappingCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.DeploymentMappingCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DeploymentMappingPayload>[]
+          }
+          delete: {
+            args: Prisma.DeploymentMappingDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DeploymentMappingPayload>
+          }
+          update: {
+            args: Prisma.DeploymentMappingUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DeploymentMappingPayload>
+          }
+          deleteMany: {
+            args: Prisma.DeploymentMappingDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.DeploymentMappingUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.DeploymentMappingUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DeploymentMappingPayload>[]
+          }
+          upsert: {
+            args: Prisma.DeploymentMappingUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DeploymentMappingPayload>
+          }
+          aggregate: {
+            args: Prisma.DeploymentMappingAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateDeploymentMapping>
+          }
+          groupBy: {
+            args: Prisma.DeploymentMappingGroupByArgs<ExtArgs>
+            result: $Utils.Optional<DeploymentMappingGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.DeploymentMappingCountArgs<ExtArgs>
+            result: $Utils.Optional<DeploymentMappingCountAggregateOutputType> | number
+          }
+        }
+      }
+      AdminLog: {
+        payload: Prisma.$AdminLogPayload<ExtArgs>
+        fields: Prisma.AdminLogFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.AdminLogFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AdminLogPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.AdminLogFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AdminLogPayload>
+          }
+          findFirst: {
+            args: Prisma.AdminLogFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AdminLogPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.AdminLogFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AdminLogPayload>
+          }
+          findMany: {
+            args: Prisma.AdminLogFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AdminLogPayload>[]
+          }
+          create: {
+            args: Prisma.AdminLogCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AdminLogPayload>
+          }
+          createMany: {
+            args: Prisma.AdminLogCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.AdminLogCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AdminLogPayload>[]
+          }
+          delete: {
+            args: Prisma.AdminLogDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AdminLogPayload>
+          }
+          update: {
+            args: Prisma.AdminLogUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AdminLogPayload>
+          }
+          deleteMany: {
+            args: Prisma.AdminLogDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.AdminLogUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.AdminLogUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AdminLogPayload>[]
+          }
+          upsert: {
+            args: Prisma.AdminLogUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AdminLogPayload>
+          }
+          aggregate: {
+            args: Prisma.AdminLogAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateAdminLog>
+          }
+          groupBy: {
+            args: Prisma.AdminLogGroupByArgs<ExtArgs>
+            result: $Utils.Optional<AdminLogGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.AdminLogCountArgs<ExtArgs>
+            result: $Utils.Optional<AdminLogCountAggregateOutputType> | number
+          }
+        }
+      }
     }
   } & {
     other: {
@@ -1788,6 +2169,10 @@ export namespace Prisma {
     promoCode?: PromoCodeOmit
     planLimits?: PlanLimitsOmit
     usage?: UsageOmit
+    vercelAccount?: VercelAccountOmit
+    supabaseAccount?: SupabaseAccountOmit
+    deploymentMapping?: DeploymentMappingOmit
+    adminLog?: AdminLogOmit
   }
 
   /* Types for Logging */
@@ -2015,6 +2400,68 @@ export namespace Prisma {
 
 
   /**
+   * Count Type VercelAccountCountOutputType
+   */
+
+  export type VercelAccountCountOutputType = {
+    deployments: number
+  }
+
+  export type VercelAccountCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    deployments?: boolean | VercelAccountCountOutputTypeCountDeploymentsArgs
+  }
+
+  // Custom InputTypes
+  /**
+   * VercelAccountCountOutputType without action
+   */
+  export type VercelAccountCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the VercelAccountCountOutputType
+     */
+    select?: VercelAccountCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * VercelAccountCountOutputType without action
+   */
+  export type VercelAccountCountOutputTypeCountDeploymentsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: DeploymentMappingWhereInput
+  }
+
+
+  /**
+   * Count Type SupabaseAccountCountOutputType
+   */
+
+  export type SupabaseAccountCountOutputType = {
+    deployments: number
+  }
+
+  export type SupabaseAccountCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    deployments?: boolean | SupabaseAccountCountOutputTypeCountDeploymentsArgs
+  }
+
+  // Custom InputTypes
+  /**
+   * SupabaseAccountCountOutputType without action
+   */
+  export type SupabaseAccountCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SupabaseAccountCountOutputType
+     */
+    select?: SupabaseAccountCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * SupabaseAccountCountOutputType without action
+   */
+  export type SupabaseAccountCountOutputTypeCountDeploymentsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: DeploymentMappingWhereInput
+  }
+
+
+  /**
    * Models
    */
 
@@ -2070,6 +2517,11 @@ export namespace Prisma {
     plan: $Enums.Plan | null
     status: $Enums.Status | null
     trialEndsAt: Date | null
+    trialStartedAt: Date | null
+    planUpgradedAt: Date | null
+    isAccessible: boolean | null
+    manualStatusOverride: string | null
+    lastStatusCheckAt: Date | null
     billingPeriod: $Enums.BillingPeriod | null
     subscriptionStartDate: Date | null
     subscriptionEndDate: Date | null
@@ -2083,6 +2535,9 @@ export namespace Prisma {
     adminName: string | null
     adminEmail: string | null
     adminPhone: string | null
+    demoAdminEmail: string | null
+    demoAdminPassword: string | null
+    demoAdminCreatedAt: Date | null
     salonsCount: number | null
     employeesCount: number | null
     clientsCount: number | null
@@ -2117,6 +2572,11 @@ export namespace Prisma {
     plan: $Enums.Plan | null
     status: $Enums.Status | null
     trialEndsAt: Date | null
+    trialStartedAt: Date | null
+    planUpgradedAt: Date | null
+    isAccessible: boolean | null
+    manualStatusOverride: string | null
+    lastStatusCheckAt: Date | null
     billingPeriod: $Enums.BillingPeriod | null
     subscriptionStartDate: Date | null
     subscriptionEndDate: Date | null
@@ -2130,6 +2590,9 @@ export namespace Prisma {
     adminName: string | null
     adminEmail: string | null
     adminPhone: string | null
+    demoAdminEmail: string | null
+    demoAdminPassword: string | null
+    demoAdminCreatedAt: Date | null
     salonsCount: number | null
     employeesCount: number | null
     clientsCount: number | null
@@ -2166,6 +2629,11 @@ export namespace Prisma {
     plan: number
     status: number
     trialEndsAt: number
+    trialStartedAt: number
+    planUpgradedAt: number
+    isAccessible: number
+    manualStatusOverride: number
+    lastStatusCheckAt: number
     billingPeriod: number
     subscriptionStartDate: number
     subscriptionEndDate: number
@@ -2179,6 +2647,9 @@ export namespace Prisma {
     adminName: number
     adminEmail: number
     adminPhone: number
+    demoAdminEmail: number
+    demoAdminPassword: number
+    demoAdminCreatedAt: number
     salonsCount: number
     employeesCount: number
     clientsCount: number
@@ -2231,6 +2702,11 @@ export namespace Prisma {
     plan?: true
     status?: true
     trialEndsAt?: true
+    trialStartedAt?: true
+    planUpgradedAt?: true
+    isAccessible?: true
+    manualStatusOverride?: true
+    lastStatusCheckAt?: true
     billingPeriod?: true
     subscriptionStartDate?: true
     subscriptionEndDate?: true
@@ -2244,6 +2720,9 @@ export namespace Prisma {
     adminName?: true
     adminEmail?: true
     adminPhone?: true
+    demoAdminEmail?: true
+    demoAdminPassword?: true
+    demoAdminCreatedAt?: true
     salonsCount?: true
     employeesCount?: true
     clientsCount?: true
@@ -2278,6 +2757,11 @@ export namespace Prisma {
     plan?: true
     status?: true
     trialEndsAt?: true
+    trialStartedAt?: true
+    planUpgradedAt?: true
+    isAccessible?: true
+    manualStatusOverride?: true
+    lastStatusCheckAt?: true
     billingPeriod?: true
     subscriptionStartDate?: true
     subscriptionEndDate?: true
@@ -2291,6 +2775,9 @@ export namespace Prisma {
     adminName?: true
     adminEmail?: true
     adminPhone?: true
+    demoAdminEmail?: true
+    demoAdminPassword?: true
+    demoAdminCreatedAt?: true
     salonsCount?: true
     employeesCount?: true
     clientsCount?: true
@@ -2327,6 +2814,11 @@ export namespace Prisma {
     plan?: true
     status?: true
     trialEndsAt?: true
+    trialStartedAt?: true
+    planUpgradedAt?: true
+    isAccessible?: true
+    manualStatusOverride?: true
+    lastStatusCheckAt?: true
     billingPeriod?: true
     subscriptionStartDate?: true
     subscriptionEndDate?: true
@@ -2340,6 +2832,9 @@ export namespace Prisma {
     adminName?: true
     adminEmail?: true
     adminPhone?: true
+    demoAdminEmail?: true
+    demoAdminPassword?: true
+    demoAdminCreatedAt?: true
     salonsCount?: true
     employeesCount?: true
     clientsCount?: true
@@ -2463,6 +2958,11 @@ export namespace Prisma {
     plan: $Enums.Plan
     status: $Enums.Status
     trialEndsAt: Date | null
+    trialStartedAt: Date | null
+    planUpgradedAt: Date | null
+    isAccessible: boolean
+    manualStatusOverride: string | null
+    lastStatusCheckAt: Date | null
     billingPeriod: $Enums.BillingPeriod
     subscriptionStartDate: Date | null
     subscriptionEndDate: Date | null
@@ -2476,6 +2976,9 @@ export namespace Prisma {
     adminName: string
     adminEmail: string
     adminPhone: string
+    demoAdminEmail: string | null
+    demoAdminPassword: string | null
+    demoAdminCreatedAt: Date | null
     salonsCount: number
     employeesCount: number
     clientsCount: number
@@ -2531,6 +3034,11 @@ export namespace Prisma {
     plan?: boolean
     status?: boolean
     trialEndsAt?: boolean
+    trialStartedAt?: boolean
+    planUpgradedAt?: boolean
+    isAccessible?: boolean
+    manualStatusOverride?: boolean
+    lastStatusCheckAt?: boolean
     billingPeriod?: boolean
     subscriptionStartDate?: boolean
     subscriptionEndDate?: boolean
@@ -2544,6 +3052,9 @@ export namespace Prisma {
     adminName?: boolean
     adminEmail?: boolean
     adminPhone?: boolean
+    demoAdminEmail?: boolean
+    demoAdminPassword?: boolean
+    demoAdminCreatedAt?: boolean
     salonsCount?: boolean
     employeesCount?: boolean
     clientsCount?: boolean
@@ -2556,6 +3067,7 @@ export namespace Prisma {
     invoices?: boolean | Company$invoicesArgs<ExtArgs>
     payments?: boolean | Company$paymentsArgs<ExtArgs>
     usage?: boolean | Company$usageArgs<ExtArgs>
+    deploymentMapping?: boolean | Company$deploymentMappingArgs<ExtArgs>
     _count?: boolean | CompanyCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["company"]>
 
@@ -2585,6 +3097,11 @@ export namespace Prisma {
     plan?: boolean
     status?: boolean
     trialEndsAt?: boolean
+    trialStartedAt?: boolean
+    planUpgradedAt?: boolean
+    isAccessible?: boolean
+    manualStatusOverride?: boolean
+    lastStatusCheckAt?: boolean
     billingPeriod?: boolean
     subscriptionStartDate?: boolean
     subscriptionEndDate?: boolean
@@ -2598,6 +3115,9 @@ export namespace Prisma {
     adminName?: boolean
     adminEmail?: boolean
     adminPhone?: boolean
+    demoAdminEmail?: boolean
+    demoAdminPassword?: boolean
+    demoAdminCreatedAt?: boolean
     salonsCount?: boolean
     employeesCount?: boolean
     clientsCount?: boolean
@@ -2635,6 +3155,11 @@ export namespace Prisma {
     plan?: boolean
     status?: boolean
     trialEndsAt?: boolean
+    trialStartedAt?: boolean
+    planUpgradedAt?: boolean
+    isAccessible?: boolean
+    manualStatusOverride?: boolean
+    lastStatusCheckAt?: boolean
     billingPeriod?: boolean
     subscriptionStartDate?: boolean
     subscriptionEndDate?: boolean
@@ -2648,6 +3173,9 @@ export namespace Prisma {
     adminName?: boolean
     adminEmail?: boolean
     adminPhone?: boolean
+    demoAdminEmail?: boolean
+    demoAdminPassword?: boolean
+    demoAdminCreatedAt?: boolean
     salonsCount?: boolean
     employeesCount?: boolean
     clientsCount?: boolean
@@ -2685,6 +3213,11 @@ export namespace Prisma {
     plan?: boolean
     status?: boolean
     trialEndsAt?: boolean
+    trialStartedAt?: boolean
+    planUpgradedAt?: boolean
+    isAccessible?: boolean
+    manualStatusOverride?: boolean
+    lastStatusCheckAt?: boolean
     billingPeriod?: boolean
     subscriptionStartDate?: boolean
     subscriptionEndDate?: boolean
@@ -2698,6 +3231,9 @@ export namespace Prisma {
     adminName?: boolean
     adminEmail?: boolean
     adminPhone?: boolean
+    demoAdminEmail?: boolean
+    demoAdminPassword?: boolean
+    demoAdminCreatedAt?: boolean
     salonsCount?: boolean
     employeesCount?: boolean
     clientsCount?: boolean
@@ -2708,12 +3244,13 @@ export namespace Prisma {
     supabaseProjectUrl?: boolean
   }
 
-  export type CompanyOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "slug" | "industry" | "companyType" | "enabledModules" | "vercelProjectId" | "vercelDeploymentUrl" | "vercelDeploymentId" | "vercelToken" | "vercelTeamId" | "vpsServerUrl" | "vpsSshHost" | "vpsSshUser" | "vpsSshKey" | "instanceUrl" | "databaseUrl" | "deploymentStatus" | "deploymentTarget" | "migrationStatus" | "lastDeployedAt" | "lastMigratedAt" | "plan" | "status" | "trialEndsAt" | "billingPeriod" | "subscriptionStartDate" | "subscriptionEndDate" | "subscriptionPrice" | "subscriptionDiscount" | "subscriptionDiscountType" | "subscriptionCurrency" | "promoCodeId" | "autoRenew" | "cancelAtPeriodEnd" | "adminName" | "adminEmail" | "adminPhone" | "salonsCount" | "employeesCount" | "clientsCount" | "tempAdminPassword" | "createdAt" | "updatedAt" | "supabaseDbPassword" | "supabaseProjectUrl", ExtArgs["result"]["company"]>
+  export type CompanyOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "slug" | "industry" | "companyType" | "enabledModules" | "vercelProjectId" | "vercelDeploymentUrl" | "vercelDeploymentId" | "vercelToken" | "vercelTeamId" | "vpsServerUrl" | "vpsSshHost" | "vpsSshUser" | "vpsSshKey" | "instanceUrl" | "databaseUrl" | "deploymentStatus" | "deploymentTarget" | "migrationStatus" | "lastDeployedAt" | "lastMigratedAt" | "plan" | "status" | "trialEndsAt" | "trialStartedAt" | "planUpgradedAt" | "isAccessible" | "manualStatusOverride" | "lastStatusCheckAt" | "billingPeriod" | "subscriptionStartDate" | "subscriptionEndDate" | "subscriptionPrice" | "subscriptionDiscount" | "subscriptionDiscountType" | "subscriptionCurrency" | "promoCodeId" | "autoRenew" | "cancelAtPeriodEnd" | "adminName" | "adminEmail" | "adminPhone" | "demoAdminEmail" | "demoAdminPassword" | "demoAdminCreatedAt" | "salonsCount" | "employeesCount" | "clientsCount" | "tempAdminPassword" | "createdAt" | "updatedAt" | "supabaseDbPassword" | "supabaseProjectUrl", ExtArgs["result"]["company"]>
   export type CompanyInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     promoCode?: boolean | Company$promoCodeArgs<ExtArgs>
     invoices?: boolean | Company$invoicesArgs<ExtArgs>
     payments?: boolean | Company$paymentsArgs<ExtArgs>
     usage?: boolean | Company$usageArgs<ExtArgs>
+    deploymentMapping?: boolean | Company$deploymentMappingArgs<ExtArgs>
     _count?: boolean | CompanyCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type CompanyIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -2730,6 +3267,7 @@ export namespace Prisma {
       invoices: Prisma.$InvoicePayload<ExtArgs>[]
       payments: Prisma.$PaymentPayload<ExtArgs>[]
       usage: Prisma.$UsagePayload<ExtArgs>[]
+      deploymentMapping: Prisma.$DeploymentMappingPayload<ExtArgs> | null
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -2757,6 +3295,11 @@ export namespace Prisma {
       plan: $Enums.Plan
       status: $Enums.Status
       trialEndsAt: Date | null
+      trialStartedAt: Date | null
+      planUpgradedAt: Date | null
+      isAccessible: boolean
+      manualStatusOverride: string | null
+      lastStatusCheckAt: Date | null
       billingPeriod: $Enums.BillingPeriod
       subscriptionStartDate: Date | null
       subscriptionEndDate: Date | null
@@ -2770,6 +3313,9 @@ export namespace Prisma {
       adminName: string
       adminEmail: string
       adminPhone: string
+      demoAdminEmail: string | null
+      demoAdminPassword: string | null
+      demoAdminCreatedAt: Date | null
       salonsCount: number
       employeesCount: number
       clientsCount: number
@@ -3176,6 +3722,7 @@ export namespace Prisma {
     invoices<T extends Company$invoicesArgs<ExtArgs> = {}>(args?: Subset<T, Company$invoicesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$InvoicePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     payments<T extends Company$paymentsArgs<ExtArgs> = {}>(args?: Subset<T, Company$paymentsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PaymentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     usage<T extends Company$usageArgs<ExtArgs> = {}>(args?: Subset<T, Company$usageArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$UsagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    deploymentMapping<T extends Company$deploymentMappingArgs<ExtArgs> = {}>(args?: Subset<T, Company$deploymentMappingArgs<ExtArgs>>): Prisma__DeploymentMappingClient<$Result.GetResult<Prisma.$DeploymentMappingPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -3230,6 +3777,11 @@ export namespace Prisma {
     readonly plan: FieldRef<"Company", 'Plan'>
     readonly status: FieldRef<"Company", 'Status'>
     readonly trialEndsAt: FieldRef<"Company", 'DateTime'>
+    readonly trialStartedAt: FieldRef<"Company", 'DateTime'>
+    readonly planUpgradedAt: FieldRef<"Company", 'DateTime'>
+    readonly isAccessible: FieldRef<"Company", 'Boolean'>
+    readonly manualStatusOverride: FieldRef<"Company", 'String'>
+    readonly lastStatusCheckAt: FieldRef<"Company", 'DateTime'>
     readonly billingPeriod: FieldRef<"Company", 'BillingPeriod'>
     readonly subscriptionStartDate: FieldRef<"Company", 'DateTime'>
     readonly subscriptionEndDate: FieldRef<"Company", 'DateTime'>
@@ -3243,6 +3795,9 @@ export namespace Prisma {
     readonly adminName: FieldRef<"Company", 'String'>
     readonly adminEmail: FieldRef<"Company", 'String'>
     readonly adminPhone: FieldRef<"Company", 'String'>
+    readonly demoAdminEmail: FieldRef<"Company", 'String'>
+    readonly demoAdminPassword: FieldRef<"Company", 'String'>
+    readonly demoAdminCreatedAt: FieldRef<"Company", 'DateTime'>
     readonly salonsCount: FieldRef<"Company", 'Int'>
     readonly employeesCount: FieldRef<"Company", 'Int'>
     readonly clientsCount: FieldRef<"Company", 'Int'>
@@ -3735,6 +4290,25 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: UsageScalarFieldEnum | UsageScalarFieldEnum[]
+  }
+
+  /**
+   * Company.deploymentMapping
+   */
+  export type Company$deploymentMappingArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DeploymentMapping
+     */
+    select?: DeploymentMappingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DeploymentMapping
+     */
+    omit?: DeploymentMappingOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DeploymentMappingInclude<ExtArgs> | null
+    where?: DeploymentMappingWhereInput
   }
 
   /**
@@ -14265,6 +14839,4590 @@ export namespace Prisma {
 
 
   /**
+   * Model VercelAccount
+   */
+
+  export type AggregateVercelAccount = {
+    _count: VercelAccountCountAggregateOutputType | null
+    _avg: VercelAccountAvgAggregateOutputType | null
+    _sum: VercelAccountSumAggregateOutputType | null
+    _min: VercelAccountMinAggregateOutputType | null
+    _max: VercelAccountMaxAggregateOutputType | null
+  }
+
+  export type VercelAccountAvgAggregateOutputType = {
+    projectsCount: number | null
+    maxProjects: number | null
+  }
+
+  export type VercelAccountSumAggregateOutputType = {
+    projectsCount: number | null
+    maxProjects: number | null
+  }
+
+  export type VercelAccountMinAggregateOutputType = {
+    id: string | null
+    token: string | null
+    teamId: string | null
+    email: string | null
+    isActive: boolean | null
+    projectsCount: number | null
+    maxProjects: number | null
+    lastCheckedAt: Date | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type VercelAccountMaxAggregateOutputType = {
+    id: string | null
+    token: string | null
+    teamId: string | null
+    email: string | null
+    isActive: boolean | null
+    projectsCount: number | null
+    maxProjects: number | null
+    lastCheckedAt: Date | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type VercelAccountCountAggregateOutputType = {
+    id: number
+    token: number
+    teamId: number
+    email: number
+    isActive: number
+    projectsCount: number
+    maxProjects: number
+    lastCheckedAt: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type VercelAccountAvgAggregateInputType = {
+    projectsCount?: true
+    maxProjects?: true
+  }
+
+  export type VercelAccountSumAggregateInputType = {
+    projectsCount?: true
+    maxProjects?: true
+  }
+
+  export type VercelAccountMinAggregateInputType = {
+    id?: true
+    token?: true
+    teamId?: true
+    email?: true
+    isActive?: true
+    projectsCount?: true
+    maxProjects?: true
+    lastCheckedAt?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type VercelAccountMaxAggregateInputType = {
+    id?: true
+    token?: true
+    teamId?: true
+    email?: true
+    isActive?: true
+    projectsCount?: true
+    maxProjects?: true
+    lastCheckedAt?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type VercelAccountCountAggregateInputType = {
+    id?: true
+    token?: true
+    teamId?: true
+    email?: true
+    isActive?: true
+    projectsCount?: true
+    maxProjects?: true
+    lastCheckedAt?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type VercelAccountAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which VercelAccount to aggregate.
+     */
+    where?: VercelAccountWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of VercelAccounts to fetch.
+     */
+    orderBy?: VercelAccountOrderByWithRelationInput | VercelAccountOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: VercelAccountWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` VercelAccounts from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` VercelAccounts.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned VercelAccounts
+    **/
+    _count?: true | VercelAccountCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: VercelAccountAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: VercelAccountSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: VercelAccountMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: VercelAccountMaxAggregateInputType
+  }
+
+  export type GetVercelAccountAggregateType<T extends VercelAccountAggregateArgs> = {
+        [P in keyof T & keyof AggregateVercelAccount]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateVercelAccount[P]>
+      : GetScalarType<T[P], AggregateVercelAccount[P]>
+  }
+
+
+
+
+  export type VercelAccountGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: VercelAccountWhereInput
+    orderBy?: VercelAccountOrderByWithAggregationInput | VercelAccountOrderByWithAggregationInput[]
+    by: VercelAccountScalarFieldEnum[] | VercelAccountScalarFieldEnum
+    having?: VercelAccountScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: VercelAccountCountAggregateInputType | true
+    _avg?: VercelAccountAvgAggregateInputType
+    _sum?: VercelAccountSumAggregateInputType
+    _min?: VercelAccountMinAggregateInputType
+    _max?: VercelAccountMaxAggregateInputType
+  }
+
+  export type VercelAccountGroupByOutputType = {
+    id: string
+    token: string
+    teamId: string | null
+    email: string
+    isActive: boolean
+    projectsCount: number
+    maxProjects: number
+    lastCheckedAt: Date | null
+    createdAt: Date
+    updatedAt: Date
+    _count: VercelAccountCountAggregateOutputType | null
+    _avg: VercelAccountAvgAggregateOutputType | null
+    _sum: VercelAccountSumAggregateOutputType | null
+    _min: VercelAccountMinAggregateOutputType | null
+    _max: VercelAccountMaxAggregateOutputType | null
+  }
+
+  type GetVercelAccountGroupByPayload<T extends VercelAccountGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<VercelAccountGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof VercelAccountGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], VercelAccountGroupByOutputType[P]>
+            : GetScalarType<T[P], VercelAccountGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type VercelAccountSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    token?: boolean
+    teamId?: boolean
+    email?: boolean
+    isActive?: boolean
+    projectsCount?: boolean
+    maxProjects?: boolean
+    lastCheckedAt?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    deployments?: boolean | VercelAccount$deploymentsArgs<ExtArgs>
+    _count?: boolean | VercelAccountCountOutputTypeDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["vercelAccount"]>
+
+  export type VercelAccountSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    token?: boolean
+    teamId?: boolean
+    email?: boolean
+    isActive?: boolean
+    projectsCount?: boolean
+    maxProjects?: boolean
+    lastCheckedAt?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["vercelAccount"]>
+
+  export type VercelAccountSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    token?: boolean
+    teamId?: boolean
+    email?: boolean
+    isActive?: boolean
+    projectsCount?: boolean
+    maxProjects?: boolean
+    lastCheckedAt?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["vercelAccount"]>
+
+  export type VercelAccountSelectScalar = {
+    id?: boolean
+    token?: boolean
+    teamId?: boolean
+    email?: boolean
+    isActive?: boolean
+    projectsCount?: boolean
+    maxProjects?: boolean
+    lastCheckedAt?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type VercelAccountOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "token" | "teamId" | "email" | "isActive" | "projectsCount" | "maxProjects" | "lastCheckedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["vercelAccount"]>
+  export type VercelAccountInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    deployments?: boolean | VercelAccount$deploymentsArgs<ExtArgs>
+    _count?: boolean | VercelAccountCountOutputTypeDefaultArgs<ExtArgs>
+  }
+  export type VercelAccountIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
+  export type VercelAccountIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
+
+  export type $VercelAccountPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "VercelAccount"
+    objects: {
+      deployments: Prisma.$DeploymentMappingPayload<ExtArgs>[]
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      token: string
+      teamId: string | null
+      email: string
+      isActive: boolean
+      projectsCount: number
+      maxProjects: number
+      lastCheckedAt: Date | null
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["vercelAccount"]>
+    composites: {}
+  }
+
+  type VercelAccountGetPayload<S extends boolean | null | undefined | VercelAccountDefaultArgs> = $Result.GetResult<Prisma.$VercelAccountPayload, S>
+
+  type VercelAccountCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<VercelAccountFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: VercelAccountCountAggregateInputType | true
+    }
+
+  export interface VercelAccountDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['VercelAccount'], meta: { name: 'VercelAccount' } }
+    /**
+     * Find zero or one VercelAccount that matches the filter.
+     * @param {VercelAccountFindUniqueArgs} args - Arguments to find a VercelAccount
+     * @example
+     * // Get one VercelAccount
+     * const vercelAccount = await prisma.vercelAccount.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends VercelAccountFindUniqueArgs>(args: SelectSubset<T, VercelAccountFindUniqueArgs<ExtArgs>>): Prisma__VercelAccountClient<$Result.GetResult<Prisma.$VercelAccountPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one VercelAccount that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {VercelAccountFindUniqueOrThrowArgs} args - Arguments to find a VercelAccount
+     * @example
+     * // Get one VercelAccount
+     * const vercelAccount = await prisma.vercelAccount.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends VercelAccountFindUniqueOrThrowArgs>(args: SelectSubset<T, VercelAccountFindUniqueOrThrowArgs<ExtArgs>>): Prisma__VercelAccountClient<$Result.GetResult<Prisma.$VercelAccountPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first VercelAccount that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {VercelAccountFindFirstArgs} args - Arguments to find a VercelAccount
+     * @example
+     * // Get one VercelAccount
+     * const vercelAccount = await prisma.vercelAccount.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends VercelAccountFindFirstArgs>(args?: SelectSubset<T, VercelAccountFindFirstArgs<ExtArgs>>): Prisma__VercelAccountClient<$Result.GetResult<Prisma.$VercelAccountPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first VercelAccount that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {VercelAccountFindFirstOrThrowArgs} args - Arguments to find a VercelAccount
+     * @example
+     * // Get one VercelAccount
+     * const vercelAccount = await prisma.vercelAccount.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends VercelAccountFindFirstOrThrowArgs>(args?: SelectSubset<T, VercelAccountFindFirstOrThrowArgs<ExtArgs>>): Prisma__VercelAccountClient<$Result.GetResult<Prisma.$VercelAccountPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more VercelAccounts that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {VercelAccountFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all VercelAccounts
+     * const vercelAccounts = await prisma.vercelAccount.findMany()
+     * 
+     * // Get first 10 VercelAccounts
+     * const vercelAccounts = await prisma.vercelAccount.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const vercelAccountWithIdOnly = await prisma.vercelAccount.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends VercelAccountFindManyArgs>(args?: SelectSubset<T, VercelAccountFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$VercelAccountPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a VercelAccount.
+     * @param {VercelAccountCreateArgs} args - Arguments to create a VercelAccount.
+     * @example
+     * // Create one VercelAccount
+     * const VercelAccount = await prisma.vercelAccount.create({
+     *   data: {
+     *     // ... data to create a VercelAccount
+     *   }
+     * })
+     * 
+     */
+    create<T extends VercelAccountCreateArgs>(args: SelectSubset<T, VercelAccountCreateArgs<ExtArgs>>): Prisma__VercelAccountClient<$Result.GetResult<Prisma.$VercelAccountPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many VercelAccounts.
+     * @param {VercelAccountCreateManyArgs} args - Arguments to create many VercelAccounts.
+     * @example
+     * // Create many VercelAccounts
+     * const vercelAccount = await prisma.vercelAccount.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends VercelAccountCreateManyArgs>(args?: SelectSubset<T, VercelAccountCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many VercelAccounts and returns the data saved in the database.
+     * @param {VercelAccountCreateManyAndReturnArgs} args - Arguments to create many VercelAccounts.
+     * @example
+     * // Create many VercelAccounts
+     * const vercelAccount = await prisma.vercelAccount.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many VercelAccounts and only return the `id`
+     * const vercelAccountWithIdOnly = await prisma.vercelAccount.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends VercelAccountCreateManyAndReturnArgs>(args?: SelectSubset<T, VercelAccountCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$VercelAccountPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a VercelAccount.
+     * @param {VercelAccountDeleteArgs} args - Arguments to delete one VercelAccount.
+     * @example
+     * // Delete one VercelAccount
+     * const VercelAccount = await prisma.vercelAccount.delete({
+     *   where: {
+     *     // ... filter to delete one VercelAccount
+     *   }
+     * })
+     * 
+     */
+    delete<T extends VercelAccountDeleteArgs>(args: SelectSubset<T, VercelAccountDeleteArgs<ExtArgs>>): Prisma__VercelAccountClient<$Result.GetResult<Prisma.$VercelAccountPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one VercelAccount.
+     * @param {VercelAccountUpdateArgs} args - Arguments to update one VercelAccount.
+     * @example
+     * // Update one VercelAccount
+     * const vercelAccount = await prisma.vercelAccount.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends VercelAccountUpdateArgs>(args: SelectSubset<T, VercelAccountUpdateArgs<ExtArgs>>): Prisma__VercelAccountClient<$Result.GetResult<Prisma.$VercelAccountPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more VercelAccounts.
+     * @param {VercelAccountDeleteManyArgs} args - Arguments to filter VercelAccounts to delete.
+     * @example
+     * // Delete a few VercelAccounts
+     * const { count } = await prisma.vercelAccount.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends VercelAccountDeleteManyArgs>(args?: SelectSubset<T, VercelAccountDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more VercelAccounts.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {VercelAccountUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many VercelAccounts
+     * const vercelAccount = await prisma.vercelAccount.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends VercelAccountUpdateManyArgs>(args: SelectSubset<T, VercelAccountUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more VercelAccounts and returns the data updated in the database.
+     * @param {VercelAccountUpdateManyAndReturnArgs} args - Arguments to update many VercelAccounts.
+     * @example
+     * // Update many VercelAccounts
+     * const vercelAccount = await prisma.vercelAccount.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more VercelAccounts and only return the `id`
+     * const vercelAccountWithIdOnly = await prisma.vercelAccount.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends VercelAccountUpdateManyAndReturnArgs>(args: SelectSubset<T, VercelAccountUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$VercelAccountPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one VercelAccount.
+     * @param {VercelAccountUpsertArgs} args - Arguments to update or create a VercelAccount.
+     * @example
+     * // Update or create a VercelAccount
+     * const vercelAccount = await prisma.vercelAccount.upsert({
+     *   create: {
+     *     // ... data to create a VercelAccount
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the VercelAccount we want to update
+     *   }
+     * })
+     */
+    upsert<T extends VercelAccountUpsertArgs>(args: SelectSubset<T, VercelAccountUpsertArgs<ExtArgs>>): Prisma__VercelAccountClient<$Result.GetResult<Prisma.$VercelAccountPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of VercelAccounts.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {VercelAccountCountArgs} args - Arguments to filter VercelAccounts to count.
+     * @example
+     * // Count the number of VercelAccounts
+     * const count = await prisma.vercelAccount.count({
+     *   where: {
+     *     // ... the filter for the VercelAccounts we want to count
+     *   }
+     * })
+    **/
+    count<T extends VercelAccountCountArgs>(
+      args?: Subset<T, VercelAccountCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], VercelAccountCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a VercelAccount.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {VercelAccountAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends VercelAccountAggregateArgs>(args: Subset<T, VercelAccountAggregateArgs>): Prisma.PrismaPromise<GetVercelAccountAggregateType<T>>
+
+    /**
+     * Group by VercelAccount.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {VercelAccountGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends VercelAccountGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: VercelAccountGroupByArgs['orderBy'] }
+        : { orderBy?: VercelAccountGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, VercelAccountGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetVercelAccountGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the VercelAccount model
+   */
+  readonly fields: VercelAccountFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for VercelAccount.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__VercelAccountClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    deployments<T extends VercelAccount$deploymentsArgs<ExtArgs> = {}>(args?: Subset<T, VercelAccount$deploymentsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DeploymentMappingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the VercelAccount model
+   */
+  interface VercelAccountFieldRefs {
+    readonly id: FieldRef<"VercelAccount", 'String'>
+    readonly token: FieldRef<"VercelAccount", 'String'>
+    readonly teamId: FieldRef<"VercelAccount", 'String'>
+    readonly email: FieldRef<"VercelAccount", 'String'>
+    readonly isActive: FieldRef<"VercelAccount", 'Boolean'>
+    readonly projectsCount: FieldRef<"VercelAccount", 'Int'>
+    readonly maxProjects: FieldRef<"VercelAccount", 'Int'>
+    readonly lastCheckedAt: FieldRef<"VercelAccount", 'DateTime'>
+    readonly createdAt: FieldRef<"VercelAccount", 'DateTime'>
+    readonly updatedAt: FieldRef<"VercelAccount", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * VercelAccount findUnique
+   */
+  export type VercelAccountFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the VercelAccount
+     */
+    select?: VercelAccountSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the VercelAccount
+     */
+    omit?: VercelAccountOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: VercelAccountInclude<ExtArgs> | null
+    /**
+     * Filter, which VercelAccount to fetch.
+     */
+    where: VercelAccountWhereUniqueInput
+  }
+
+  /**
+   * VercelAccount findUniqueOrThrow
+   */
+  export type VercelAccountFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the VercelAccount
+     */
+    select?: VercelAccountSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the VercelAccount
+     */
+    omit?: VercelAccountOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: VercelAccountInclude<ExtArgs> | null
+    /**
+     * Filter, which VercelAccount to fetch.
+     */
+    where: VercelAccountWhereUniqueInput
+  }
+
+  /**
+   * VercelAccount findFirst
+   */
+  export type VercelAccountFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the VercelAccount
+     */
+    select?: VercelAccountSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the VercelAccount
+     */
+    omit?: VercelAccountOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: VercelAccountInclude<ExtArgs> | null
+    /**
+     * Filter, which VercelAccount to fetch.
+     */
+    where?: VercelAccountWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of VercelAccounts to fetch.
+     */
+    orderBy?: VercelAccountOrderByWithRelationInput | VercelAccountOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for VercelAccounts.
+     */
+    cursor?: VercelAccountWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` VercelAccounts from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` VercelAccounts.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of VercelAccounts.
+     */
+    distinct?: VercelAccountScalarFieldEnum | VercelAccountScalarFieldEnum[]
+  }
+
+  /**
+   * VercelAccount findFirstOrThrow
+   */
+  export type VercelAccountFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the VercelAccount
+     */
+    select?: VercelAccountSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the VercelAccount
+     */
+    omit?: VercelAccountOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: VercelAccountInclude<ExtArgs> | null
+    /**
+     * Filter, which VercelAccount to fetch.
+     */
+    where?: VercelAccountWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of VercelAccounts to fetch.
+     */
+    orderBy?: VercelAccountOrderByWithRelationInput | VercelAccountOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for VercelAccounts.
+     */
+    cursor?: VercelAccountWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` VercelAccounts from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` VercelAccounts.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of VercelAccounts.
+     */
+    distinct?: VercelAccountScalarFieldEnum | VercelAccountScalarFieldEnum[]
+  }
+
+  /**
+   * VercelAccount findMany
+   */
+  export type VercelAccountFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the VercelAccount
+     */
+    select?: VercelAccountSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the VercelAccount
+     */
+    omit?: VercelAccountOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: VercelAccountInclude<ExtArgs> | null
+    /**
+     * Filter, which VercelAccounts to fetch.
+     */
+    where?: VercelAccountWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of VercelAccounts to fetch.
+     */
+    orderBy?: VercelAccountOrderByWithRelationInput | VercelAccountOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing VercelAccounts.
+     */
+    cursor?: VercelAccountWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` VercelAccounts from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` VercelAccounts.
+     */
+    skip?: number
+    distinct?: VercelAccountScalarFieldEnum | VercelAccountScalarFieldEnum[]
+  }
+
+  /**
+   * VercelAccount create
+   */
+  export type VercelAccountCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the VercelAccount
+     */
+    select?: VercelAccountSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the VercelAccount
+     */
+    omit?: VercelAccountOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: VercelAccountInclude<ExtArgs> | null
+    /**
+     * The data needed to create a VercelAccount.
+     */
+    data: XOR<VercelAccountCreateInput, VercelAccountUncheckedCreateInput>
+  }
+
+  /**
+   * VercelAccount createMany
+   */
+  export type VercelAccountCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many VercelAccounts.
+     */
+    data: VercelAccountCreateManyInput | VercelAccountCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * VercelAccount createManyAndReturn
+   */
+  export type VercelAccountCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the VercelAccount
+     */
+    select?: VercelAccountSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the VercelAccount
+     */
+    omit?: VercelAccountOmit<ExtArgs> | null
+    /**
+     * The data used to create many VercelAccounts.
+     */
+    data: VercelAccountCreateManyInput | VercelAccountCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * VercelAccount update
+   */
+  export type VercelAccountUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the VercelAccount
+     */
+    select?: VercelAccountSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the VercelAccount
+     */
+    omit?: VercelAccountOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: VercelAccountInclude<ExtArgs> | null
+    /**
+     * The data needed to update a VercelAccount.
+     */
+    data: XOR<VercelAccountUpdateInput, VercelAccountUncheckedUpdateInput>
+    /**
+     * Choose, which VercelAccount to update.
+     */
+    where: VercelAccountWhereUniqueInput
+  }
+
+  /**
+   * VercelAccount updateMany
+   */
+  export type VercelAccountUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update VercelAccounts.
+     */
+    data: XOR<VercelAccountUpdateManyMutationInput, VercelAccountUncheckedUpdateManyInput>
+    /**
+     * Filter which VercelAccounts to update
+     */
+    where?: VercelAccountWhereInput
+    /**
+     * Limit how many VercelAccounts to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * VercelAccount updateManyAndReturn
+   */
+  export type VercelAccountUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the VercelAccount
+     */
+    select?: VercelAccountSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the VercelAccount
+     */
+    omit?: VercelAccountOmit<ExtArgs> | null
+    /**
+     * The data used to update VercelAccounts.
+     */
+    data: XOR<VercelAccountUpdateManyMutationInput, VercelAccountUncheckedUpdateManyInput>
+    /**
+     * Filter which VercelAccounts to update
+     */
+    where?: VercelAccountWhereInput
+    /**
+     * Limit how many VercelAccounts to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * VercelAccount upsert
+   */
+  export type VercelAccountUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the VercelAccount
+     */
+    select?: VercelAccountSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the VercelAccount
+     */
+    omit?: VercelAccountOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: VercelAccountInclude<ExtArgs> | null
+    /**
+     * The filter to search for the VercelAccount to update in case it exists.
+     */
+    where: VercelAccountWhereUniqueInput
+    /**
+     * In case the VercelAccount found by the `where` argument doesn't exist, create a new VercelAccount with this data.
+     */
+    create: XOR<VercelAccountCreateInput, VercelAccountUncheckedCreateInput>
+    /**
+     * In case the VercelAccount was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<VercelAccountUpdateInput, VercelAccountUncheckedUpdateInput>
+  }
+
+  /**
+   * VercelAccount delete
+   */
+  export type VercelAccountDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the VercelAccount
+     */
+    select?: VercelAccountSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the VercelAccount
+     */
+    omit?: VercelAccountOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: VercelAccountInclude<ExtArgs> | null
+    /**
+     * Filter which VercelAccount to delete.
+     */
+    where: VercelAccountWhereUniqueInput
+  }
+
+  /**
+   * VercelAccount deleteMany
+   */
+  export type VercelAccountDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which VercelAccounts to delete
+     */
+    where?: VercelAccountWhereInput
+    /**
+     * Limit how many VercelAccounts to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * VercelAccount.deployments
+   */
+  export type VercelAccount$deploymentsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DeploymentMapping
+     */
+    select?: DeploymentMappingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DeploymentMapping
+     */
+    omit?: DeploymentMappingOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DeploymentMappingInclude<ExtArgs> | null
+    where?: DeploymentMappingWhereInput
+    orderBy?: DeploymentMappingOrderByWithRelationInput | DeploymentMappingOrderByWithRelationInput[]
+    cursor?: DeploymentMappingWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: DeploymentMappingScalarFieldEnum | DeploymentMappingScalarFieldEnum[]
+  }
+
+  /**
+   * VercelAccount without action
+   */
+  export type VercelAccountDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the VercelAccount
+     */
+    select?: VercelAccountSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the VercelAccount
+     */
+    omit?: VercelAccountOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: VercelAccountInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model SupabaseAccount
+   */
+
+  export type AggregateSupabaseAccount = {
+    _count: SupabaseAccountCountAggregateOutputType | null
+    _avg: SupabaseAccountAvgAggregateOutputType | null
+    _sum: SupabaseAccountSumAggregateOutputType | null
+    _min: SupabaseAccountMinAggregateOutputType | null
+    _max: SupabaseAccountMaxAggregateOutputType | null
+  }
+
+  export type SupabaseAccountAvgAggregateOutputType = {
+    projectsCount: number | null
+    maxProjects: number | null
+  }
+
+  export type SupabaseAccountSumAggregateOutputType = {
+    projectsCount: number | null
+    maxProjects: number | null
+  }
+
+  export type SupabaseAccountMinAggregateOutputType = {
+    id: string | null
+    token: string | null
+    organizationId: string | null
+    email: string | null
+    isActive: boolean | null
+    projectsCount: number | null
+    maxProjects: number | null
+    lastCheckedAt: Date | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type SupabaseAccountMaxAggregateOutputType = {
+    id: string | null
+    token: string | null
+    organizationId: string | null
+    email: string | null
+    isActive: boolean | null
+    projectsCount: number | null
+    maxProjects: number | null
+    lastCheckedAt: Date | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type SupabaseAccountCountAggregateOutputType = {
+    id: number
+    token: number
+    organizationId: number
+    email: number
+    isActive: number
+    projectsCount: number
+    maxProjects: number
+    lastCheckedAt: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type SupabaseAccountAvgAggregateInputType = {
+    projectsCount?: true
+    maxProjects?: true
+  }
+
+  export type SupabaseAccountSumAggregateInputType = {
+    projectsCount?: true
+    maxProjects?: true
+  }
+
+  export type SupabaseAccountMinAggregateInputType = {
+    id?: true
+    token?: true
+    organizationId?: true
+    email?: true
+    isActive?: true
+    projectsCount?: true
+    maxProjects?: true
+    lastCheckedAt?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type SupabaseAccountMaxAggregateInputType = {
+    id?: true
+    token?: true
+    organizationId?: true
+    email?: true
+    isActive?: true
+    projectsCount?: true
+    maxProjects?: true
+    lastCheckedAt?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type SupabaseAccountCountAggregateInputType = {
+    id?: true
+    token?: true
+    organizationId?: true
+    email?: true
+    isActive?: true
+    projectsCount?: true
+    maxProjects?: true
+    lastCheckedAt?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type SupabaseAccountAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which SupabaseAccount to aggregate.
+     */
+    where?: SupabaseAccountWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SupabaseAccounts to fetch.
+     */
+    orderBy?: SupabaseAccountOrderByWithRelationInput | SupabaseAccountOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: SupabaseAccountWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SupabaseAccounts from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SupabaseAccounts.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned SupabaseAccounts
+    **/
+    _count?: true | SupabaseAccountCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: SupabaseAccountAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: SupabaseAccountSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: SupabaseAccountMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: SupabaseAccountMaxAggregateInputType
+  }
+
+  export type GetSupabaseAccountAggregateType<T extends SupabaseAccountAggregateArgs> = {
+        [P in keyof T & keyof AggregateSupabaseAccount]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateSupabaseAccount[P]>
+      : GetScalarType<T[P], AggregateSupabaseAccount[P]>
+  }
+
+
+
+
+  export type SupabaseAccountGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: SupabaseAccountWhereInput
+    orderBy?: SupabaseAccountOrderByWithAggregationInput | SupabaseAccountOrderByWithAggregationInput[]
+    by: SupabaseAccountScalarFieldEnum[] | SupabaseAccountScalarFieldEnum
+    having?: SupabaseAccountScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: SupabaseAccountCountAggregateInputType | true
+    _avg?: SupabaseAccountAvgAggregateInputType
+    _sum?: SupabaseAccountSumAggregateInputType
+    _min?: SupabaseAccountMinAggregateInputType
+    _max?: SupabaseAccountMaxAggregateInputType
+  }
+
+  export type SupabaseAccountGroupByOutputType = {
+    id: string
+    token: string
+    organizationId: string
+    email: string
+    isActive: boolean
+    projectsCount: number
+    maxProjects: number
+    lastCheckedAt: Date | null
+    createdAt: Date
+    updatedAt: Date
+    _count: SupabaseAccountCountAggregateOutputType | null
+    _avg: SupabaseAccountAvgAggregateOutputType | null
+    _sum: SupabaseAccountSumAggregateOutputType | null
+    _min: SupabaseAccountMinAggregateOutputType | null
+    _max: SupabaseAccountMaxAggregateOutputType | null
+  }
+
+  type GetSupabaseAccountGroupByPayload<T extends SupabaseAccountGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<SupabaseAccountGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof SupabaseAccountGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], SupabaseAccountGroupByOutputType[P]>
+            : GetScalarType<T[P], SupabaseAccountGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type SupabaseAccountSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    token?: boolean
+    organizationId?: boolean
+    email?: boolean
+    isActive?: boolean
+    projectsCount?: boolean
+    maxProjects?: boolean
+    lastCheckedAt?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    deployments?: boolean | SupabaseAccount$deploymentsArgs<ExtArgs>
+    _count?: boolean | SupabaseAccountCountOutputTypeDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["supabaseAccount"]>
+
+  export type SupabaseAccountSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    token?: boolean
+    organizationId?: boolean
+    email?: boolean
+    isActive?: boolean
+    projectsCount?: boolean
+    maxProjects?: boolean
+    lastCheckedAt?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["supabaseAccount"]>
+
+  export type SupabaseAccountSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    token?: boolean
+    organizationId?: boolean
+    email?: boolean
+    isActive?: boolean
+    projectsCount?: boolean
+    maxProjects?: boolean
+    lastCheckedAt?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["supabaseAccount"]>
+
+  export type SupabaseAccountSelectScalar = {
+    id?: boolean
+    token?: boolean
+    organizationId?: boolean
+    email?: boolean
+    isActive?: boolean
+    projectsCount?: boolean
+    maxProjects?: boolean
+    lastCheckedAt?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type SupabaseAccountOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "token" | "organizationId" | "email" | "isActive" | "projectsCount" | "maxProjects" | "lastCheckedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["supabaseAccount"]>
+  export type SupabaseAccountInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    deployments?: boolean | SupabaseAccount$deploymentsArgs<ExtArgs>
+    _count?: boolean | SupabaseAccountCountOutputTypeDefaultArgs<ExtArgs>
+  }
+  export type SupabaseAccountIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
+  export type SupabaseAccountIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
+
+  export type $SupabaseAccountPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "SupabaseAccount"
+    objects: {
+      deployments: Prisma.$DeploymentMappingPayload<ExtArgs>[]
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      token: string
+      organizationId: string
+      email: string
+      isActive: boolean
+      projectsCount: number
+      maxProjects: number
+      lastCheckedAt: Date | null
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["supabaseAccount"]>
+    composites: {}
+  }
+
+  type SupabaseAccountGetPayload<S extends boolean | null | undefined | SupabaseAccountDefaultArgs> = $Result.GetResult<Prisma.$SupabaseAccountPayload, S>
+
+  type SupabaseAccountCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<SupabaseAccountFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: SupabaseAccountCountAggregateInputType | true
+    }
+
+  export interface SupabaseAccountDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['SupabaseAccount'], meta: { name: 'SupabaseAccount' } }
+    /**
+     * Find zero or one SupabaseAccount that matches the filter.
+     * @param {SupabaseAccountFindUniqueArgs} args - Arguments to find a SupabaseAccount
+     * @example
+     * // Get one SupabaseAccount
+     * const supabaseAccount = await prisma.supabaseAccount.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends SupabaseAccountFindUniqueArgs>(args: SelectSubset<T, SupabaseAccountFindUniqueArgs<ExtArgs>>): Prisma__SupabaseAccountClient<$Result.GetResult<Prisma.$SupabaseAccountPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one SupabaseAccount that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {SupabaseAccountFindUniqueOrThrowArgs} args - Arguments to find a SupabaseAccount
+     * @example
+     * // Get one SupabaseAccount
+     * const supabaseAccount = await prisma.supabaseAccount.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends SupabaseAccountFindUniqueOrThrowArgs>(args: SelectSubset<T, SupabaseAccountFindUniqueOrThrowArgs<ExtArgs>>): Prisma__SupabaseAccountClient<$Result.GetResult<Prisma.$SupabaseAccountPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first SupabaseAccount that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SupabaseAccountFindFirstArgs} args - Arguments to find a SupabaseAccount
+     * @example
+     * // Get one SupabaseAccount
+     * const supabaseAccount = await prisma.supabaseAccount.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends SupabaseAccountFindFirstArgs>(args?: SelectSubset<T, SupabaseAccountFindFirstArgs<ExtArgs>>): Prisma__SupabaseAccountClient<$Result.GetResult<Prisma.$SupabaseAccountPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first SupabaseAccount that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SupabaseAccountFindFirstOrThrowArgs} args - Arguments to find a SupabaseAccount
+     * @example
+     * // Get one SupabaseAccount
+     * const supabaseAccount = await prisma.supabaseAccount.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends SupabaseAccountFindFirstOrThrowArgs>(args?: SelectSubset<T, SupabaseAccountFindFirstOrThrowArgs<ExtArgs>>): Prisma__SupabaseAccountClient<$Result.GetResult<Prisma.$SupabaseAccountPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more SupabaseAccounts that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SupabaseAccountFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all SupabaseAccounts
+     * const supabaseAccounts = await prisma.supabaseAccount.findMany()
+     * 
+     * // Get first 10 SupabaseAccounts
+     * const supabaseAccounts = await prisma.supabaseAccount.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const supabaseAccountWithIdOnly = await prisma.supabaseAccount.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends SupabaseAccountFindManyArgs>(args?: SelectSubset<T, SupabaseAccountFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SupabaseAccountPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a SupabaseAccount.
+     * @param {SupabaseAccountCreateArgs} args - Arguments to create a SupabaseAccount.
+     * @example
+     * // Create one SupabaseAccount
+     * const SupabaseAccount = await prisma.supabaseAccount.create({
+     *   data: {
+     *     // ... data to create a SupabaseAccount
+     *   }
+     * })
+     * 
+     */
+    create<T extends SupabaseAccountCreateArgs>(args: SelectSubset<T, SupabaseAccountCreateArgs<ExtArgs>>): Prisma__SupabaseAccountClient<$Result.GetResult<Prisma.$SupabaseAccountPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many SupabaseAccounts.
+     * @param {SupabaseAccountCreateManyArgs} args - Arguments to create many SupabaseAccounts.
+     * @example
+     * // Create many SupabaseAccounts
+     * const supabaseAccount = await prisma.supabaseAccount.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends SupabaseAccountCreateManyArgs>(args?: SelectSubset<T, SupabaseAccountCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many SupabaseAccounts and returns the data saved in the database.
+     * @param {SupabaseAccountCreateManyAndReturnArgs} args - Arguments to create many SupabaseAccounts.
+     * @example
+     * // Create many SupabaseAccounts
+     * const supabaseAccount = await prisma.supabaseAccount.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many SupabaseAccounts and only return the `id`
+     * const supabaseAccountWithIdOnly = await prisma.supabaseAccount.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends SupabaseAccountCreateManyAndReturnArgs>(args?: SelectSubset<T, SupabaseAccountCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SupabaseAccountPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a SupabaseAccount.
+     * @param {SupabaseAccountDeleteArgs} args - Arguments to delete one SupabaseAccount.
+     * @example
+     * // Delete one SupabaseAccount
+     * const SupabaseAccount = await prisma.supabaseAccount.delete({
+     *   where: {
+     *     // ... filter to delete one SupabaseAccount
+     *   }
+     * })
+     * 
+     */
+    delete<T extends SupabaseAccountDeleteArgs>(args: SelectSubset<T, SupabaseAccountDeleteArgs<ExtArgs>>): Prisma__SupabaseAccountClient<$Result.GetResult<Prisma.$SupabaseAccountPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one SupabaseAccount.
+     * @param {SupabaseAccountUpdateArgs} args - Arguments to update one SupabaseAccount.
+     * @example
+     * // Update one SupabaseAccount
+     * const supabaseAccount = await prisma.supabaseAccount.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends SupabaseAccountUpdateArgs>(args: SelectSubset<T, SupabaseAccountUpdateArgs<ExtArgs>>): Prisma__SupabaseAccountClient<$Result.GetResult<Prisma.$SupabaseAccountPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more SupabaseAccounts.
+     * @param {SupabaseAccountDeleteManyArgs} args - Arguments to filter SupabaseAccounts to delete.
+     * @example
+     * // Delete a few SupabaseAccounts
+     * const { count } = await prisma.supabaseAccount.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends SupabaseAccountDeleteManyArgs>(args?: SelectSubset<T, SupabaseAccountDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more SupabaseAccounts.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SupabaseAccountUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many SupabaseAccounts
+     * const supabaseAccount = await prisma.supabaseAccount.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends SupabaseAccountUpdateManyArgs>(args: SelectSubset<T, SupabaseAccountUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more SupabaseAccounts and returns the data updated in the database.
+     * @param {SupabaseAccountUpdateManyAndReturnArgs} args - Arguments to update many SupabaseAccounts.
+     * @example
+     * // Update many SupabaseAccounts
+     * const supabaseAccount = await prisma.supabaseAccount.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more SupabaseAccounts and only return the `id`
+     * const supabaseAccountWithIdOnly = await prisma.supabaseAccount.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends SupabaseAccountUpdateManyAndReturnArgs>(args: SelectSubset<T, SupabaseAccountUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SupabaseAccountPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one SupabaseAccount.
+     * @param {SupabaseAccountUpsertArgs} args - Arguments to update or create a SupabaseAccount.
+     * @example
+     * // Update or create a SupabaseAccount
+     * const supabaseAccount = await prisma.supabaseAccount.upsert({
+     *   create: {
+     *     // ... data to create a SupabaseAccount
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the SupabaseAccount we want to update
+     *   }
+     * })
+     */
+    upsert<T extends SupabaseAccountUpsertArgs>(args: SelectSubset<T, SupabaseAccountUpsertArgs<ExtArgs>>): Prisma__SupabaseAccountClient<$Result.GetResult<Prisma.$SupabaseAccountPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of SupabaseAccounts.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SupabaseAccountCountArgs} args - Arguments to filter SupabaseAccounts to count.
+     * @example
+     * // Count the number of SupabaseAccounts
+     * const count = await prisma.supabaseAccount.count({
+     *   where: {
+     *     // ... the filter for the SupabaseAccounts we want to count
+     *   }
+     * })
+    **/
+    count<T extends SupabaseAccountCountArgs>(
+      args?: Subset<T, SupabaseAccountCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], SupabaseAccountCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a SupabaseAccount.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SupabaseAccountAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends SupabaseAccountAggregateArgs>(args: Subset<T, SupabaseAccountAggregateArgs>): Prisma.PrismaPromise<GetSupabaseAccountAggregateType<T>>
+
+    /**
+     * Group by SupabaseAccount.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SupabaseAccountGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends SupabaseAccountGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: SupabaseAccountGroupByArgs['orderBy'] }
+        : { orderBy?: SupabaseAccountGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, SupabaseAccountGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetSupabaseAccountGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the SupabaseAccount model
+   */
+  readonly fields: SupabaseAccountFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for SupabaseAccount.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__SupabaseAccountClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    deployments<T extends SupabaseAccount$deploymentsArgs<ExtArgs> = {}>(args?: Subset<T, SupabaseAccount$deploymentsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DeploymentMappingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the SupabaseAccount model
+   */
+  interface SupabaseAccountFieldRefs {
+    readonly id: FieldRef<"SupabaseAccount", 'String'>
+    readonly token: FieldRef<"SupabaseAccount", 'String'>
+    readonly organizationId: FieldRef<"SupabaseAccount", 'String'>
+    readonly email: FieldRef<"SupabaseAccount", 'String'>
+    readonly isActive: FieldRef<"SupabaseAccount", 'Boolean'>
+    readonly projectsCount: FieldRef<"SupabaseAccount", 'Int'>
+    readonly maxProjects: FieldRef<"SupabaseAccount", 'Int'>
+    readonly lastCheckedAt: FieldRef<"SupabaseAccount", 'DateTime'>
+    readonly createdAt: FieldRef<"SupabaseAccount", 'DateTime'>
+    readonly updatedAt: FieldRef<"SupabaseAccount", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * SupabaseAccount findUnique
+   */
+  export type SupabaseAccountFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SupabaseAccount
+     */
+    select?: SupabaseAccountSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SupabaseAccount
+     */
+    omit?: SupabaseAccountOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SupabaseAccountInclude<ExtArgs> | null
+    /**
+     * Filter, which SupabaseAccount to fetch.
+     */
+    where: SupabaseAccountWhereUniqueInput
+  }
+
+  /**
+   * SupabaseAccount findUniqueOrThrow
+   */
+  export type SupabaseAccountFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SupabaseAccount
+     */
+    select?: SupabaseAccountSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SupabaseAccount
+     */
+    omit?: SupabaseAccountOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SupabaseAccountInclude<ExtArgs> | null
+    /**
+     * Filter, which SupabaseAccount to fetch.
+     */
+    where: SupabaseAccountWhereUniqueInput
+  }
+
+  /**
+   * SupabaseAccount findFirst
+   */
+  export type SupabaseAccountFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SupabaseAccount
+     */
+    select?: SupabaseAccountSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SupabaseAccount
+     */
+    omit?: SupabaseAccountOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SupabaseAccountInclude<ExtArgs> | null
+    /**
+     * Filter, which SupabaseAccount to fetch.
+     */
+    where?: SupabaseAccountWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SupabaseAccounts to fetch.
+     */
+    orderBy?: SupabaseAccountOrderByWithRelationInput | SupabaseAccountOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for SupabaseAccounts.
+     */
+    cursor?: SupabaseAccountWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SupabaseAccounts from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SupabaseAccounts.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of SupabaseAccounts.
+     */
+    distinct?: SupabaseAccountScalarFieldEnum | SupabaseAccountScalarFieldEnum[]
+  }
+
+  /**
+   * SupabaseAccount findFirstOrThrow
+   */
+  export type SupabaseAccountFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SupabaseAccount
+     */
+    select?: SupabaseAccountSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SupabaseAccount
+     */
+    omit?: SupabaseAccountOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SupabaseAccountInclude<ExtArgs> | null
+    /**
+     * Filter, which SupabaseAccount to fetch.
+     */
+    where?: SupabaseAccountWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SupabaseAccounts to fetch.
+     */
+    orderBy?: SupabaseAccountOrderByWithRelationInput | SupabaseAccountOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for SupabaseAccounts.
+     */
+    cursor?: SupabaseAccountWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SupabaseAccounts from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SupabaseAccounts.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of SupabaseAccounts.
+     */
+    distinct?: SupabaseAccountScalarFieldEnum | SupabaseAccountScalarFieldEnum[]
+  }
+
+  /**
+   * SupabaseAccount findMany
+   */
+  export type SupabaseAccountFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SupabaseAccount
+     */
+    select?: SupabaseAccountSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SupabaseAccount
+     */
+    omit?: SupabaseAccountOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SupabaseAccountInclude<ExtArgs> | null
+    /**
+     * Filter, which SupabaseAccounts to fetch.
+     */
+    where?: SupabaseAccountWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SupabaseAccounts to fetch.
+     */
+    orderBy?: SupabaseAccountOrderByWithRelationInput | SupabaseAccountOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing SupabaseAccounts.
+     */
+    cursor?: SupabaseAccountWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SupabaseAccounts from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SupabaseAccounts.
+     */
+    skip?: number
+    distinct?: SupabaseAccountScalarFieldEnum | SupabaseAccountScalarFieldEnum[]
+  }
+
+  /**
+   * SupabaseAccount create
+   */
+  export type SupabaseAccountCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SupabaseAccount
+     */
+    select?: SupabaseAccountSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SupabaseAccount
+     */
+    omit?: SupabaseAccountOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SupabaseAccountInclude<ExtArgs> | null
+    /**
+     * The data needed to create a SupabaseAccount.
+     */
+    data: XOR<SupabaseAccountCreateInput, SupabaseAccountUncheckedCreateInput>
+  }
+
+  /**
+   * SupabaseAccount createMany
+   */
+  export type SupabaseAccountCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many SupabaseAccounts.
+     */
+    data: SupabaseAccountCreateManyInput | SupabaseAccountCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * SupabaseAccount createManyAndReturn
+   */
+  export type SupabaseAccountCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SupabaseAccount
+     */
+    select?: SupabaseAccountSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the SupabaseAccount
+     */
+    omit?: SupabaseAccountOmit<ExtArgs> | null
+    /**
+     * The data used to create many SupabaseAccounts.
+     */
+    data: SupabaseAccountCreateManyInput | SupabaseAccountCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * SupabaseAccount update
+   */
+  export type SupabaseAccountUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SupabaseAccount
+     */
+    select?: SupabaseAccountSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SupabaseAccount
+     */
+    omit?: SupabaseAccountOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SupabaseAccountInclude<ExtArgs> | null
+    /**
+     * The data needed to update a SupabaseAccount.
+     */
+    data: XOR<SupabaseAccountUpdateInput, SupabaseAccountUncheckedUpdateInput>
+    /**
+     * Choose, which SupabaseAccount to update.
+     */
+    where: SupabaseAccountWhereUniqueInput
+  }
+
+  /**
+   * SupabaseAccount updateMany
+   */
+  export type SupabaseAccountUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update SupabaseAccounts.
+     */
+    data: XOR<SupabaseAccountUpdateManyMutationInput, SupabaseAccountUncheckedUpdateManyInput>
+    /**
+     * Filter which SupabaseAccounts to update
+     */
+    where?: SupabaseAccountWhereInput
+    /**
+     * Limit how many SupabaseAccounts to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * SupabaseAccount updateManyAndReturn
+   */
+  export type SupabaseAccountUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SupabaseAccount
+     */
+    select?: SupabaseAccountSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the SupabaseAccount
+     */
+    omit?: SupabaseAccountOmit<ExtArgs> | null
+    /**
+     * The data used to update SupabaseAccounts.
+     */
+    data: XOR<SupabaseAccountUpdateManyMutationInput, SupabaseAccountUncheckedUpdateManyInput>
+    /**
+     * Filter which SupabaseAccounts to update
+     */
+    where?: SupabaseAccountWhereInput
+    /**
+     * Limit how many SupabaseAccounts to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * SupabaseAccount upsert
+   */
+  export type SupabaseAccountUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SupabaseAccount
+     */
+    select?: SupabaseAccountSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SupabaseAccount
+     */
+    omit?: SupabaseAccountOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SupabaseAccountInclude<ExtArgs> | null
+    /**
+     * The filter to search for the SupabaseAccount to update in case it exists.
+     */
+    where: SupabaseAccountWhereUniqueInput
+    /**
+     * In case the SupabaseAccount found by the `where` argument doesn't exist, create a new SupabaseAccount with this data.
+     */
+    create: XOR<SupabaseAccountCreateInput, SupabaseAccountUncheckedCreateInput>
+    /**
+     * In case the SupabaseAccount was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<SupabaseAccountUpdateInput, SupabaseAccountUncheckedUpdateInput>
+  }
+
+  /**
+   * SupabaseAccount delete
+   */
+  export type SupabaseAccountDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SupabaseAccount
+     */
+    select?: SupabaseAccountSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SupabaseAccount
+     */
+    omit?: SupabaseAccountOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SupabaseAccountInclude<ExtArgs> | null
+    /**
+     * Filter which SupabaseAccount to delete.
+     */
+    where: SupabaseAccountWhereUniqueInput
+  }
+
+  /**
+   * SupabaseAccount deleteMany
+   */
+  export type SupabaseAccountDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which SupabaseAccounts to delete
+     */
+    where?: SupabaseAccountWhereInput
+    /**
+     * Limit how many SupabaseAccounts to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * SupabaseAccount.deployments
+   */
+  export type SupabaseAccount$deploymentsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DeploymentMapping
+     */
+    select?: DeploymentMappingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DeploymentMapping
+     */
+    omit?: DeploymentMappingOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DeploymentMappingInclude<ExtArgs> | null
+    where?: DeploymentMappingWhereInput
+    orderBy?: DeploymentMappingOrderByWithRelationInput | DeploymentMappingOrderByWithRelationInput[]
+    cursor?: DeploymentMappingWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: DeploymentMappingScalarFieldEnum | DeploymentMappingScalarFieldEnum[]
+  }
+
+  /**
+   * SupabaseAccount without action
+   */
+  export type SupabaseAccountDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SupabaseAccount
+     */
+    select?: SupabaseAccountSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SupabaseAccount
+     */
+    omit?: SupabaseAccountOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SupabaseAccountInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model DeploymentMapping
+   */
+
+  export type AggregateDeploymentMapping = {
+    _count: DeploymentMappingCountAggregateOutputType | null
+    _min: DeploymentMappingMinAggregateOutputType | null
+    _max: DeploymentMappingMaxAggregateOutputType | null
+  }
+
+  export type DeploymentMappingMinAggregateOutputType = {
+    id: string | null
+    companyId: string | null
+    vercelAccountId: string | null
+    supabaseAccountId: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type DeploymentMappingMaxAggregateOutputType = {
+    id: string | null
+    companyId: string | null
+    vercelAccountId: string | null
+    supabaseAccountId: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type DeploymentMappingCountAggregateOutputType = {
+    id: number
+    companyId: number
+    vercelAccountId: number
+    supabaseAccountId: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type DeploymentMappingMinAggregateInputType = {
+    id?: true
+    companyId?: true
+    vercelAccountId?: true
+    supabaseAccountId?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type DeploymentMappingMaxAggregateInputType = {
+    id?: true
+    companyId?: true
+    vercelAccountId?: true
+    supabaseAccountId?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type DeploymentMappingCountAggregateInputType = {
+    id?: true
+    companyId?: true
+    vercelAccountId?: true
+    supabaseAccountId?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type DeploymentMappingAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which DeploymentMapping to aggregate.
+     */
+    where?: DeploymentMappingWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of DeploymentMappings to fetch.
+     */
+    orderBy?: DeploymentMappingOrderByWithRelationInput | DeploymentMappingOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: DeploymentMappingWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` DeploymentMappings from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` DeploymentMappings.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned DeploymentMappings
+    **/
+    _count?: true | DeploymentMappingCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: DeploymentMappingMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: DeploymentMappingMaxAggregateInputType
+  }
+
+  export type GetDeploymentMappingAggregateType<T extends DeploymentMappingAggregateArgs> = {
+        [P in keyof T & keyof AggregateDeploymentMapping]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateDeploymentMapping[P]>
+      : GetScalarType<T[P], AggregateDeploymentMapping[P]>
+  }
+
+
+
+
+  export type DeploymentMappingGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: DeploymentMappingWhereInput
+    orderBy?: DeploymentMappingOrderByWithAggregationInput | DeploymentMappingOrderByWithAggregationInput[]
+    by: DeploymentMappingScalarFieldEnum[] | DeploymentMappingScalarFieldEnum
+    having?: DeploymentMappingScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: DeploymentMappingCountAggregateInputType | true
+    _min?: DeploymentMappingMinAggregateInputType
+    _max?: DeploymentMappingMaxAggregateInputType
+  }
+
+  export type DeploymentMappingGroupByOutputType = {
+    id: string
+    companyId: string
+    vercelAccountId: string | null
+    supabaseAccountId: string | null
+    createdAt: Date
+    updatedAt: Date
+    _count: DeploymentMappingCountAggregateOutputType | null
+    _min: DeploymentMappingMinAggregateOutputType | null
+    _max: DeploymentMappingMaxAggregateOutputType | null
+  }
+
+  type GetDeploymentMappingGroupByPayload<T extends DeploymentMappingGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<DeploymentMappingGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof DeploymentMappingGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], DeploymentMappingGroupByOutputType[P]>
+            : GetScalarType<T[P], DeploymentMappingGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type DeploymentMappingSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    companyId?: boolean
+    vercelAccountId?: boolean
+    supabaseAccountId?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    company?: boolean | CompanyDefaultArgs<ExtArgs>
+    vercelAccount?: boolean | DeploymentMapping$vercelAccountArgs<ExtArgs>
+    supabaseAccount?: boolean | DeploymentMapping$supabaseAccountArgs<ExtArgs>
+  }, ExtArgs["result"]["deploymentMapping"]>
+
+  export type DeploymentMappingSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    companyId?: boolean
+    vercelAccountId?: boolean
+    supabaseAccountId?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    company?: boolean | CompanyDefaultArgs<ExtArgs>
+    vercelAccount?: boolean | DeploymentMapping$vercelAccountArgs<ExtArgs>
+    supabaseAccount?: boolean | DeploymentMapping$supabaseAccountArgs<ExtArgs>
+  }, ExtArgs["result"]["deploymentMapping"]>
+
+  export type DeploymentMappingSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    companyId?: boolean
+    vercelAccountId?: boolean
+    supabaseAccountId?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    company?: boolean | CompanyDefaultArgs<ExtArgs>
+    vercelAccount?: boolean | DeploymentMapping$vercelAccountArgs<ExtArgs>
+    supabaseAccount?: boolean | DeploymentMapping$supabaseAccountArgs<ExtArgs>
+  }, ExtArgs["result"]["deploymentMapping"]>
+
+  export type DeploymentMappingSelectScalar = {
+    id?: boolean
+    companyId?: boolean
+    vercelAccountId?: boolean
+    supabaseAccountId?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type DeploymentMappingOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "companyId" | "vercelAccountId" | "supabaseAccountId" | "createdAt" | "updatedAt", ExtArgs["result"]["deploymentMapping"]>
+  export type DeploymentMappingInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    company?: boolean | CompanyDefaultArgs<ExtArgs>
+    vercelAccount?: boolean | DeploymentMapping$vercelAccountArgs<ExtArgs>
+    supabaseAccount?: boolean | DeploymentMapping$supabaseAccountArgs<ExtArgs>
+  }
+  export type DeploymentMappingIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    company?: boolean | CompanyDefaultArgs<ExtArgs>
+    vercelAccount?: boolean | DeploymentMapping$vercelAccountArgs<ExtArgs>
+    supabaseAccount?: boolean | DeploymentMapping$supabaseAccountArgs<ExtArgs>
+  }
+  export type DeploymentMappingIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    company?: boolean | CompanyDefaultArgs<ExtArgs>
+    vercelAccount?: boolean | DeploymentMapping$vercelAccountArgs<ExtArgs>
+    supabaseAccount?: boolean | DeploymentMapping$supabaseAccountArgs<ExtArgs>
+  }
+
+  export type $DeploymentMappingPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "DeploymentMapping"
+    objects: {
+      company: Prisma.$CompanyPayload<ExtArgs>
+      vercelAccount: Prisma.$VercelAccountPayload<ExtArgs> | null
+      supabaseAccount: Prisma.$SupabaseAccountPayload<ExtArgs> | null
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      companyId: string
+      vercelAccountId: string | null
+      supabaseAccountId: string | null
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["deploymentMapping"]>
+    composites: {}
+  }
+
+  type DeploymentMappingGetPayload<S extends boolean | null | undefined | DeploymentMappingDefaultArgs> = $Result.GetResult<Prisma.$DeploymentMappingPayload, S>
+
+  type DeploymentMappingCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<DeploymentMappingFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: DeploymentMappingCountAggregateInputType | true
+    }
+
+  export interface DeploymentMappingDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['DeploymentMapping'], meta: { name: 'DeploymentMapping' } }
+    /**
+     * Find zero or one DeploymentMapping that matches the filter.
+     * @param {DeploymentMappingFindUniqueArgs} args - Arguments to find a DeploymentMapping
+     * @example
+     * // Get one DeploymentMapping
+     * const deploymentMapping = await prisma.deploymentMapping.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends DeploymentMappingFindUniqueArgs>(args: SelectSubset<T, DeploymentMappingFindUniqueArgs<ExtArgs>>): Prisma__DeploymentMappingClient<$Result.GetResult<Prisma.$DeploymentMappingPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one DeploymentMapping that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {DeploymentMappingFindUniqueOrThrowArgs} args - Arguments to find a DeploymentMapping
+     * @example
+     * // Get one DeploymentMapping
+     * const deploymentMapping = await prisma.deploymentMapping.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends DeploymentMappingFindUniqueOrThrowArgs>(args: SelectSubset<T, DeploymentMappingFindUniqueOrThrowArgs<ExtArgs>>): Prisma__DeploymentMappingClient<$Result.GetResult<Prisma.$DeploymentMappingPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first DeploymentMapping that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DeploymentMappingFindFirstArgs} args - Arguments to find a DeploymentMapping
+     * @example
+     * // Get one DeploymentMapping
+     * const deploymentMapping = await prisma.deploymentMapping.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends DeploymentMappingFindFirstArgs>(args?: SelectSubset<T, DeploymentMappingFindFirstArgs<ExtArgs>>): Prisma__DeploymentMappingClient<$Result.GetResult<Prisma.$DeploymentMappingPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first DeploymentMapping that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DeploymentMappingFindFirstOrThrowArgs} args - Arguments to find a DeploymentMapping
+     * @example
+     * // Get one DeploymentMapping
+     * const deploymentMapping = await prisma.deploymentMapping.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends DeploymentMappingFindFirstOrThrowArgs>(args?: SelectSubset<T, DeploymentMappingFindFirstOrThrowArgs<ExtArgs>>): Prisma__DeploymentMappingClient<$Result.GetResult<Prisma.$DeploymentMappingPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more DeploymentMappings that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DeploymentMappingFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all DeploymentMappings
+     * const deploymentMappings = await prisma.deploymentMapping.findMany()
+     * 
+     * // Get first 10 DeploymentMappings
+     * const deploymentMappings = await prisma.deploymentMapping.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const deploymentMappingWithIdOnly = await prisma.deploymentMapping.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends DeploymentMappingFindManyArgs>(args?: SelectSubset<T, DeploymentMappingFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DeploymentMappingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a DeploymentMapping.
+     * @param {DeploymentMappingCreateArgs} args - Arguments to create a DeploymentMapping.
+     * @example
+     * // Create one DeploymentMapping
+     * const DeploymentMapping = await prisma.deploymentMapping.create({
+     *   data: {
+     *     // ... data to create a DeploymentMapping
+     *   }
+     * })
+     * 
+     */
+    create<T extends DeploymentMappingCreateArgs>(args: SelectSubset<T, DeploymentMappingCreateArgs<ExtArgs>>): Prisma__DeploymentMappingClient<$Result.GetResult<Prisma.$DeploymentMappingPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many DeploymentMappings.
+     * @param {DeploymentMappingCreateManyArgs} args - Arguments to create many DeploymentMappings.
+     * @example
+     * // Create many DeploymentMappings
+     * const deploymentMapping = await prisma.deploymentMapping.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends DeploymentMappingCreateManyArgs>(args?: SelectSubset<T, DeploymentMappingCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many DeploymentMappings and returns the data saved in the database.
+     * @param {DeploymentMappingCreateManyAndReturnArgs} args - Arguments to create many DeploymentMappings.
+     * @example
+     * // Create many DeploymentMappings
+     * const deploymentMapping = await prisma.deploymentMapping.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many DeploymentMappings and only return the `id`
+     * const deploymentMappingWithIdOnly = await prisma.deploymentMapping.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends DeploymentMappingCreateManyAndReturnArgs>(args?: SelectSubset<T, DeploymentMappingCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DeploymentMappingPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a DeploymentMapping.
+     * @param {DeploymentMappingDeleteArgs} args - Arguments to delete one DeploymentMapping.
+     * @example
+     * // Delete one DeploymentMapping
+     * const DeploymentMapping = await prisma.deploymentMapping.delete({
+     *   where: {
+     *     // ... filter to delete one DeploymentMapping
+     *   }
+     * })
+     * 
+     */
+    delete<T extends DeploymentMappingDeleteArgs>(args: SelectSubset<T, DeploymentMappingDeleteArgs<ExtArgs>>): Prisma__DeploymentMappingClient<$Result.GetResult<Prisma.$DeploymentMappingPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one DeploymentMapping.
+     * @param {DeploymentMappingUpdateArgs} args - Arguments to update one DeploymentMapping.
+     * @example
+     * // Update one DeploymentMapping
+     * const deploymentMapping = await prisma.deploymentMapping.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends DeploymentMappingUpdateArgs>(args: SelectSubset<T, DeploymentMappingUpdateArgs<ExtArgs>>): Prisma__DeploymentMappingClient<$Result.GetResult<Prisma.$DeploymentMappingPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more DeploymentMappings.
+     * @param {DeploymentMappingDeleteManyArgs} args - Arguments to filter DeploymentMappings to delete.
+     * @example
+     * // Delete a few DeploymentMappings
+     * const { count } = await prisma.deploymentMapping.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends DeploymentMappingDeleteManyArgs>(args?: SelectSubset<T, DeploymentMappingDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more DeploymentMappings.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DeploymentMappingUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many DeploymentMappings
+     * const deploymentMapping = await prisma.deploymentMapping.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends DeploymentMappingUpdateManyArgs>(args: SelectSubset<T, DeploymentMappingUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more DeploymentMappings and returns the data updated in the database.
+     * @param {DeploymentMappingUpdateManyAndReturnArgs} args - Arguments to update many DeploymentMappings.
+     * @example
+     * // Update many DeploymentMappings
+     * const deploymentMapping = await prisma.deploymentMapping.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more DeploymentMappings and only return the `id`
+     * const deploymentMappingWithIdOnly = await prisma.deploymentMapping.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends DeploymentMappingUpdateManyAndReturnArgs>(args: SelectSubset<T, DeploymentMappingUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DeploymentMappingPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one DeploymentMapping.
+     * @param {DeploymentMappingUpsertArgs} args - Arguments to update or create a DeploymentMapping.
+     * @example
+     * // Update or create a DeploymentMapping
+     * const deploymentMapping = await prisma.deploymentMapping.upsert({
+     *   create: {
+     *     // ... data to create a DeploymentMapping
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the DeploymentMapping we want to update
+     *   }
+     * })
+     */
+    upsert<T extends DeploymentMappingUpsertArgs>(args: SelectSubset<T, DeploymentMappingUpsertArgs<ExtArgs>>): Prisma__DeploymentMappingClient<$Result.GetResult<Prisma.$DeploymentMappingPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of DeploymentMappings.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DeploymentMappingCountArgs} args - Arguments to filter DeploymentMappings to count.
+     * @example
+     * // Count the number of DeploymentMappings
+     * const count = await prisma.deploymentMapping.count({
+     *   where: {
+     *     // ... the filter for the DeploymentMappings we want to count
+     *   }
+     * })
+    **/
+    count<T extends DeploymentMappingCountArgs>(
+      args?: Subset<T, DeploymentMappingCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], DeploymentMappingCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a DeploymentMapping.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DeploymentMappingAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends DeploymentMappingAggregateArgs>(args: Subset<T, DeploymentMappingAggregateArgs>): Prisma.PrismaPromise<GetDeploymentMappingAggregateType<T>>
+
+    /**
+     * Group by DeploymentMapping.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DeploymentMappingGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends DeploymentMappingGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: DeploymentMappingGroupByArgs['orderBy'] }
+        : { orderBy?: DeploymentMappingGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, DeploymentMappingGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetDeploymentMappingGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the DeploymentMapping model
+   */
+  readonly fields: DeploymentMappingFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for DeploymentMapping.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__DeploymentMappingClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    company<T extends CompanyDefaultArgs<ExtArgs> = {}>(args?: Subset<T, CompanyDefaultArgs<ExtArgs>>): Prisma__CompanyClient<$Result.GetResult<Prisma.$CompanyPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    vercelAccount<T extends DeploymentMapping$vercelAccountArgs<ExtArgs> = {}>(args?: Subset<T, DeploymentMapping$vercelAccountArgs<ExtArgs>>): Prisma__VercelAccountClient<$Result.GetResult<Prisma.$VercelAccountPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    supabaseAccount<T extends DeploymentMapping$supabaseAccountArgs<ExtArgs> = {}>(args?: Subset<T, DeploymentMapping$supabaseAccountArgs<ExtArgs>>): Prisma__SupabaseAccountClient<$Result.GetResult<Prisma.$SupabaseAccountPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the DeploymentMapping model
+   */
+  interface DeploymentMappingFieldRefs {
+    readonly id: FieldRef<"DeploymentMapping", 'String'>
+    readonly companyId: FieldRef<"DeploymentMapping", 'String'>
+    readonly vercelAccountId: FieldRef<"DeploymentMapping", 'String'>
+    readonly supabaseAccountId: FieldRef<"DeploymentMapping", 'String'>
+    readonly createdAt: FieldRef<"DeploymentMapping", 'DateTime'>
+    readonly updatedAt: FieldRef<"DeploymentMapping", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * DeploymentMapping findUnique
+   */
+  export type DeploymentMappingFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DeploymentMapping
+     */
+    select?: DeploymentMappingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DeploymentMapping
+     */
+    omit?: DeploymentMappingOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DeploymentMappingInclude<ExtArgs> | null
+    /**
+     * Filter, which DeploymentMapping to fetch.
+     */
+    where: DeploymentMappingWhereUniqueInput
+  }
+
+  /**
+   * DeploymentMapping findUniqueOrThrow
+   */
+  export type DeploymentMappingFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DeploymentMapping
+     */
+    select?: DeploymentMappingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DeploymentMapping
+     */
+    omit?: DeploymentMappingOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DeploymentMappingInclude<ExtArgs> | null
+    /**
+     * Filter, which DeploymentMapping to fetch.
+     */
+    where: DeploymentMappingWhereUniqueInput
+  }
+
+  /**
+   * DeploymentMapping findFirst
+   */
+  export type DeploymentMappingFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DeploymentMapping
+     */
+    select?: DeploymentMappingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DeploymentMapping
+     */
+    omit?: DeploymentMappingOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DeploymentMappingInclude<ExtArgs> | null
+    /**
+     * Filter, which DeploymentMapping to fetch.
+     */
+    where?: DeploymentMappingWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of DeploymentMappings to fetch.
+     */
+    orderBy?: DeploymentMappingOrderByWithRelationInput | DeploymentMappingOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for DeploymentMappings.
+     */
+    cursor?: DeploymentMappingWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` DeploymentMappings from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` DeploymentMappings.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of DeploymentMappings.
+     */
+    distinct?: DeploymentMappingScalarFieldEnum | DeploymentMappingScalarFieldEnum[]
+  }
+
+  /**
+   * DeploymentMapping findFirstOrThrow
+   */
+  export type DeploymentMappingFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DeploymentMapping
+     */
+    select?: DeploymentMappingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DeploymentMapping
+     */
+    omit?: DeploymentMappingOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DeploymentMappingInclude<ExtArgs> | null
+    /**
+     * Filter, which DeploymentMapping to fetch.
+     */
+    where?: DeploymentMappingWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of DeploymentMappings to fetch.
+     */
+    orderBy?: DeploymentMappingOrderByWithRelationInput | DeploymentMappingOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for DeploymentMappings.
+     */
+    cursor?: DeploymentMappingWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` DeploymentMappings from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` DeploymentMappings.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of DeploymentMappings.
+     */
+    distinct?: DeploymentMappingScalarFieldEnum | DeploymentMappingScalarFieldEnum[]
+  }
+
+  /**
+   * DeploymentMapping findMany
+   */
+  export type DeploymentMappingFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DeploymentMapping
+     */
+    select?: DeploymentMappingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DeploymentMapping
+     */
+    omit?: DeploymentMappingOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DeploymentMappingInclude<ExtArgs> | null
+    /**
+     * Filter, which DeploymentMappings to fetch.
+     */
+    where?: DeploymentMappingWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of DeploymentMappings to fetch.
+     */
+    orderBy?: DeploymentMappingOrderByWithRelationInput | DeploymentMappingOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing DeploymentMappings.
+     */
+    cursor?: DeploymentMappingWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` DeploymentMappings from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` DeploymentMappings.
+     */
+    skip?: number
+    distinct?: DeploymentMappingScalarFieldEnum | DeploymentMappingScalarFieldEnum[]
+  }
+
+  /**
+   * DeploymentMapping create
+   */
+  export type DeploymentMappingCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DeploymentMapping
+     */
+    select?: DeploymentMappingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DeploymentMapping
+     */
+    omit?: DeploymentMappingOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DeploymentMappingInclude<ExtArgs> | null
+    /**
+     * The data needed to create a DeploymentMapping.
+     */
+    data: XOR<DeploymentMappingCreateInput, DeploymentMappingUncheckedCreateInput>
+  }
+
+  /**
+   * DeploymentMapping createMany
+   */
+  export type DeploymentMappingCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many DeploymentMappings.
+     */
+    data: DeploymentMappingCreateManyInput | DeploymentMappingCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * DeploymentMapping createManyAndReturn
+   */
+  export type DeploymentMappingCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DeploymentMapping
+     */
+    select?: DeploymentMappingSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the DeploymentMapping
+     */
+    omit?: DeploymentMappingOmit<ExtArgs> | null
+    /**
+     * The data used to create many DeploymentMappings.
+     */
+    data: DeploymentMappingCreateManyInput | DeploymentMappingCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DeploymentMappingIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * DeploymentMapping update
+   */
+  export type DeploymentMappingUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DeploymentMapping
+     */
+    select?: DeploymentMappingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DeploymentMapping
+     */
+    omit?: DeploymentMappingOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DeploymentMappingInclude<ExtArgs> | null
+    /**
+     * The data needed to update a DeploymentMapping.
+     */
+    data: XOR<DeploymentMappingUpdateInput, DeploymentMappingUncheckedUpdateInput>
+    /**
+     * Choose, which DeploymentMapping to update.
+     */
+    where: DeploymentMappingWhereUniqueInput
+  }
+
+  /**
+   * DeploymentMapping updateMany
+   */
+  export type DeploymentMappingUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update DeploymentMappings.
+     */
+    data: XOR<DeploymentMappingUpdateManyMutationInput, DeploymentMappingUncheckedUpdateManyInput>
+    /**
+     * Filter which DeploymentMappings to update
+     */
+    where?: DeploymentMappingWhereInput
+    /**
+     * Limit how many DeploymentMappings to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * DeploymentMapping updateManyAndReturn
+   */
+  export type DeploymentMappingUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DeploymentMapping
+     */
+    select?: DeploymentMappingSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the DeploymentMapping
+     */
+    omit?: DeploymentMappingOmit<ExtArgs> | null
+    /**
+     * The data used to update DeploymentMappings.
+     */
+    data: XOR<DeploymentMappingUpdateManyMutationInput, DeploymentMappingUncheckedUpdateManyInput>
+    /**
+     * Filter which DeploymentMappings to update
+     */
+    where?: DeploymentMappingWhereInput
+    /**
+     * Limit how many DeploymentMappings to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DeploymentMappingIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * DeploymentMapping upsert
+   */
+  export type DeploymentMappingUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DeploymentMapping
+     */
+    select?: DeploymentMappingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DeploymentMapping
+     */
+    omit?: DeploymentMappingOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DeploymentMappingInclude<ExtArgs> | null
+    /**
+     * The filter to search for the DeploymentMapping to update in case it exists.
+     */
+    where: DeploymentMappingWhereUniqueInput
+    /**
+     * In case the DeploymentMapping found by the `where` argument doesn't exist, create a new DeploymentMapping with this data.
+     */
+    create: XOR<DeploymentMappingCreateInput, DeploymentMappingUncheckedCreateInput>
+    /**
+     * In case the DeploymentMapping was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<DeploymentMappingUpdateInput, DeploymentMappingUncheckedUpdateInput>
+  }
+
+  /**
+   * DeploymentMapping delete
+   */
+  export type DeploymentMappingDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DeploymentMapping
+     */
+    select?: DeploymentMappingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DeploymentMapping
+     */
+    omit?: DeploymentMappingOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DeploymentMappingInclude<ExtArgs> | null
+    /**
+     * Filter which DeploymentMapping to delete.
+     */
+    where: DeploymentMappingWhereUniqueInput
+  }
+
+  /**
+   * DeploymentMapping deleteMany
+   */
+  export type DeploymentMappingDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which DeploymentMappings to delete
+     */
+    where?: DeploymentMappingWhereInput
+    /**
+     * Limit how many DeploymentMappings to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * DeploymentMapping.vercelAccount
+   */
+  export type DeploymentMapping$vercelAccountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the VercelAccount
+     */
+    select?: VercelAccountSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the VercelAccount
+     */
+    omit?: VercelAccountOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: VercelAccountInclude<ExtArgs> | null
+    where?: VercelAccountWhereInput
+  }
+
+  /**
+   * DeploymentMapping.supabaseAccount
+   */
+  export type DeploymentMapping$supabaseAccountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SupabaseAccount
+     */
+    select?: SupabaseAccountSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SupabaseAccount
+     */
+    omit?: SupabaseAccountOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SupabaseAccountInclude<ExtArgs> | null
+    where?: SupabaseAccountWhereInput
+  }
+
+  /**
+   * DeploymentMapping without action
+   */
+  export type DeploymentMappingDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DeploymentMapping
+     */
+    select?: DeploymentMappingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DeploymentMapping
+     */
+    omit?: DeploymentMappingOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DeploymentMappingInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model AdminLog
+   */
+
+  export type AggregateAdminLog = {
+    _count: AdminLogCountAggregateOutputType | null
+    _min: AdminLogMinAggregateOutputType | null
+    _max: AdminLogMaxAggregateOutputType | null
+  }
+
+  export type AdminLogMinAggregateOutputType = {
+    id: string | null
+    userId: string | null
+    action: $Enums.AdminAction | null
+    companyId: string | null
+    resourceType: string | null
+    resourceId: string | null
+    reason: string | null
+    ipAddress: string | null
+    userAgent: string | null
+    status: string | null
+    errorMessage: string | null
+    createdAt: Date | null
+  }
+
+  export type AdminLogMaxAggregateOutputType = {
+    id: string | null
+    userId: string | null
+    action: $Enums.AdminAction | null
+    companyId: string | null
+    resourceType: string | null
+    resourceId: string | null
+    reason: string | null
+    ipAddress: string | null
+    userAgent: string | null
+    status: string | null
+    errorMessage: string | null
+    createdAt: Date | null
+  }
+
+  export type AdminLogCountAggregateOutputType = {
+    id: number
+    userId: number
+    action: number
+    companyId: number
+    resourceType: number
+    resourceId: number
+    oldValues: number
+    newValues: number
+    reason: number
+    ipAddress: number
+    userAgent: number
+    status: number
+    errorMessage: number
+    metadata: number
+    createdAt: number
+    _all: number
+  }
+
+
+  export type AdminLogMinAggregateInputType = {
+    id?: true
+    userId?: true
+    action?: true
+    companyId?: true
+    resourceType?: true
+    resourceId?: true
+    reason?: true
+    ipAddress?: true
+    userAgent?: true
+    status?: true
+    errorMessage?: true
+    createdAt?: true
+  }
+
+  export type AdminLogMaxAggregateInputType = {
+    id?: true
+    userId?: true
+    action?: true
+    companyId?: true
+    resourceType?: true
+    resourceId?: true
+    reason?: true
+    ipAddress?: true
+    userAgent?: true
+    status?: true
+    errorMessage?: true
+    createdAt?: true
+  }
+
+  export type AdminLogCountAggregateInputType = {
+    id?: true
+    userId?: true
+    action?: true
+    companyId?: true
+    resourceType?: true
+    resourceId?: true
+    oldValues?: true
+    newValues?: true
+    reason?: true
+    ipAddress?: true
+    userAgent?: true
+    status?: true
+    errorMessage?: true
+    metadata?: true
+    createdAt?: true
+    _all?: true
+  }
+
+  export type AdminLogAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which AdminLog to aggregate.
+     */
+    where?: AdminLogWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AdminLogs to fetch.
+     */
+    orderBy?: AdminLogOrderByWithRelationInput | AdminLogOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: AdminLogWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AdminLogs from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AdminLogs.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned AdminLogs
+    **/
+    _count?: true | AdminLogCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: AdminLogMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: AdminLogMaxAggregateInputType
+  }
+
+  export type GetAdminLogAggregateType<T extends AdminLogAggregateArgs> = {
+        [P in keyof T & keyof AggregateAdminLog]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateAdminLog[P]>
+      : GetScalarType<T[P], AggregateAdminLog[P]>
+  }
+
+
+
+
+  export type AdminLogGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: AdminLogWhereInput
+    orderBy?: AdminLogOrderByWithAggregationInput | AdminLogOrderByWithAggregationInput[]
+    by: AdminLogScalarFieldEnum[] | AdminLogScalarFieldEnum
+    having?: AdminLogScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: AdminLogCountAggregateInputType | true
+    _min?: AdminLogMinAggregateInputType
+    _max?: AdminLogMaxAggregateInputType
+  }
+
+  export type AdminLogGroupByOutputType = {
+    id: string
+    userId: string
+    action: $Enums.AdminAction
+    companyId: string | null
+    resourceType: string
+    resourceId: string | null
+    oldValues: JsonValue | null
+    newValues: JsonValue | null
+    reason: string | null
+    ipAddress: string | null
+    userAgent: string | null
+    status: string
+    errorMessage: string | null
+    metadata: JsonValue | null
+    createdAt: Date
+    _count: AdminLogCountAggregateOutputType | null
+    _min: AdminLogMinAggregateOutputType | null
+    _max: AdminLogMaxAggregateOutputType | null
+  }
+
+  type GetAdminLogGroupByPayload<T extends AdminLogGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<AdminLogGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof AdminLogGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], AdminLogGroupByOutputType[P]>
+            : GetScalarType<T[P], AdminLogGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type AdminLogSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    userId?: boolean
+    action?: boolean
+    companyId?: boolean
+    resourceType?: boolean
+    resourceId?: boolean
+    oldValues?: boolean
+    newValues?: boolean
+    reason?: boolean
+    ipAddress?: boolean
+    userAgent?: boolean
+    status?: boolean
+    errorMessage?: boolean
+    metadata?: boolean
+    createdAt?: boolean
+  }, ExtArgs["result"]["adminLog"]>
+
+  export type AdminLogSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    userId?: boolean
+    action?: boolean
+    companyId?: boolean
+    resourceType?: boolean
+    resourceId?: boolean
+    oldValues?: boolean
+    newValues?: boolean
+    reason?: boolean
+    ipAddress?: boolean
+    userAgent?: boolean
+    status?: boolean
+    errorMessage?: boolean
+    metadata?: boolean
+    createdAt?: boolean
+  }, ExtArgs["result"]["adminLog"]>
+
+  export type AdminLogSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    userId?: boolean
+    action?: boolean
+    companyId?: boolean
+    resourceType?: boolean
+    resourceId?: boolean
+    oldValues?: boolean
+    newValues?: boolean
+    reason?: boolean
+    ipAddress?: boolean
+    userAgent?: boolean
+    status?: boolean
+    errorMessage?: boolean
+    metadata?: boolean
+    createdAt?: boolean
+  }, ExtArgs["result"]["adminLog"]>
+
+  export type AdminLogSelectScalar = {
+    id?: boolean
+    userId?: boolean
+    action?: boolean
+    companyId?: boolean
+    resourceType?: boolean
+    resourceId?: boolean
+    oldValues?: boolean
+    newValues?: boolean
+    reason?: boolean
+    ipAddress?: boolean
+    userAgent?: boolean
+    status?: boolean
+    errorMessage?: boolean
+    metadata?: boolean
+    createdAt?: boolean
+  }
+
+  export type AdminLogOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId" | "action" | "companyId" | "resourceType" | "resourceId" | "oldValues" | "newValues" | "reason" | "ipAddress" | "userAgent" | "status" | "errorMessage" | "metadata" | "createdAt", ExtArgs["result"]["adminLog"]>
+
+  export type $AdminLogPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "AdminLog"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      userId: string
+      action: $Enums.AdminAction
+      companyId: string | null
+      resourceType: string
+      resourceId: string | null
+      oldValues: Prisma.JsonValue | null
+      newValues: Prisma.JsonValue | null
+      reason: string | null
+      ipAddress: string | null
+      userAgent: string | null
+      status: string
+      errorMessage: string | null
+      metadata: Prisma.JsonValue | null
+      createdAt: Date
+    }, ExtArgs["result"]["adminLog"]>
+    composites: {}
+  }
+
+  type AdminLogGetPayload<S extends boolean | null | undefined | AdminLogDefaultArgs> = $Result.GetResult<Prisma.$AdminLogPayload, S>
+
+  type AdminLogCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<AdminLogFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: AdminLogCountAggregateInputType | true
+    }
+
+  export interface AdminLogDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['AdminLog'], meta: { name: 'AdminLog' } }
+    /**
+     * Find zero or one AdminLog that matches the filter.
+     * @param {AdminLogFindUniqueArgs} args - Arguments to find a AdminLog
+     * @example
+     * // Get one AdminLog
+     * const adminLog = await prisma.adminLog.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends AdminLogFindUniqueArgs>(args: SelectSubset<T, AdminLogFindUniqueArgs<ExtArgs>>): Prisma__AdminLogClient<$Result.GetResult<Prisma.$AdminLogPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one AdminLog that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {AdminLogFindUniqueOrThrowArgs} args - Arguments to find a AdminLog
+     * @example
+     * // Get one AdminLog
+     * const adminLog = await prisma.adminLog.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends AdminLogFindUniqueOrThrowArgs>(args: SelectSubset<T, AdminLogFindUniqueOrThrowArgs<ExtArgs>>): Prisma__AdminLogClient<$Result.GetResult<Prisma.$AdminLogPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first AdminLog that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AdminLogFindFirstArgs} args - Arguments to find a AdminLog
+     * @example
+     * // Get one AdminLog
+     * const adminLog = await prisma.adminLog.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends AdminLogFindFirstArgs>(args?: SelectSubset<T, AdminLogFindFirstArgs<ExtArgs>>): Prisma__AdminLogClient<$Result.GetResult<Prisma.$AdminLogPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first AdminLog that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AdminLogFindFirstOrThrowArgs} args - Arguments to find a AdminLog
+     * @example
+     * // Get one AdminLog
+     * const adminLog = await prisma.adminLog.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends AdminLogFindFirstOrThrowArgs>(args?: SelectSubset<T, AdminLogFindFirstOrThrowArgs<ExtArgs>>): Prisma__AdminLogClient<$Result.GetResult<Prisma.$AdminLogPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more AdminLogs that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AdminLogFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all AdminLogs
+     * const adminLogs = await prisma.adminLog.findMany()
+     * 
+     * // Get first 10 AdminLogs
+     * const adminLogs = await prisma.adminLog.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const adminLogWithIdOnly = await prisma.adminLog.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends AdminLogFindManyArgs>(args?: SelectSubset<T, AdminLogFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AdminLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a AdminLog.
+     * @param {AdminLogCreateArgs} args - Arguments to create a AdminLog.
+     * @example
+     * // Create one AdminLog
+     * const AdminLog = await prisma.adminLog.create({
+     *   data: {
+     *     // ... data to create a AdminLog
+     *   }
+     * })
+     * 
+     */
+    create<T extends AdminLogCreateArgs>(args: SelectSubset<T, AdminLogCreateArgs<ExtArgs>>): Prisma__AdminLogClient<$Result.GetResult<Prisma.$AdminLogPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many AdminLogs.
+     * @param {AdminLogCreateManyArgs} args - Arguments to create many AdminLogs.
+     * @example
+     * // Create many AdminLogs
+     * const adminLog = await prisma.adminLog.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends AdminLogCreateManyArgs>(args?: SelectSubset<T, AdminLogCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many AdminLogs and returns the data saved in the database.
+     * @param {AdminLogCreateManyAndReturnArgs} args - Arguments to create many AdminLogs.
+     * @example
+     * // Create many AdminLogs
+     * const adminLog = await prisma.adminLog.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many AdminLogs and only return the `id`
+     * const adminLogWithIdOnly = await prisma.adminLog.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends AdminLogCreateManyAndReturnArgs>(args?: SelectSubset<T, AdminLogCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AdminLogPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a AdminLog.
+     * @param {AdminLogDeleteArgs} args - Arguments to delete one AdminLog.
+     * @example
+     * // Delete one AdminLog
+     * const AdminLog = await prisma.adminLog.delete({
+     *   where: {
+     *     // ... filter to delete one AdminLog
+     *   }
+     * })
+     * 
+     */
+    delete<T extends AdminLogDeleteArgs>(args: SelectSubset<T, AdminLogDeleteArgs<ExtArgs>>): Prisma__AdminLogClient<$Result.GetResult<Prisma.$AdminLogPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one AdminLog.
+     * @param {AdminLogUpdateArgs} args - Arguments to update one AdminLog.
+     * @example
+     * // Update one AdminLog
+     * const adminLog = await prisma.adminLog.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends AdminLogUpdateArgs>(args: SelectSubset<T, AdminLogUpdateArgs<ExtArgs>>): Prisma__AdminLogClient<$Result.GetResult<Prisma.$AdminLogPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more AdminLogs.
+     * @param {AdminLogDeleteManyArgs} args - Arguments to filter AdminLogs to delete.
+     * @example
+     * // Delete a few AdminLogs
+     * const { count } = await prisma.adminLog.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends AdminLogDeleteManyArgs>(args?: SelectSubset<T, AdminLogDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more AdminLogs.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AdminLogUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many AdminLogs
+     * const adminLog = await prisma.adminLog.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends AdminLogUpdateManyArgs>(args: SelectSubset<T, AdminLogUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more AdminLogs and returns the data updated in the database.
+     * @param {AdminLogUpdateManyAndReturnArgs} args - Arguments to update many AdminLogs.
+     * @example
+     * // Update many AdminLogs
+     * const adminLog = await prisma.adminLog.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more AdminLogs and only return the `id`
+     * const adminLogWithIdOnly = await prisma.adminLog.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends AdminLogUpdateManyAndReturnArgs>(args: SelectSubset<T, AdminLogUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AdminLogPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one AdminLog.
+     * @param {AdminLogUpsertArgs} args - Arguments to update or create a AdminLog.
+     * @example
+     * // Update or create a AdminLog
+     * const adminLog = await prisma.adminLog.upsert({
+     *   create: {
+     *     // ... data to create a AdminLog
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the AdminLog we want to update
+     *   }
+     * })
+     */
+    upsert<T extends AdminLogUpsertArgs>(args: SelectSubset<T, AdminLogUpsertArgs<ExtArgs>>): Prisma__AdminLogClient<$Result.GetResult<Prisma.$AdminLogPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of AdminLogs.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AdminLogCountArgs} args - Arguments to filter AdminLogs to count.
+     * @example
+     * // Count the number of AdminLogs
+     * const count = await prisma.adminLog.count({
+     *   where: {
+     *     // ... the filter for the AdminLogs we want to count
+     *   }
+     * })
+    **/
+    count<T extends AdminLogCountArgs>(
+      args?: Subset<T, AdminLogCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], AdminLogCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a AdminLog.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AdminLogAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends AdminLogAggregateArgs>(args: Subset<T, AdminLogAggregateArgs>): Prisma.PrismaPromise<GetAdminLogAggregateType<T>>
+
+    /**
+     * Group by AdminLog.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AdminLogGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends AdminLogGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: AdminLogGroupByArgs['orderBy'] }
+        : { orderBy?: AdminLogGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, AdminLogGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetAdminLogGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the AdminLog model
+   */
+  readonly fields: AdminLogFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for AdminLog.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__AdminLogClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the AdminLog model
+   */
+  interface AdminLogFieldRefs {
+    readonly id: FieldRef<"AdminLog", 'String'>
+    readonly userId: FieldRef<"AdminLog", 'String'>
+    readonly action: FieldRef<"AdminLog", 'AdminAction'>
+    readonly companyId: FieldRef<"AdminLog", 'String'>
+    readonly resourceType: FieldRef<"AdminLog", 'String'>
+    readonly resourceId: FieldRef<"AdminLog", 'String'>
+    readonly oldValues: FieldRef<"AdminLog", 'Json'>
+    readonly newValues: FieldRef<"AdminLog", 'Json'>
+    readonly reason: FieldRef<"AdminLog", 'String'>
+    readonly ipAddress: FieldRef<"AdminLog", 'String'>
+    readonly userAgent: FieldRef<"AdminLog", 'String'>
+    readonly status: FieldRef<"AdminLog", 'String'>
+    readonly errorMessage: FieldRef<"AdminLog", 'String'>
+    readonly metadata: FieldRef<"AdminLog", 'Json'>
+    readonly createdAt: FieldRef<"AdminLog", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * AdminLog findUnique
+   */
+  export type AdminLogFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AdminLog
+     */
+    select?: AdminLogSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AdminLog
+     */
+    omit?: AdminLogOmit<ExtArgs> | null
+    /**
+     * Filter, which AdminLog to fetch.
+     */
+    where: AdminLogWhereUniqueInput
+  }
+
+  /**
+   * AdminLog findUniqueOrThrow
+   */
+  export type AdminLogFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AdminLog
+     */
+    select?: AdminLogSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AdminLog
+     */
+    omit?: AdminLogOmit<ExtArgs> | null
+    /**
+     * Filter, which AdminLog to fetch.
+     */
+    where: AdminLogWhereUniqueInput
+  }
+
+  /**
+   * AdminLog findFirst
+   */
+  export type AdminLogFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AdminLog
+     */
+    select?: AdminLogSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AdminLog
+     */
+    omit?: AdminLogOmit<ExtArgs> | null
+    /**
+     * Filter, which AdminLog to fetch.
+     */
+    where?: AdminLogWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AdminLogs to fetch.
+     */
+    orderBy?: AdminLogOrderByWithRelationInput | AdminLogOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for AdminLogs.
+     */
+    cursor?: AdminLogWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AdminLogs from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AdminLogs.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of AdminLogs.
+     */
+    distinct?: AdminLogScalarFieldEnum | AdminLogScalarFieldEnum[]
+  }
+
+  /**
+   * AdminLog findFirstOrThrow
+   */
+  export type AdminLogFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AdminLog
+     */
+    select?: AdminLogSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AdminLog
+     */
+    omit?: AdminLogOmit<ExtArgs> | null
+    /**
+     * Filter, which AdminLog to fetch.
+     */
+    where?: AdminLogWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AdminLogs to fetch.
+     */
+    orderBy?: AdminLogOrderByWithRelationInput | AdminLogOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for AdminLogs.
+     */
+    cursor?: AdminLogWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AdminLogs from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AdminLogs.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of AdminLogs.
+     */
+    distinct?: AdminLogScalarFieldEnum | AdminLogScalarFieldEnum[]
+  }
+
+  /**
+   * AdminLog findMany
+   */
+  export type AdminLogFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AdminLog
+     */
+    select?: AdminLogSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AdminLog
+     */
+    omit?: AdminLogOmit<ExtArgs> | null
+    /**
+     * Filter, which AdminLogs to fetch.
+     */
+    where?: AdminLogWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AdminLogs to fetch.
+     */
+    orderBy?: AdminLogOrderByWithRelationInput | AdminLogOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing AdminLogs.
+     */
+    cursor?: AdminLogWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AdminLogs from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AdminLogs.
+     */
+    skip?: number
+    distinct?: AdminLogScalarFieldEnum | AdminLogScalarFieldEnum[]
+  }
+
+  /**
+   * AdminLog create
+   */
+  export type AdminLogCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AdminLog
+     */
+    select?: AdminLogSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AdminLog
+     */
+    omit?: AdminLogOmit<ExtArgs> | null
+    /**
+     * The data needed to create a AdminLog.
+     */
+    data: XOR<AdminLogCreateInput, AdminLogUncheckedCreateInput>
+  }
+
+  /**
+   * AdminLog createMany
+   */
+  export type AdminLogCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many AdminLogs.
+     */
+    data: AdminLogCreateManyInput | AdminLogCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * AdminLog createManyAndReturn
+   */
+  export type AdminLogCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AdminLog
+     */
+    select?: AdminLogSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the AdminLog
+     */
+    omit?: AdminLogOmit<ExtArgs> | null
+    /**
+     * The data used to create many AdminLogs.
+     */
+    data: AdminLogCreateManyInput | AdminLogCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * AdminLog update
+   */
+  export type AdminLogUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AdminLog
+     */
+    select?: AdminLogSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AdminLog
+     */
+    omit?: AdminLogOmit<ExtArgs> | null
+    /**
+     * The data needed to update a AdminLog.
+     */
+    data: XOR<AdminLogUpdateInput, AdminLogUncheckedUpdateInput>
+    /**
+     * Choose, which AdminLog to update.
+     */
+    where: AdminLogWhereUniqueInput
+  }
+
+  /**
+   * AdminLog updateMany
+   */
+  export type AdminLogUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update AdminLogs.
+     */
+    data: XOR<AdminLogUpdateManyMutationInput, AdminLogUncheckedUpdateManyInput>
+    /**
+     * Filter which AdminLogs to update
+     */
+    where?: AdminLogWhereInput
+    /**
+     * Limit how many AdminLogs to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * AdminLog updateManyAndReturn
+   */
+  export type AdminLogUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AdminLog
+     */
+    select?: AdminLogSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the AdminLog
+     */
+    omit?: AdminLogOmit<ExtArgs> | null
+    /**
+     * The data used to update AdminLogs.
+     */
+    data: XOR<AdminLogUpdateManyMutationInput, AdminLogUncheckedUpdateManyInput>
+    /**
+     * Filter which AdminLogs to update
+     */
+    where?: AdminLogWhereInput
+    /**
+     * Limit how many AdminLogs to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * AdminLog upsert
+   */
+  export type AdminLogUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AdminLog
+     */
+    select?: AdminLogSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AdminLog
+     */
+    omit?: AdminLogOmit<ExtArgs> | null
+    /**
+     * The filter to search for the AdminLog to update in case it exists.
+     */
+    where: AdminLogWhereUniqueInput
+    /**
+     * In case the AdminLog found by the `where` argument doesn't exist, create a new AdminLog with this data.
+     */
+    create: XOR<AdminLogCreateInput, AdminLogUncheckedCreateInput>
+    /**
+     * In case the AdminLog was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<AdminLogUpdateInput, AdminLogUncheckedUpdateInput>
+  }
+
+  /**
+   * AdminLog delete
+   */
+  export type AdminLogDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AdminLog
+     */
+    select?: AdminLogSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AdminLog
+     */
+    omit?: AdminLogOmit<ExtArgs> | null
+    /**
+     * Filter which AdminLog to delete.
+     */
+    where: AdminLogWhereUniqueInput
+  }
+
+  /**
+   * AdminLog deleteMany
+   */
+  export type AdminLogDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which AdminLogs to delete
+     */
+    where?: AdminLogWhereInput
+    /**
+     * Limit how many AdminLogs to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * AdminLog without action
+   */
+  export type AdminLogDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AdminLog
+     */
+    select?: AdminLogSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AdminLog
+     */
+    omit?: AdminLogOmit<ExtArgs> | null
+  }
+
+
+  /**
    * Enums
    */
 
@@ -14304,6 +19462,11 @@ export namespace Prisma {
     plan: 'plan',
     status: 'status',
     trialEndsAt: 'trialEndsAt',
+    trialStartedAt: 'trialStartedAt',
+    planUpgradedAt: 'planUpgradedAt',
+    isAccessible: 'isAccessible',
+    manualStatusOverride: 'manualStatusOverride',
+    lastStatusCheckAt: 'lastStatusCheckAt',
     billingPeriod: 'billingPeriod',
     subscriptionStartDate: 'subscriptionStartDate',
     subscriptionEndDate: 'subscriptionEndDate',
@@ -14317,6 +19480,9 @@ export namespace Prisma {
     adminName: 'adminName',
     adminEmail: 'adminEmail',
     adminPhone: 'adminPhone',
+    demoAdminEmail: 'demoAdminEmail',
+    demoAdminPassword: 'demoAdminPassword',
+    demoAdminCreatedAt: 'demoAdminCreatedAt',
     salonsCount: 'salonsCount',
     employeesCount: 'employeesCount',
     clientsCount: 'clientsCount',
@@ -14486,6 +19652,71 @@ export namespace Prisma {
   };
 
   export type UsageScalarFieldEnum = (typeof UsageScalarFieldEnum)[keyof typeof UsageScalarFieldEnum]
+
+
+  export const VercelAccountScalarFieldEnum: {
+    id: 'id',
+    token: 'token',
+    teamId: 'teamId',
+    email: 'email',
+    isActive: 'isActive',
+    projectsCount: 'projectsCount',
+    maxProjects: 'maxProjects',
+    lastCheckedAt: 'lastCheckedAt',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type VercelAccountScalarFieldEnum = (typeof VercelAccountScalarFieldEnum)[keyof typeof VercelAccountScalarFieldEnum]
+
+
+  export const SupabaseAccountScalarFieldEnum: {
+    id: 'id',
+    token: 'token',
+    organizationId: 'organizationId',
+    email: 'email',
+    isActive: 'isActive',
+    projectsCount: 'projectsCount',
+    maxProjects: 'maxProjects',
+    lastCheckedAt: 'lastCheckedAt',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type SupabaseAccountScalarFieldEnum = (typeof SupabaseAccountScalarFieldEnum)[keyof typeof SupabaseAccountScalarFieldEnum]
+
+
+  export const DeploymentMappingScalarFieldEnum: {
+    id: 'id',
+    companyId: 'companyId',
+    vercelAccountId: 'vercelAccountId',
+    supabaseAccountId: 'supabaseAccountId',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type DeploymentMappingScalarFieldEnum = (typeof DeploymentMappingScalarFieldEnum)[keyof typeof DeploymentMappingScalarFieldEnum]
+
+
+  export const AdminLogScalarFieldEnum: {
+    id: 'id',
+    userId: 'userId',
+    action: 'action',
+    companyId: 'companyId',
+    resourceType: 'resourceType',
+    resourceId: 'resourceId',
+    oldValues: 'oldValues',
+    newValues: 'newValues',
+    reason: 'reason',
+    ipAddress: 'ipAddress',
+    userAgent: 'userAgent',
+    status: 'status',
+    errorMessage: 'errorMessage',
+    metadata: 'metadata',
+    createdAt: 'createdAt'
+  };
+
+  export type AdminLogScalarFieldEnum = (typeof AdminLogScalarFieldEnum)[keyof typeof AdminLogScalarFieldEnum]
 
 
   export const SortOrder: {
@@ -14668,6 +19899,13 @@ export namespace Prisma {
 
 
   /**
+   * Reference to a field of type 'Boolean'
+   */
+  export type BooleanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Boolean'>
+    
+
+
+  /**
    * Reference to a field of type 'BillingPeriod'
    */
   export type EnumBillingPeriodFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'BillingPeriod'>
@@ -14706,13 +19944,6 @@ export namespace Prisma {
    * Reference to a field of type 'DiscountType[]'
    */
   export type ListEnumDiscountTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DiscountType[]'>
-    
-
-
-  /**
-   * Reference to a field of type 'Boolean'
-   */
-  export type BooleanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Boolean'>
     
 
 
@@ -14801,6 +20032,20 @@ export namespace Prisma {
 
 
   /**
+   * Reference to a field of type 'AdminAction'
+   */
+  export type EnumAdminActionFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AdminAction'>
+    
+
+
+  /**
+   * Reference to a field of type 'AdminAction[]'
+   */
+  export type ListEnumAdminActionFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AdminAction[]'>
+    
+
+
+  /**
    * Reference to a field of type 'Float'
    */
   export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float'>
@@ -14846,6 +20091,11 @@ export namespace Prisma {
     plan?: EnumPlanFilter<"Company"> | $Enums.Plan
     status?: EnumStatusFilter<"Company"> | $Enums.Status
     trialEndsAt?: DateTimeNullableFilter<"Company"> | Date | string | null
+    trialStartedAt?: DateTimeNullableFilter<"Company"> | Date | string | null
+    planUpgradedAt?: DateTimeNullableFilter<"Company"> | Date | string | null
+    isAccessible?: BoolFilter<"Company"> | boolean
+    manualStatusOverride?: StringNullableFilter<"Company"> | string | null
+    lastStatusCheckAt?: DateTimeNullableFilter<"Company"> | Date | string | null
     billingPeriod?: EnumBillingPeriodFilter<"Company"> | $Enums.BillingPeriod
     subscriptionStartDate?: DateTimeNullableFilter<"Company"> | Date | string | null
     subscriptionEndDate?: DateTimeNullableFilter<"Company"> | Date | string | null
@@ -14859,6 +20109,9 @@ export namespace Prisma {
     adminName?: StringFilter<"Company"> | string
     adminEmail?: StringFilter<"Company"> | string
     adminPhone?: StringFilter<"Company"> | string
+    demoAdminEmail?: StringNullableFilter<"Company"> | string | null
+    demoAdminPassword?: StringNullableFilter<"Company"> | string | null
+    demoAdminCreatedAt?: DateTimeNullableFilter<"Company"> | Date | string | null
     salonsCount?: IntFilter<"Company"> | number
     employeesCount?: IntFilter<"Company"> | number
     clientsCount?: IntFilter<"Company"> | number
@@ -14871,6 +20124,7 @@ export namespace Prisma {
     invoices?: InvoiceListRelationFilter
     payments?: PaymentListRelationFilter
     usage?: UsageListRelationFilter
+    deploymentMapping?: XOR<DeploymentMappingNullableScalarRelationFilter, DeploymentMappingWhereInput> | null
   }
 
   export type CompanyOrderByWithRelationInput = {
@@ -14899,6 +20153,11 @@ export namespace Prisma {
     plan?: SortOrder
     status?: SortOrder
     trialEndsAt?: SortOrderInput | SortOrder
+    trialStartedAt?: SortOrderInput | SortOrder
+    planUpgradedAt?: SortOrderInput | SortOrder
+    isAccessible?: SortOrder
+    manualStatusOverride?: SortOrderInput | SortOrder
+    lastStatusCheckAt?: SortOrderInput | SortOrder
     billingPeriod?: SortOrder
     subscriptionStartDate?: SortOrderInput | SortOrder
     subscriptionEndDate?: SortOrderInput | SortOrder
@@ -14912,6 +20171,9 @@ export namespace Prisma {
     adminName?: SortOrder
     adminEmail?: SortOrder
     adminPhone?: SortOrder
+    demoAdminEmail?: SortOrderInput | SortOrder
+    demoAdminPassword?: SortOrderInput | SortOrder
+    demoAdminCreatedAt?: SortOrderInput | SortOrder
     salonsCount?: SortOrder
     employeesCount?: SortOrder
     clientsCount?: SortOrder
@@ -14924,6 +20186,7 @@ export namespace Prisma {
     invoices?: InvoiceOrderByRelationAggregateInput
     payments?: PaymentOrderByRelationAggregateInput
     usage?: UsageOrderByRelationAggregateInput
+    deploymentMapping?: DeploymentMappingOrderByWithRelationInput
   }
 
   export type CompanyWhereUniqueInput = Prisma.AtLeast<{
@@ -14955,6 +20218,11 @@ export namespace Prisma {
     plan?: EnumPlanFilter<"Company"> | $Enums.Plan
     status?: EnumStatusFilter<"Company"> | $Enums.Status
     trialEndsAt?: DateTimeNullableFilter<"Company"> | Date | string | null
+    trialStartedAt?: DateTimeNullableFilter<"Company"> | Date | string | null
+    planUpgradedAt?: DateTimeNullableFilter<"Company"> | Date | string | null
+    isAccessible?: BoolFilter<"Company"> | boolean
+    manualStatusOverride?: StringNullableFilter<"Company"> | string | null
+    lastStatusCheckAt?: DateTimeNullableFilter<"Company"> | Date | string | null
     billingPeriod?: EnumBillingPeriodFilter<"Company"> | $Enums.BillingPeriod
     subscriptionStartDate?: DateTimeNullableFilter<"Company"> | Date | string | null
     subscriptionEndDate?: DateTimeNullableFilter<"Company"> | Date | string | null
@@ -14968,6 +20236,9 @@ export namespace Prisma {
     adminName?: StringFilter<"Company"> | string
     adminEmail?: StringFilter<"Company"> | string
     adminPhone?: StringFilter<"Company"> | string
+    demoAdminEmail?: StringNullableFilter<"Company"> | string | null
+    demoAdminPassword?: StringNullableFilter<"Company"> | string | null
+    demoAdminCreatedAt?: DateTimeNullableFilter<"Company"> | Date | string | null
     salonsCount?: IntFilter<"Company"> | number
     employeesCount?: IntFilter<"Company"> | number
     clientsCount?: IntFilter<"Company"> | number
@@ -14980,6 +20251,7 @@ export namespace Prisma {
     invoices?: InvoiceListRelationFilter
     payments?: PaymentListRelationFilter
     usage?: UsageListRelationFilter
+    deploymentMapping?: XOR<DeploymentMappingNullableScalarRelationFilter, DeploymentMappingWhereInput> | null
   }, "id" | "slug">
 
   export type CompanyOrderByWithAggregationInput = {
@@ -15008,6 +20280,11 @@ export namespace Prisma {
     plan?: SortOrder
     status?: SortOrder
     trialEndsAt?: SortOrderInput | SortOrder
+    trialStartedAt?: SortOrderInput | SortOrder
+    planUpgradedAt?: SortOrderInput | SortOrder
+    isAccessible?: SortOrder
+    manualStatusOverride?: SortOrderInput | SortOrder
+    lastStatusCheckAt?: SortOrderInput | SortOrder
     billingPeriod?: SortOrder
     subscriptionStartDate?: SortOrderInput | SortOrder
     subscriptionEndDate?: SortOrderInput | SortOrder
@@ -15021,6 +20298,9 @@ export namespace Prisma {
     adminName?: SortOrder
     adminEmail?: SortOrder
     adminPhone?: SortOrder
+    demoAdminEmail?: SortOrderInput | SortOrder
+    demoAdminPassword?: SortOrderInput | SortOrder
+    demoAdminCreatedAt?: SortOrderInput | SortOrder
     salonsCount?: SortOrder
     employeesCount?: SortOrder
     clientsCount?: SortOrder
@@ -15065,6 +20345,11 @@ export namespace Prisma {
     plan?: EnumPlanWithAggregatesFilter<"Company"> | $Enums.Plan
     status?: EnumStatusWithAggregatesFilter<"Company"> | $Enums.Status
     trialEndsAt?: DateTimeNullableWithAggregatesFilter<"Company"> | Date | string | null
+    trialStartedAt?: DateTimeNullableWithAggregatesFilter<"Company"> | Date | string | null
+    planUpgradedAt?: DateTimeNullableWithAggregatesFilter<"Company"> | Date | string | null
+    isAccessible?: BoolWithAggregatesFilter<"Company"> | boolean
+    manualStatusOverride?: StringNullableWithAggregatesFilter<"Company"> | string | null
+    lastStatusCheckAt?: DateTimeNullableWithAggregatesFilter<"Company"> | Date | string | null
     billingPeriod?: EnumBillingPeriodWithAggregatesFilter<"Company"> | $Enums.BillingPeriod
     subscriptionStartDate?: DateTimeNullableWithAggregatesFilter<"Company"> | Date | string | null
     subscriptionEndDate?: DateTimeNullableWithAggregatesFilter<"Company"> | Date | string | null
@@ -15078,6 +20363,9 @@ export namespace Prisma {
     adminName?: StringWithAggregatesFilter<"Company"> | string
     adminEmail?: StringWithAggregatesFilter<"Company"> | string
     adminPhone?: StringWithAggregatesFilter<"Company"> | string
+    demoAdminEmail?: StringNullableWithAggregatesFilter<"Company"> | string | null
+    demoAdminPassword?: StringNullableWithAggregatesFilter<"Company"> | string | null
+    demoAdminCreatedAt?: DateTimeNullableWithAggregatesFilter<"Company"> | Date | string | null
     salonsCount?: IntWithAggregatesFilter<"Company"> | number
     employeesCount?: IntWithAggregatesFilter<"Company"> | number
     clientsCount?: IntWithAggregatesFilter<"Company"> | number
@@ -15896,6 +21184,338 @@ export namespace Prisma {
     updatedAt?: DateTimeWithAggregatesFilter<"Usage"> | Date | string
   }
 
+  export type VercelAccountWhereInput = {
+    AND?: VercelAccountWhereInput | VercelAccountWhereInput[]
+    OR?: VercelAccountWhereInput[]
+    NOT?: VercelAccountWhereInput | VercelAccountWhereInput[]
+    id?: StringFilter<"VercelAccount"> | string
+    token?: StringFilter<"VercelAccount"> | string
+    teamId?: StringNullableFilter<"VercelAccount"> | string | null
+    email?: StringFilter<"VercelAccount"> | string
+    isActive?: BoolFilter<"VercelAccount"> | boolean
+    projectsCount?: IntFilter<"VercelAccount"> | number
+    maxProjects?: IntFilter<"VercelAccount"> | number
+    lastCheckedAt?: DateTimeNullableFilter<"VercelAccount"> | Date | string | null
+    createdAt?: DateTimeFilter<"VercelAccount"> | Date | string
+    updatedAt?: DateTimeFilter<"VercelAccount"> | Date | string
+    deployments?: DeploymentMappingListRelationFilter
+  }
+
+  export type VercelAccountOrderByWithRelationInput = {
+    id?: SortOrder
+    token?: SortOrder
+    teamId?: SortOrderInput | SortOrder
+    email?: SortOrder
+    isActive?: SortOrder
+    projectsCount?: SortOrder
+    maxProjects?: SortOrder
+    lastCheckedAt?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    deployments?: DeploymentMappingOrderByRelationAggregateInput
+  }
+
+  export type VercelAccountWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    token?: string
+    AND?: VercelAccountWhereInput | VercelAccountWhereInput[]
+    OR?: VercelAccountWhereInput[]
+    NOT?: VercelAccountWhereInput | VercelAccountWhereInput[]
+    teamId?: StringNullableFilter<"VercelAccount"> | string | null
+    email?: StringFilter<"VercelAccount"> | string
+    isActive?: BoolFilter<"VercelAccount"> | boolean
+    projectsCount?: IntFilter<"VercelAccount"> | number
+    maxProjects?: IntFilter<"VercelAccount"> | number
+    lastCheckedAt?: DateTimeNullableFilter<"VercelAccount"> | Date | string | null
+    createdAt?: DateTimeFilter<"VercelAccount"> | Date | string
+    updatedAt?: DateTimeFilter<"VercelAccount"> | Date | string
+    deployments?: DeploymentMappingListRelationFilter
+  }, "id" | "token">
+
+  export type VercelAccountOrderByWithAggregationInput = {
+    id?: SortOrder
+    token?: SortOrder
+    teamId?: SortOrderInput | SortOrder
+    email?: SortOrder
+    isActive?: SortOrder
+    projectsCount?: SortOrder
+    maxProjects?: SortOrder
+    lastCheckedAt?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: VercelAccountCountOrderByAggregateInput
+    _avg?: VercelAccountAvgOrderByAggregateInput
+    _max?: VercelAccountMaxOrderByAggregateInput
+    _min?: VercelAccountMinOrderByAggregateInput
+    _sum?: VercelAccountSumOrderByAggregateInput
+  }
+
+  export type VercelAccountScalarWhereWithAggregatesInput = {
+    AND?: VercelAccountScalarWhereWithAggregatesInput | VercelAccountScalarWhereWithAggregatesInput[]
+    OR?: VercelAccountScalarWhereWithAggregatesInput[]
+    NOT?: VercelAccountScalarWhereWithAggregatesInput | VercelAccountScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"VercelAccount"> | string
+    token?: StringWithAggregatesFilter<"VercelAccount"> | string
+    teamId?: StringNullableWithAggregatesFilter<"VercelAccount"> | string | null
+    email?: StringWithAggregatesFilter<"VercelAccount"> | string
+    isActive?: BoolWithAggregatesFilter<"VercelAccount"> | boolean
+    projectsCount?: IntWithAggregatesFilter<"VercelAccount"> | number
+    maxProjects?: IntWithAggregatesFilter<"VercelAccount"> | number
+    lastCheckedAt?: DateTimeNullableWithAggregatesFilter<"VercelAccount"> | Date | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"VercelAccount"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"VercelAccount"> | Date | string
+  }
+
+  export type SupabaseAccountWhereInput = {
+    AND?: SupabaseAccountWhereInput | SupabaseAccountWhereInput[]
+    OR?: SupabaseAccountWhereInput[]
+    NOT?: SupabaseAccountWhereInput | SupabaseAccountWhereInput[]
+    id?: StringFilter<"SupabaseAccount"> | string
+    token?: StringFilter<"SupabaseAccount"> | string
+    organizationId?: StringFilter<"SupabaseAccount"> | string
+    email?: StringFilter<"SupabaseAccount"> | string
+    isActive?: BoolFilter<"SupabaseAccount"> | boolean
+    projectsCount?: IntFilter<"SupabaseAccount"> | number
+    maxProjects?: IntFilter<"SupabaseAccount"> | number
+    lastCheckedAt?: DateTimeNullableFilter<"SupabaseAccount"> | Date | string | null
+    createdAt?: DateTimeFilter<"SupabaseAccount"> | Date | string
+    updatedAt?: DateTimeFilter<"SupabaseAccount"> | Date | string
+    deployments?: DeploymentMappingListRelationFilter
+  }
+
+  export type SupabaseAccountOrderByWithRelationInput = {
+    id?: SortOrder
+    token?: SortOrder
+    organizationId?: SortOrder
+    email?: SortOrder
+    isActive?: SortOrder
+    projectsCount?: SortOrder
+    maxProjects?: SortOrder
+    lastCheckedAt?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    deployments?: DeploymentMappingOrderByRelationAggregateInput
+  }
+
+  export type SupabaseAccountWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    token?: string
+    AND?: SupabaseAccountWhereInput | SupabaseAccountWhereInput[]
+    OR?: SupabaseAccountWhereInput[]
+    NOT?: SupabaseAccountWhereInput | SupabaseAccountWhereInput[]
+    organizationId?: StringFilter<"SupabaseAccount"> | string
+    email?: StringFilter<"SupabaseAccount"> | string
+    isActive?: BoolFilter<"SupabaseAccount"> | boolean
+    projectsCount?: IntFilter<"SupabaseAccount"> | number
+    maxProjects?: IntFilter<"SupabaseAccount"> | number
+    lastCheckedAt?: DateTimeNullableFilter<"SupabaseAccount"> | Date | string | null
+    createdAt?: DateTimeFilter<"SupabaseAccount"> | Date | string
+    updatedAt?: DateTimeFilter<"SupabaseAccount"> | Date | string
+    deployments?: DeploymentMappingListRelationFilter
+  }, "id" | "token">
+
+  export type SupabaseAccountOrderByWithAggregationInput = {
+    id?: SortOrder
+    token?: SortOrder
+    organizationId?: SortOrder
+    email?: SortOrder
+    isActive?: SortOrder
+    projectsCount?: SortOrder
+    maxProjects?: SortOrder
+    lastCheckedAt?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: SupabaseAccountCountOrderByAggregateInput
+    _avg?: SupabaseAccountAvgOrderByAggregateInput
+    _max?: SupabaseAccountMaxOrderByAggregateInput
+    _min?: SupabaseAccountMinOrderByAggregateInput
+    _sum?: SupabaseAccountSumOrderByAggregateInput
+  }
+
+  export type SupabaseAccountScalarWhereWithAggregatesInput = {
+    AND?: SupabaseAccountScalarWhereWithAggregatesInput | SupabaseAccountScalarWhereWithAggregatesInput[]
+    OR?: SupabaseAccountScalarWhereWithAggregatesInput[]
+    NOT?: SupabaseAccountScalarWhereWithAggregatesInput | SupabaseAccountScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"SupabaseAccount"> | string
+    token?: StringWithAggregatesFilter<"SupabaseAccount"> | string
+    organizationId?: StringWithAggregatesFilter<"SupabaseAccount"> | string
+    email?: StringWithAggregatesFilter<"SupabaseAccount"> | string
+    isActive?: BoolWithAggregatesFilter<"SupabaseAccount"> | boolean
+    projectsCount?: IntWithAggregatesFilter<"SupabaseAccount"> | number
+    maxProjects?: IntWithAggregatesFilter<"SupabaseAccount"> | number
+    lastCheckedAt?: DateTimeNullableWithAggregatesFilter<"SupabaseAccount"> | Date | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"SupabaseAccount"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"SupabaseAccount"> | Date | string
+  }
+
+  export type DeploymentMappingWhereInput = {
+    AND?: DeploymentMappingWhereInput | DeploymentMappingWhereInput[]
+    OR?: DeploymentMappingWhereInput[]
+    NOT?: DeploymentMappingWhereInput | DeploymentMappingWhereInput[]
+    id?: StringFilter<"DeploymentMapping"> | string
+    companyId?: StringFilter<"DeploymentMapping"> | string
+    vercelAccountId?: StringNullableFilter<"DeploymentMapping"> | string | null
+    supabaseAccountId?: StringNullableFilter<"DeploymentMapping"> | string | null
+    createdAt?: DateTimeFilter<"DeploymentMapping"> | Date | string
+    updatedAt?: DateTimeFilter<"DeploymentMapping"> | Date | string
+    company?: XOR<CompanyScalarRelationFilter, CompanyWhereInput>
+    vercelAccount?: XOR<VercelAccountNullableScalarRelationFilter, VercelAccountWhereInput> | null
+    supabaseAccount?: XOR<SupabaseAccountNullableScalarRelationFilter, SupabaseAccountWhereInput> | null
+  }
+
+  export type DeploymentMappingOrderByWithRelationInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    vercelAccountId?: SortOrderInput | SortOrder
+    supabaseAccountId?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    company?: CompanyOrderByWithRelationInput
+    vercelAccount?: VercelAccountOrderByWithRelationInput
+    supabaseAccount?: SupabaseAccountOrderByWithRelationInput
+  }
+
+  export type DeploymentMappingWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    companyId?: string
+    AND?: DeploymentMappingWhereInput | DeploymentMappingWhereInput[]
+    OR?: DeploymentMappingWhereInput[]
+    NOT?: DeploymentMappingWhereInput | DeploymentMappingWhereInput[]
+    vercelAccountId?: StringNullableFilter<"DeploymentMapping"> | string | null
+    supabaseAccountId?: StringNullableFilter<"DeploymentMapping"> | string | null
+    createdAt?: DateTimeFilter<"DeploymentMapping"> | Date | string
+    updatedAt?: DateTimeFilter<"DeploymentMapping"> | Date | string
+    company?: XOR<CompanyScalarRelationFilter, CompanyWhereInput>
+    vercelAccount?: XOR<VercelAccountNullableScalarRelationFilter, VercelAccountWhereInput> | null
+    supabaseAccount?: XOR<SupabaseAccountNullableScalarRelationFilter, SupabaseAccountWhereInput> | null
+  }, "id" | "companyId">
+
+  export type DeploymentMappingOrderByWithAggregationInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    vercelAccountId?: SortOrderInput | SortOrder
+    supabaseAccountId?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: DeploymentMappingCountOrderByAggregateInput
+    _max?: DeploymentMappingMaxOrderByAggregateInput
+    _min?: DeploymentMappingMinOrderByAggregateInput
+  }
+
+  export type DeploymentMappingScalarWhereWithAggregatesInput = {
+    AND?: DeploymentMappingScalarWhereWithAggregatesInput | DeploymentMappingScalarWhereWithAggregatesInput[]
+    OR?: DeploymentMappingScalarWhereWithAggregatesInput[]
+    NOT?: DeploymentMappingScalarWhereWithAggregatesInput | DeploymentMappingScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"DeploymentMapping"> | string
+    companyId?: StringWithAggregatesFilter<"DeploymentMapping"> | string
+    vercelAccountId?: StringNullableWithAggregatesFilter<"DeploymentMapping"> | string | null
+    supabaseAccountId?: StringNullableWithAggregatesFilter<"DeploymentMapping"> | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"DeploymentMapping"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"DeploymentMapping"> | Date | string
+  }
+
+  export type AdminLogWhereInput = {
+    AND?: AdminLogWhereInput | AdminLogWhereInput[]
+    OR?: AdminLogWhereInput[]
+    NOT?: AdminLogWhereInput | AdminLogWhereInput[]
+    id?: StringFilter<"AdminLog"> | string
+    userId?: StringFilter<"AdminLog"> | string
+    action?: EnumAdminActionFilter<"AdminLog"> | $Enums.AdminAction
+    companyId?: StringNullableFilter<"AdminLog"> | string | null
+    resourceType?: StringFilter<"AdminLog"> | string
+    resourceId?: StringNullableFilter<"AdminLog"> | string | null
+    oldValues?: JsonNullableFilter<"AdminLog">
+    newValues?: JsonNullableFilter<"AdminLog">
+    reason?: StringNullableFilter<"AdminLog"> | string | null
+    ipAddress?: StringNullableFilter<"AdminLog"> | string | null
+    userAgent?: StringNullableFilter<"AdminLog"> | string | null
+    status?: StringFilter<"AdminLog"> | string
+    errorMessage?: StringNullableFilter<"AdminLog"> | string | null
+    metadata?: JsonNullableFilter<"AdminLog">
+    createdAt?: DateTimeFilter<"AdminLog"> | Date | string
+  }
+
+  export type AdminLogOrderByWithRelationInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    action?: SortOrder
+    companyId?: SortOrderInput | SortOrder
+    resourceType?: SortOrder
+    resourceId?: SortOrderInput | SortOrder
+    oldValues?: SortOrderInput | SortOrder
+    newValues?: SortOrderInput | SortOrder
+    reason?: SortOrderInput | SortOrder
+    ipAddress?: SortOrderInput | SortOrder
+    userAgent?: SortOrderInput | SortOrder
+    status?: SortOrder
+    errorMessage?: SortOrderInput | SortOrder
+    metadata?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type AdminLogWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: AdminLogWhereInput | AdminLogWhereInput[]
+    OR?: AdminLogWhereInput[]
+    NOT?: AdminLogWhereInput | AdminLogWhereInput[]
+    userId?: StringFilter<"AdminLog"> | string
+    action?: EnumAdminActionFilter<"AdminLog"> | $Enums.AdminAction
+    companyId?: StringNullableFilter<"AdminLog"> | string | null
+    resourceType?: StringFilter<"AdminLog"> | string
+    resourceId?: StringNullableFilter<"AdminLog"> | string | null
+    oldValues?: JsonNullableFilter<"AdminLog">
+    newValues?: JsonNullableFilter<"AdminLog">
+    reason?: StringNullableFilter<"AdminLog"> | string | null
+    ipAddress?: StringNullableFilter<"AdminLog"> | string | null
+    userAgent?: StringNullableFilter<"AdminLog"> | string | null
+    status?: StringFilter<"AdminLog"> | string
+    errorMessage?: StringNullableFilter<"AdminLog"> | string | null
+    metadata?: JsonNullableFilter<"AdminLog">
+    createdAt?: DateTimeFilter<"AdminLog"> | Date | string
+  }, "id">
+
+  export type AdminLogOrderByWithAggregationInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    action?: SortOrder
+    companyId?: SortOrderInput | SortOrder
+    resourceType?: SortOrder
+    resourceId?: SortOrderInput | SortOrder
+    oldValues?: SortOrderInput | SortOrder
+    newValues?: SortOrderInput | SortOrder
+    reason?: SortOrderInput | SortOrder
+    ipAddress?: SortOrderInput | SortOrder
+    userAgent?: SortOrderInput | SortOrder
+    status?: SortOrder
+    errorMessage?: SortOrderInput | SortOrder
+    metadata?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    _count?: AdminLogCountOrderByAggregateInput
+    _max?: AdminLogMaxOrderByAggregateInput
+    _min?: AdminLogMinOrderByAggregateInput
+  }
+
+  export type AdminLogScalarWhereWithAggregatesInput = {
+    AND?: AdminLogScalarWhereWithAggregatesInput | AdminLogScalarWhereWithAggregatesInput[]
+    OR?: AdminLogScalarWhereWithAggregatesInput[]
+    NOT?: AdminLogScalarWhereWithAggregatesInput | AdminLogScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"AdminLog"> | string
+    userId?: StringWithAggregatesFilter<"AdminLog"> | string
+    action?: EnumAdminActionWithAggregatesFilter<"AdminLog"> | $Enums.AdminAction
+    companyId?: StringNullableWithAggregatesFilter<"AdminLog"> | string | null
+    resourceType?: StringWithAggregatesFilter<"AdminLog"> | string
+    resourceId?: StringNullableWithAggregatesFilter<"AdminLog"> | string | null
+    oldValues?: JsonNullableWithAggregatesFilter<"AdminLog">
+    newValues?: JsonNullableWithAggregatesFilter<"AdminLog">
+    reason?: StringNullableWithAggregatesFilter<"AdminLog"> | string | null
+    ipAddress?: StringNullableWithAggregatesFilter<"AdminLog"> | string | null
+    userAgent?: StringNullableWithAggregatesFilter<"AdminLog"> | string | null
+    status?: StringWithAggregatesFilter<"AdminLog"> | string
+    errorMessage?: StringNullableWithAggregatesFilter<"AdminLog"> | string | null
+    metadata?: JsonNullableWithAggregatesFilter<"AdminLog">
+    createdAt?: DateTimeWithAggregatesFilter<"AdminLog"> | Date | string
+  }
+
   export type CompanyCreateInput = {
     id?: string
     name: string
@@ -15922,6 +21542,11 @@ export namespace Prisma {
     plan?: $Enums.Plan
     status?: $Enums.Status
     trialEndsAt?: Date | string | null
+    trialStartedAt?: Date | string | null
+    planUpgradedAt?: Date | string | null
+    isAccessible?: boolean
+    manualStatusOverride?: string | null
+    lastStatusCheckAt?: Date | string | null
     billingPeriod?: $Enums.BillingPeriod
     subscriptionStartDate?: Date | string | null
     subscriptionEndDate?: Date | string | null
@@ -15934,6 +21559,9 @@ export namespace Prisma {
     adminName: string
     adminEmail: string
     adminPhone: string
+    demoAdminEmail?: string | null
+    demoAdminPassword?: string | null
+    demoAdminCreatedAt?: Date | string | null
     salonsCount?: number
     employeesCount?: number
     clientsCount?: number
@@ -15946,6 +21574,7 @@ export namespace Prisma {
     invoices?: InvoiceCreateNestedManyWithoutCompanyInput
     payments?: PaymentCreateNestedManyWithoutCompanyInput
     usage?: UsageCreateNestedManyWithoutCompanyInput
+    deploymentMapping?: DeploymentMappingCreateNestedOneWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateInput = {
@@ -15974,6 +21603,11 @@ export namespace Prisma {
     plan?: $Enums.Plan
     status?: $Enums.Status
     trialEndsAt?: Date | string | null
+    trialStartedAt?: Date | string | null
+    planUpgradedAt?: Date | string | null
+    isAccessible?: boolean
+    manualStatusOverride?: string | null
+    lastStatusCheckAt?: Date | string | null
     billingPeriod?: $Enums.BillingPeriod
     subscriptionStartDate?: Date | string | null
     subscriptionEndDate?: Date | string | null
@@ -15987,6 +21621,9 @@ export namespace Prisma {
     adminName: string
     adminEmail: string
     adminPhone: string
+    demoAdminEmail?: string | null
+    demoAdminPassword?: string | null
+    demoAdminCreatedAt?: Date | string | null
     salonsCount?: number
     employeesCount?: number
     clientsCount?: number
@@ -15998,6 +21635,7 @@ export namespace Prisma {
     invoices?: InvoiceUncheckedCreateNestedManyWithoutCompanyInput
     payments?: PaymentUncheckedCreateNestedManyWithoutCompanyInput
     usage?: UsageUncheckedCreateNestedManyWithoutCompanyInput
+    deploymentMapping?: DeploymentMappingUncheckedCreateNestedOneWithoutCompanyInput
   }
 
   export type CompanyUpdateInput = {
@@ -16026,6 +21664,11 @@ export namespace Prisma {
     plan?: EnumPlanFieldUpdateOperationsInput | $Enums.Plan
     status?: EnumStatusFieldUpdateOperationsInput | $Enums.Status
     trialEndsAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    trialStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    planUpgradedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    isAccessible?: BoolFieldUpdateOperationsInput | boolean
+    manualStatusOverride?: NullableStringFieldUpdateOperationsInput | string | null
+    lastStatusCheckAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     billingPeriod?: EnumBillingPeriodFieldUpdateOperationsInput | $Enums.BillingPeriod
     subscriptionStartDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     subscriptionEndDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -16038,6 +21681,9 @@ export namespace Prisma {
     adminName?: StringFieldUpdateOperationsInput | string
     adminEmail?: StringFieldUpdateOperationsInput | string
     adminPhone?: StringFieldUpdateOperationsInput | string
+    demoAdminEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    demoAdminPassword?: NullableStringFieldUpdateOperationsInput | string | null
+    demoAdminCreatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     salonsCount?: IntFieldUpdateOperationsInput | number
     employeesCount?: IntFieldUpdateOperationsInput | number
     clientsCount?: IntFieldUpdateOperationsInput | number
@@ -16050,6 +21696,7 @@ export namespace Prisma {
     invoices?: InvoiceUpdateManyWithoutCompanyNestedInput
     payments?: PaymentUpdateManyWithoutCompanyNestedInput
     usage?: UsageUpdateManyWithoutCompanyNestedInput
+    deploymentMapping?: DeploymentMappingUpdateOneWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateInput = {
@@ -16078,6 +21725,11 @@ export namespace Prisma {
     plan?: EnumPlanFieldUpdateOperationsInput | $Enums.Plan
     status?: EnumStatusFieldUpdateOperationsInput | $Enums.Status
     trialEndsAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    trialStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    planUpgradedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    isAccessible?: BoolFieldUpdateOperationsInput | boolean
+    manualStatusOverride?: NullableStringFieldUpdateOperationsInput | string | null
+    lastStatusCheckAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     billingPeriod?: EnumBillingPeriodFieldUpdateOperationsInput | $Enums.BillingPeriod
     subscriptionStartDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     subscriptionEndDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -16091,6 +21743,9 @@ export namespace Prisma {
     adminName?: StringFieldUpdateOperationsInput | string
     adminEmail?: StringFieldUpdateOperationsInput | string
     adminPhone?: StringFieldUpdateOperationsInput | string
+    demoAdminEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    demoAdminPassword?: NullableStringFieldUpdateOperationsInput | string | null
+    demoAdminCreatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     salonsCount?: IntFieldUpdateOperationsInput | number
     employeesCount?: IntFieldUpdateOperationsInput | number
     clientsCount?: IntFieldUpdateOperationsInput | number
@@ -16102,6 +21757,7 @@ export namespace Prisma {
     invoices?: InvoiceUncheckedUpdateManyWithoutCompanyNestedInput
     payments?: PaymentUncheckedUpdateManyWithoutCompanyNestedInput
     usage?: UsageUncheckedUpdateManyWithoutCompanyNestedInput
+    deploymentMapping?: DeploymentMappingUncheckedUpdateOneWithoutCompanyNestedInput
   }
 
   export type CompanyCreateManyInput = {
@@ -16130,6 +21786,11 @@ export namespace Prisma {
     plan?: $Enums.Plan
     status?: $Enums.Status
     trialEndsAt?: Date | string | null
+    trialStartedAt?: Date | string | null
+    planUpgradedAt?: Date | string | null
+    isAccessible?: boolean
+    manualStatusOverride?: string | null
+    lastStatusCheckAt?: Date | string | null
     billingPeriod?: $Enums.BillingPeriod
     subscriptionStartDate?: Date | string | null
     subscriptionEndDate?: Date | string | null
@@ -16143,6 +21804,9 @@ export namespace Prisma {
     adminName: string
     adminEmail: string
     adminPhone: string
+    demoAdminEmail?: string | null
+    demoAdminPassword?: string | null
+    demoAdminCreatedAt?: Date | string | null
     salonsCount?: number
     employeesCount?: number
     clientsCount?: number
@@ -16179,6 +21843,11 @@ export namespace Prisma {
     plan?: EnumPlanFieldUpdateOperationsInput | $Enums.Plan
     status?: EnumStatusFieldUpdateOperationsInput | $Enums.Status
     trialEndsAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    trialStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    planUpgradedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    isAccessible?: BoolFieldUpdateOperationsInput | boolean
+    manualStatusOverride?: NullableStringFieldUpdateOperationsInput | string | null
+    lastStatusCheckAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     billingPeriod?: EnumBillingPeriodFieldUpdateOperationsInput | $Enums.BillingPeriod
     subscriptionStartDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     subscriptionEndDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -16191,6 +21860,9 @@ export namespace Prisma {
     adminName?: StringFieldUpdateOperationsInput | string
     adminEmail?: StringFieldUpdateOperationsInput | string
     adminPhone?: StringFieldUpdateOperationsInput | string
+    demoAdminEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    demoAdminPassword?: NullableStringFieldUpdateOperationsInput | string | null
+    demoAdminCreatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     salonsCount?: IntFieldUpdateOperationsInput | number
     employeesCount?: IntFieldUpdateOperationsInput | number
     clientsCount?: IntFieldUpdateOperationsInput | number
@@ -16227,6 +21899,11 @@ export namespace Prisma {
     plan?: EnumPlanFieldUpdateOperationsInput | $Enums.Plan
     status?: EnumStatusFieldUpdateOperationsInput | $Enums.Status
     trialEndsAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    trialStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    planUpgradedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    isAccessible?: BoolFieldUpdateOperationsInput | boolean
+    manualStatusOverride?: NullableStringFieldUpdateOperationsInput | string | null
+    lastStatusCheckAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     billingPeriod?: EnumBillingPeriodFieldUpdateOperationsInput | $Enums.BillingPeriod
     subscriptionStartDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     subscriptionEndDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -16240,6 +21917,9 @@ export namespace Prisma {
     adminName?: StringFieldUpdateOperationsInput | string
     adminEmail?: StringFieldUpdateOperationsInput | string
     adminPhone?: StringFieldUpdateOperationsInput | string
+    demoAdminEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    demoAdminPassword?: NullableStringFieldUpdateOperationsInput | string | null
+    demoAdminCreatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     salonsCount?: IntFieldUpdateOperationsInput | number
     employeesCount?: IntFieldUpdateOperationsInput | number
     clientsCount?: IntFieldUpdateOperationsInput | number
@@ -17177,6 +22857,382 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type VercelAccountCreateInput = {
+    id?: string
+    token: string
+    teamId?: string | null
+    email: string
+    isActive?: boolean
+    projectsCount?: number
+    maxProjects?: number
+    lastCheckedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    deployments?: DeploymentMappingCreateNestedManyWithoutVercelAccountInput
+  }
+
+  export type VercelAccountUncheckedCreateInput = {
+    id?: string
+    token: string
+    teamId?: string | null
+    email: string
+    isActive?: boolean
+    projectsCount?: number
+    maxProjects?: number
+    lastCheckedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    deployments?: DeploymentMappingUncheckedCreateNestedManyWithoutVercelAccountInput
+  }
+
+  export type VercelAccountUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    token?: StringFieldUpdateOperationsInput | string
+    teamId?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: StringFieldUpdateOperationsInput | string
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    projectsCount?: IntFieldUpdateOperationsInput | number
+    maxProjects?: IntFieldUpdateOperationsInput | number
+    lastCheckedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    deployments?: DeploymentMappingUpdateManyWithoutVercelAccountNestedInput
+  }
+
+  export type VercelAccountUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    token?: StringFieldUpdateOperationsInput | string
+    teamId?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: StringFieldUpdateOperationsInput | string
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    projectsCount?: IntFieldUpdateOperationsInput | number
+    maxProjects?: IntFieldUpdateOperationsInput | number
+    lastCheckedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    deployments?: DeploymentMappingUncheckedUpdateManyWithoutVercelAccountNestedInput
+  }
+
+  export type VercelAccountCreateManyInput = {
+    id?: string
+    token: string
+    teamId?: string | null
+    email: string
+    isActive?: boolean
+    projectsCount?: number
+    maxProjects?: number
+    lastCheckedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type VercelAccountUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    token?: StringFieldUpdateOperationsInput | string
+    teamId?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: StringFieldUpdateOperationsInput | string
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    projectsCount?: IntFieldUpdateOperationsInput | number
+    maxProjects?: IntFieldUpdateOperationsInput | number
+    lastCheckedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type VercelAccountUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    token?: StringFieldUpdateOperationsInput | string
+    teamId?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: StringFieldUpdateOperationsInput | string
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    projectsCount?: IntFieldUpdateOperationsInput | number
+    maxProjects?: IntFieldUpdateOperationsInput | number
+    lastCheckedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SupabaseAccountCreateInput = {
+    id?: string
+    token: string
+    organizationId: string
+    email: string
+    isActive?: boolean
+    projectsCount?: number
+    maxProjects?: number
+    lastCheckedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    deployments?: DeploymentMappingCreateNestedManyWithoutSupabaseAccountInput
+  }
+
+  export type SupabaseAccountUncheckedCreateInput = {
+    id?: string
+    token: string
+    organizationId: string
+    email: string
+    isActive?: boolean
+    projectsCount?: number
+    maxProjects?: number
+    lastCheckedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    deployments?: DeploymentMappingUncheckedCreateNestedManyWithoutSupabaseAccountInput
+  }
+
+  export type SupabaseAccountUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    token?: StringFieldUpdateOperationsInput | string
+    organizationId?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    projectsCount?: IntFieldUpdateOperationsInput | number
+    maxProjects?: IntFieldUpdateOperationsInput | number
+    lastCheckedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    deployments?: DeploymentMappingUpdateManyWithoutSupabaseAccountNestedInput
+  }
+
+  export type SupabaseAccountUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    token?: StringFieldUpdateOperationsInput | string
+    organizationId?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    projectsCount?: IntFieldUpdateOperationsInput | number
+    maxProjects?: IntFieldUpdateOperationsInput | number
+    lastCheckedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    deployments?: DeploymentMappingUncheckedUpdateManyWithoutSupabaseAccountNestedInput
+  }
+
+  export type SupabaseAccountCreateManyInput = {
+    id?: string
+    token: string
+    organizationId: string
+    email: string
+    isActive?: boolean
+    projectsCount?: number
+    maxProjects?: number
+    lastCheckedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type SupabaseAccountUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    token?: StringFieldUpdateOperationsInput | string
+    organizationId?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    projectsCount?: IntFieldUpdateOperationsInput | number
+    maxProjects?: IntFieldUpdateOperationsInput | number
+    lastCheckedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SupabaseAccountUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    token?: StringFieldUpdateOperationsInput | string
+    organizationId?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    projectsCount?: IntFieldUpdateOperationsInput | number
+    maxProjects?: IntFieldUpdateOperationsInput | number
+    lastCheckedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type DeploymentMappingCreateInput = {
+    id?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    company: CompanyCreateNestedOneWithoutDeploymentMappingInput
+    vercelAccount?: VercelAccountCreateNestedOneWithoutDeploymentsInput
+    supabaseAccount?: SupabaseAccountCreateNestedOneWithoutDeploymentsInput
+  }
+
+  export type DeploymentMappingUncheckedCreateInput = {
+    id?: string
+    companyId: string
+    vercelAccountId?: string | null
+    supabaseAccountId?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type DeploymentMappingUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    company?: CompanyUpdateOneRequiredWithoutDeploymentMappingNestedInput
+    vercelAccount?: VercelAccountUpdateOneWithoutDeploymentsNestedInput
+    supabaseAccount?: SupabaseAccountUpdateOneWithoutDeploymentsNestedInput
+  }
+
+  export type DeploymentMappingUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    vercelAccountId?: NullableStringFieldUpdateOperationsInput | string | null
+    supabaseAccountId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type DeploymentMappingCreateManyInput = {
+    id?: string
+    companyId: string
+    vercelAccountId?: string | null
+    supabaseAccountId?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type DeploymentMappingUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type DeploymentMappingUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    vercelAccountId?: NullableStringFieldUpdateOperationsInput | string | null
+    supabaseAccountId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AdminLogCreateInput = {
+    id?: string
+    userId: string
+    action: $Enums.AdminAction
+    companyId?: string | null
+    resourceType: string
+    resourceId?: string | null
+    oldValues?: NullableJsonNullValueInput | InputJsonValue
+    newValues?: NullableJsonNullValueInput | InputJsonValue
+    reason?: string | null
+    ipAddress?: string | null
+    userAgent?: string | null
+    status?: string
+    errorMessage?: string | null
+    metadata?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+  }
+
+  export type AdminLogUncheckedCreateInput = {
+    id?: string
+    userId: string
+    action: $Enums.AdminAction
+    companyId?: string | null
+    resourceType: string
+    resourceId?: string | null
+    oldValues?: NullableJsonNullValueInput | InputJsonValue
+    newValues?: NullableJsonNullValueInput | InputJsonValue
+    reason?: string | null
+    ipAddress?: string | null
+    userAgent?: string | null
+    status?: string
+    errorMessage?: string | null
+    metadata?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+  }
+
+  export type AdminLogUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    action?: EnumAdminActionFieldUpdateOperationsInput | $Enums.AdminAction
+    companyId?: NullableStringFieldUpdateOperationsInput | string | null
+    resourceType?: StringFieldUpdateOperationsInput | string
+    resourceId?: NullableStringFieldUpdateOperationsInput | string | null
+    oldValues?: NullableJsonNullValueInput | InputJsonValue
+    newValues?: NullableJsonNullValueInput | InputJsonValue
+    reason?: NullableStringFieldUpdateOperationsInput | string | null
+    ipAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    userAgent?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    errorMessage?: NullableStringFieldUpdateOperationsInput | string | null
+    metadata?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AdminLogUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    action?: EnumAdminActionFieldUpdateOperationsInput | $Enums.AdminAction
+    companyId?: NullableStringFieldUpdateOperationsInput | string | null
+    resourceType?: StringFieldUpdateOperationsInput | string
+    resourceId?: NullableStringFieldUpdateOperationsInput | string | null
+    oldValues?: NullableJsonNullValueInput | InputJsonValue
+    newValues?: NullableJsonNullValueInput | InputJsonValue
+    reason?: NullableStringFieldUpdateOperationsInput | string | null
+    ipAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    userAgent?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    errorMessage?: NullableStringFieldUpdateOperationsInput | string | null
+    metadata?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AdminLogCreateManyInput = {
+    id?: string
+    userId: string
+    action: $Enums.AdminAction
+    companyId?: string | null
+    resourceType: string
+    resourceId?: string | null
+    oldValues?: NullableJsonNullValueInput | InputJsonValue
+    newValues?: NullableJsonNullValueInput | InputJsonValue
+    reason?: string | null
+    ipAddress?: string | null
+    userAgent?: string | null
+    status?: string
+    errorMessage?: string | null
+    metadata?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+  }
+
+  export type AdminLogUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    action?: EnumAdminActionFieldUpdateOperationsInput | $Enums.AdminAction
+    companyId?: NullableStringFieldUpdateOperationsInput | string | null
+    resourceType?: StringFieldUpdateOperationsInput | string
+    resourceId?: NullableStringFieldUpdateOperationsInput | string | null
+    oldValues?: NullableJsonNullValueInput | InputJsonValue
+    newValues?: NullableJsonNullValueInput | InputJsonValue
+    reason?: NullableStringFieldUpdateOperationsInput | string | null
+    ipAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    userAgent?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    errorMessage?: NullableStringFieldUpdateOperationsInput | string | null
+    metadata?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AdminLogUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    action?: EnumAdminActionFieldUpdateOperationsInput | $Enums.AdminAction
+    companyId?: NullableStringFieldUpdateOperationsInput | string | null
+    resourceType?: StringFieldUpdateOperationsInput | string
+    resourceId?: NullableStringFieldUpdateOperationsInput | string | null
+    oldValues?: NullableJsonNullValueInput | InputJsonValue
+    newValues?: NullableJsonNullValueInput | InputJsonValue
+    reason?: NullableStringFieldUpdateOperationsInput | string | null
+    ipAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    userAgent?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    errorMessage?: NullableStringFieldUpdateOperationsInput | string | null
+    metadata?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type StringFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[] | ListStringFieldRefInput<$PrismaModel>
@@ -17283,6 +23339,11 @@ export namespace Prisma {
     not?: NestedEnumStatusFilter<$PrismaModel> | $Enums.Status
   }
 
+  export type BoolFilter<$PrismaModel = never> = {
+    equals?: boolean | BooleanFieldRefInput<$PrismaModel>
+    not?: NestedBoolFilter<$PrismaModel> | boolean
+  }
+
   export type EnumBillingPeriodFilter<$PrismaModel = never> = {
     equals?: $Enums.BillingPeriod | EnumBillingPeriodFieldRefInput<$PrismaModel>
     in?: $Enums.BillingPeriod[] | ListEnumBillingPeriodFieldRefInput<$PrismaModel>
@@ -17306,11 +23367,6 @@ export namespace Prisma {
     in?: $Enums.DiscountType[] | ListEnumDiscountTypeFieldRefInput<$PrismaModel> | null
     notIn?: $Enums.DiscountType[] | ListEnumDiscountTypeFieldRefInput<$PrismaModel> | null
     not?: NestedEnumDiscountTypeNullableFilter<$PrismaModel> | $Enums.DiscountType | null
-  }
-
-  export type BoolFilter<$PrismaModel = never> = {
-    equals?: boolean | BooleanFieldRefInput<$PrismaModel>
-    not?: NestedBoolFilter<$PrismaModel> | boolean
   }
 
   export type IntFilter<$PrismaModel = never> = {
@@ -17358,6 +23414,11 @@ export namespace Prisma {
     none?: UsageWhereInput
   }
 
+  export type DeploymentMappingNullableScalarRelationFilter = {
+    is?: DeploymentMappingWhereInput | null
+    isNot?: DeploymentMappingWhereInput | null
+  }
+
   export type SortOrderInput = {
     sort: SortOrder
     nulls?: NullsOrder
@@ -17401,6 +23462,11 @@ export namespace Prisma {
     plan?: SortOrder
     status?: SortOrder
     trialEndsAt?: SortOrder
+    trialStartedAt?: SortOrder
+    planUpgradedAt?: SortOrder
+    isAccessible?: SortOrder
+    manualStatusOverride?: SortOrder
+    lastStatusCheckAt?: SortOrder
     billingPeriod?: SortOrder
     subscriptionStartDate?: SortOrder
     subscriptionEndDate?: SortOrder
@@ -17414,6 +23480,9 @@ export namespace Prisma {
     adminName?: SortOrder
     adminEmail?: SortOrder
     adminPhone?: SortOrder
+    demoAdminEmail?: SortOrder
+    demoAdminPassword?: SortOrder
+    demoAdminCreatedAt?: SortOrder
     salonsCount?: SortOrder
     employeesCount?: SortOrder
     clientsCount?: SortOrder
@@ -17456,6 +23525,11 @@ export namespace Prisma {
     plan?: SortOrder
     status?: SortOrder
     trialEndsAt?: SortOrder
+    trialStartedAt?: SortOrder
+    planUpgradedAt?: SortOrder
+    isAccessible?: SortOrder
+    manualStatusOverride?: SortOrder
+    lastStatusCheckAt?: SortOrder
     billingPeriod?: SortOrder
     subscriptionStartDate?: SortOrder
     subscriptionEndDate?: SortOrder
@@ -17469,6 +23543,9 @@ export namespace Prisma {
     adminName?: SortOrder
     adminEmail?: SortOrder
     adminPhone?: SortOrder
+    demoAdminEmail?: SortOrder
+    demoAdminPassword?: SortOrder
+    demoAdminCreatedAt?: SortOrder
     salonsCount?: SortOrder
     employeesCount?: SortOrder
     clientsCount?: SortOrder
@@ -17503,6 +23580,11 @@ export namespace Prisma {
     plan?: SortOrder
     status?: SortOrder
     trialEndsAt?: SortOrder
+    trialStartedAt?: SortOrder
+    planUpgradedAt?: SortOrder
+    isAccessible?: SortOrder
+    manualStatusOverride?: SortOrder
+    lastStatusCheckAt?: SortOrder
     billingPeriod?: SortOrder
     subscriptionStartDate?: SortOrder
     subscriptionEndDate?: SortOrder
@@ -17516,6 +23598,9 @@ export namespace Prisma {
     adminName?: SortOrder
     adminEmail?: SortOrder
     adminPhone?: SortOrder
+    demoAdminEmail?: SortOrder
+    demoAdminPassword?: SortOrder
+    demoAdminCreatedAt?: SortOrder
     salonsCount?: SortOrder
     employeesCount?: SortOrder
     clientsCount?: SortOrder
@@ -17670,6 +23755,14 @@ export namespace Prisma {
     _max?: NestedEnumStatusFilter<$PrismaModel>
   }
 
+  export type BoolWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: boolean | BooleanFieldRefInput<$PrismaModel>
+    not?: NestedBoolWithAggregatesFilter<$PrismaModel> | boolean
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedBoolFilter<$PrismaModel>
+    _max?: NestedBoolFilter<$PrismaModel>
+  }
+
   export type EnumBillingPeriodWithAggregatesFilter<$PrismaModel = never> = {
     equals?: $Enums.BillingPeriod | EnumBillingPeriodFieldRefInput<$PrismaModel>
     in?: $Enums.BillingPeriod[] | ListEnumBillingPeriodFieldRefInput<$PrismaModel>
@@ -17704,14 +23797,6 @@ export namespace Prisma {
     _count?: NestedIntNullableFilter<$PrismaModel>
     _min?: NestedEnumDiscountTypeNullableFilter<$PrismaModel>
     _max?: NestedEnumDiscountTypeNullableFilter<$PrismaModel>
-  }
-
-  export type BoolWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: boolean | BooleanFieldRefInput<$PrismaModel>
-    not?: NestedBoolWithAggregatesFilter<$PrismaModel> | boolean
-    _count?: NestedIntFilter<$PrismaModel>
-    _min?: NestedBoolFilter<$PrismaModel>
-    _max?: NestedBoolFilter<$PrismaModel>
   }
 
   export type IntWithAggregatesFilter<$PrismaModel = never> = {
@@ -18467,6 +24552,216 @@ export namespace Prisma {
     _max?: NestedEnumUsagePeriodTypeFilter<$PrismaModel>
   }
 
+  export type DeploymentMappingListRelationFilter = {
+    every?: DeploymentMappingWhereInput
+    some?: DeploymentMappingWhereInput
+    none?: DeploymentMappingWhereInput
+  }
+
+  export type DeploymentMappingOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type VercelAccountCountOrderByAggregateInput = {
+    id?: SortOrder
+    token?: SortOrder
+    teamId?: SortOrder
+    email?: SortOrder
+    isActive?: SortOrder
+    projectsCount?: SortOrder
+    maxProjects?: SortOrder
+    lastCheckedAt?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type VercelAccountAvgOrderByAggregateInput = {
+    projectsCount?: SortOrder
+    maxProjects?: SortOrder
+  }
+
+  export type VercelAccountMaxOrderByAggregateInput = {
+    id?: SortOrder
+    token?: SortOrder
+    teamId?: SortOrder
+    email?: SortOrder
+    isActive?: SortOrder
+    projectsCount?: SortOrder
+    maxProjects?: SortOrder
+    lastCheckedAt?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type VercelAccountMinOrderByAggregateInput = {
+    id?: SortOrder
+    token?: SortOrder
+    teamId?: SortOrder
+    email?: SortOrder
+    isActive?: SortOrder
+    projectsCount?: SortOrder
+    maxProjects?: SortOrder
+    lastCheckedAt?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type VercelAccountSumOrderByAggregateInput = {
+    projectsCount?: SortOrder
+    maxProjects?: SortOrder
+  }
+
+  export type SupabaseAccountCountOrderByAggregateInput = {
+    id?: SortOrder
+    token?: SortOrder
+    organizationId?: SortOrder
+    email?: SortOrder
+    isActive?: SortOrder
+    projectsCount?: SortOrder
+    maxProjects?: SortOrder
+    lastCheckedAt?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type SupabaseAccountAvgOrderByAggregateInput = {
+    projectsCount?: SortOrder
+    maxProjects?: SortOrder
+  }
+
+  export type SupabaseAccountMaxOrderByAggregateInput = {
+    id?: SortOrder
+    token?: SortOrder
+    organizationId?: SortOrder
+    email?: SortOrder
+    isActive?: SortOrder
+    projectsCount?: SortOrder
+    maxProjects?: SortOrder
+    lastCheckedAt?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type SupabaseAccountMinOrderByAggregateInput = {
+    id?: SortOrder
+    token?: SortOrder
+    organizationId?: SortOrder
+    email?: SortOrder
+    isActive?: SortOrder
+    projectsCount?: SortOrder
+    maxProjects?: SortOrder
+    lastCheckedAt?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type SupabaseAccountSumOrderByAggregateInput = {
+    projectsCount?: SortOrder
+    maxProjects?: SortOrder
+  }
+
+  export type VercelAccountNullableScalarRelationFilter = {
+    is?: VercelAccountWhereInput | null
+    isNot?: VercelAccountWhereInput | null
+  }
+
+  export type SupabaseAccountNullableScalarRelationFilter = {
+    is?: SupabaseAccountWhereInput | null
+    isNot?: SupabaseAccountWhereInput | null
+  }
+
+  export type DeploymentMappingCountOrderByAggregateInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    vercelAccountId?: SortOrder
+    supabaseAccountId?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type DeploymentMappingMaxOrderByAggregateInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    vercelAccountId?: SortOrder
+    supabaseAccountId?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type DeploymentMappingMinOrderByAggregateInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    vercelAccountId?: SortOrder
+    supabaseAccountId?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type EnumAdminActionFilter<$PrismaModel = never> = {
+    equals?: $Enums.AdminAction | EnumAdminActionFieldRefInput<$PrismaModel>
+    in?: $Enums.AdminAction[] | ListEnumAdminActionFieldRefInput<$PrismaModel>
+    notIn?: $Enums.AdminAction[] | ListEnumAdminActionFieldRefInput<$PrismaModel>
+    not?: NestedEnumAdminActionFilter<$PrismaModel> | $Enums.AdminAction
+  }
+
+  export type AdminLogCountOrderByAggregateInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    action?: SortOrder
+    companyId?: SortOrder
+    resourceType?: SortOrder
+    resourceId?: SortOrder
+    oldValues?: SortOrder
+    newValues?: SortOrder
+    reason?: SortOrder
+    ipAddress?: SortOrder
+    userAgent?: SortOrder
+    status?: SortOrder
+    errorMessage?: SortOrder
+    metadata?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type AdminLogMaxOrderByAggregateInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    action?: SortOrder
+    companyId?: SortOrder
+    resourceType?: SortOrder
+    resourceId?: SortOrder
+    reason?: SortOrder
+    ipAddress?: SortOrder
+    userAgent?: SortOrder
+    status?: SortOrder
+    errorMessage?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type AdminLogMinOrderByAggregateInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    action?: SortOrder
+    companyId?: SortOrder
+    resourceType?: SortOrder
+    resourceId?: SortOrder
+    reason?: SortOrder
+    ipAddress?: SortOrder
+    userAgent?: SortOrder
+    status?: SortOrder
+    errorMessage?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type EnumAdminActionWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.AdminAction | EnumAdminActionFieldRefInput<$PrismaModel>
+    in?: $Enums.AdminAction[] | ListEnumAdminActionFieldRefInput<$PrismaModel>
+    notIn?: $Enums.AdminAction[] | ListEnumAdminActionFieldRefInput<$PrismaModel>
+    not?: NestedEnumAdminActionWithAggregatesFilter<$PrismaModel> | $Enums.AdminAction
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumAdminActionFilter<$PrismaModel>
+    _max?: NestedEnumAdminActionFilter<$PrismaModel>
+  }
+
   export type PromoCodeCreateNestedOneWithoutCompaniesInput = {
     create?: XOR<PromoCodeCreateWithoutCompaniesInput, PromoCodeUncheckedCreateWithoutCompaniesInput>
     connectOrCreate?: PromoCodeCreateOrConnectWithoutCompaniesInput
@@ -18494,6 +24789,12 @@ export namespace Prisma {
     connect?: UsageWhereUniqueInput | UsageWhereUniqueInput[]
   }
 
+  export type DeploymentMappingCreateNestedOneWithoutCompanyInput = {
+    create?: XOR<DeploymentMappingCreateWithoutCompanyInput, DeploymentMappingUncheckedCreateWithoutCompanyInput>
+    connectOrCreate?: DeploymentMappingCreateOrConnectWithoutCompanyInput
+    connect?: DeploymentMappingWhereUniqueInput
+  }
+
   export type InvoiceUncheckedCreateNestedManyWithoutCompanyInput = {
     create?: XOR<InvoiceCreateWithoutCompanyInput, InvoiceUncheckedCreateWithoutCompanyInput> | InvoiceCreateWithoutCompanyInput[] | InvoiceUncheckedCreateWithoutCompanyInput[]
     connectOrCreate?: InvoiceCreateOrConnectWithoutCompanyInput | InvoiceCreateOrConnectWithoutCompanyInput[]
@@ -18513,6 +24814,12 @@ export namespace Prisma {
     connectOrCreate?: UsageCreateOrConnectWithoutCompanyInput | UsageCreateOrConnectWithoutCompanyInput[]
     createMany?: UsageCreateManyCompanyInputEnvelope
     connect?: UsageWhereUniqueInput | UsageWhereUniqueInput[]
+  }
+
+  export type DeploymentMappingUncheckedCreateNestedOneWithoutCompanyInput = {
+    create?: XOR<DeploymentMappingCreateWithoutCompanyInput, DeploymentMappingUncheckedCreateWithoutCompanyInput>
+    connectOrCreate?: DeploymentMappingCreateOrConnectWithoutCompanyInput
+    connect?: DeploymentMappingWhereUniqueInput
   }
 
   export type StringFieldUpdateOperationsInput = {
@@ -18551,6 +24858,10 @@ export namespace Prisma {
     set?: $Enums.Status
   }
 
+  export type BoolFieldUpdateOperationsInput = {
+    set?: boolean
+  }
+
   export type EnumBillingPeriodFieldUpdateOperationsInput = {
     set?: $Enums.BillingPeriod
   }
@@ -18565,10 +24876,6 @@ export namespace Prisma {
 
   export type NullableEnumDiscountTypeFieldUpdateOperationsInput = {
     set?: $Enums.DiscountType | null
-  }
-
-  export type BoolFieldUpdateOperationsInput = {
-    set?: boolean
   }
 
   export type IntFieldUpdateOperationsInput = {
@@ -18635,6 +24942,16 @@ export namespace Prisma {
     deleteMany?: UsageScalarWhereInput | UsageScalarWhereInput[]
   }
 
+  export type DeploymentMappingUpdateOneWithoutCompanyNestedInput = {
+    create?: XOR<DeploymentMappingCreateWithoutCompanyInput, DeploymentMappingUncheckedCreateWithoutCompanyInput>
+    connectOrCreate?: DeploymentMappingCreateOrConnectWithoutCompanyInput
+    upsert?: DeploymentMappingUpsertWithoutCompanyInput
+    disconnect?: DeploymentMappingWhereInput | boolean
+    delete?: DeploymentMappingWhereInput | boolean
+    connect?: DeploymentMappingWhereUniqueInput
+    update?: XOR<XOR<DeploymentMappingUpdateToOneWithWhereWithoutCompanyInput, DeploymentMappingUpdateWithoutCompanyInput>, DeploymentMappingUncheckedUpdateWithoutCompanyInput>
+  }
+
   export type InvoiceUncheckedUpdateManyWithoutCompanyNestedInput = {
     create?: XOR<InvoiceCreateWithoutCompanyInput, InvoiceUncheckedCreateWithoutCompanyInput> | InvoiceCreateWithoutCompanyInput[] | InvoiceUncheckedCreateWithoutCompanyInput[]
     connectOrCreate?: InvoiceCreateOrConnectWithoutCompanyInput | InvoiceCreateOrConnectWithoutCompanyInput[]
@@ -18675,6 +24992,16 @@ export namespace Prisma {
     update?: UsageUpdateWithWhereUniqueWithoutCompanyInput | UsageUpdateWithWhereUniqueWithoutCompanyInput[]
     updateMany?: UsageUpdateManyWithWhereWithoutCompanyInput | UsageUpdateManyWithWhereWithoutCompanyInput[]
     deleteMany?: UsageScalarWhereInput | UsageScalarWhereInput[]
+  }
+
+  export type DeploymentMappingUncheckedUpdateOneWithoutCompanyNestedInput = {
+    create?: XOR<DeploymentMappingCreateWithoutCompanyInput, DeploymentMappingUncheckedCreateWithoutCompanyInput>
+    connectOrCreate?: DeploymentMappingCreateOrConnectWithoutCompanyInput
+    upsert?: DeploymentMappingUpsertWithoutCompanyInput
+    disconnect?: DeploymentMappingWhereInput | boolean
+    delete?: DeploymentMappingWhereInput | boolean
+    connect?: DeploymentMappingWhereUniqueInput
+    update?: XOR<XOR<DeploymentMappingUpdateToOneWithWhereWithoutCompanyInput, DeploymentMappingUpdateWithoutCompanyInput>, DeploymentMappingUncheckedUpdateWithoutCompanyInput>
   }
 
   export type AccountCreateNestedManyWithoutUserInput = {
@@ -18971,6 +25298,140 @@ export namespace Prisma {
     update?: XOR<XOR<CompanyUpdateToOneWithWhereWithoutUsageInput, CompanyUpdateWithoutUsageInput>, CompanyUncheckedUpdateWithoutUsageInput>
   }
 
+  export type DeploymentMappingCreateNestedManyWithoutVercelAccountInput = {
+    create?: XOR<DeploymentMappingCreateWithoutVercelAccountInput, DeploymentMappingUncheckedCreateWithoutVercelAccountInput> | DeploymentMappingCreateWithoutVercelAccountInput[] | DeploymentMappingUncheckedCreateWithoutVercelAccountInput[]
+    connectOrCreate?: DeploymentMappingCreateOrConnectWithoutVercelAccountInput | DeploymentMappingCreateOrConnectWithoutVercelAccountInput[]
+    createMany?: DeploymentMappingCreateManyVercelAccountInputEnvelope
+    connect?: DeploymentMappingWhereUniqueInput | DeploymentMappingWhereUniqueInput[]
+  }
+
+  export type DeploymentMappingUncheckedCreateNestedManyWithoutVercelAccountInput = {
+    create?: XOR<DeploymentMappingCreateWithoutVercelAccountInput, DeploymentMappingUncheckedCreateWithoutVercelAccountInput> | DeploymentMappingCreateWithoutVercelAccountInput[] | DeploymentMappingUncheckedCreateWithoutVercelAccountInput[]
+    connectOrCreate?: DeploymentMappingCreateOrConnectWithoutVercelAccountInput | DeploymentMappingCreateOrConnectWithoutVercelAccountInput[]
+    createMany?: DeploymentMappingCreateManyVercelAccountInputEnvelope
+    connect?: DeploymentMappingWhereUniqueInput | DeploymentMappingWhereUniqueInput[]
+  }
+
+  export type DeploymentMappingUpdateManyWithoutVercelAccountNestedInput = {
+    create?: XOR<DeploymentMappingCreateWithoutVercelAccountInput, DeploymentMappingUncheckedCreateWithoutVercelAccountInput> | DeploymentMappingCreateWithoutVercelAccountInput[] | DeploymentMappingUncheckedCreateWithoutVercelAccountInput[]
+    connectOrCreate?: DeploymentMappingCreateOrConnectWithoutVercelAccountInput | DeploymentMappingCreateOrConnectWithoutVercelAccountInput[]
+    upsert?: DeploymentMappingUpsertWithWhereUniqueWithoutVercelAccountInput | DeploymentMappingUpsertWithWhereUniqueWithoutVercelAccountInput[]
+    createMany?: DeploymentMappingCreateManyVercelAccountInputEnvelope
+    set?: DeploymentMappingWhereUniqueInput | DeploymentMappingWhereUniqueInput[]
+    disconnect?: DeploymentMappingWhereUniqueInput | DeploymentMappingWhereUniqueInput[]
+    delete?: DeploymentMappingWhereUniqueInput | DeploymentMappingWhereUniqueInput[]
+    connect?: DeploymentMappingWhereUniqueInput | DeploymentMappingWhereUniqueInput[]
+    update?: DeploymentMappingUpdateWithWhereUniqueWithoutVercelAccountInput | DeploymentMappingUpdateWithWhereUniqueWithoutVercelAccountInput[]
+    updateMany?: DeploymentMappingUpdateManyWithWhereWithoutVercelAccountInput | DeploymentMappingUpdateManyWithWhereWithoutVercelAccountInput[]
+    deleteMany?: DeploymentMappingScalarWhereInput | DeploymentMappingScalarWhereInput[]
+  }
+
+  export type DeploymentMappingUncheckedUpdateManyWithoutVercelAccountNestedInput = {
+    create?: XOR<DeploymentMappingCreateWithoutVercelAccountInput, DeploymentMappingUncheckedCreateWithoutVercelAccountInput> | DeploymentMappingCreateWithoutVercelAccountInput[] | DeploymentMappingUncheckedCreateWithoutVercelAccountInput[]
+    connectOrCreate?: DeploymentMappingCreateOrConnectWithoutVercelAccountInput | DeploymentMappingCreateOrConnectWithoutVercelAccountInput[]
+    upsert?: DeploymentMappingUpsertWithWhereUniqueWithoutVercelAccountInput | DeploymentMappingUpsertWithWhereUniqueWithoutVercelAccountInput[]
+    createMany?: DeploymentMappingCreateManyVercelAccountInputEnvelope
+    set?: DeploymentMappingWhereUniqueInput | DeploymentMappingWhereUniqueInput[]
+    disconnect?: DeploymentMappingWhereUniqueInput | DeploymentMappingWhereUniqueInput[]
+    delete?: DeploymentMappingWhereUniqueInput | DeploymentMappingWhereUniqueInput[]
+    connect?: DeploymentMappingWhereUniqueInput | DeploymentMappingWhereUniqueInput[]
+    update?: DeploymentMappingUpdateWithWhereUniqueWithoutVercelAccountInput | DeploymentMappingUpdateWithWhereUniqueWithoutVercelAccountInput[]
+    updateMany?: DeploymentMappingUpdateManyWithWhereWithoutVercelAccountInput | DeploymentMappingUpdateManyWithWhereWithoutVercelAccountInput[]
+    deleteMany?: DeploymentMappingScalarWhereInput | DeploymentMappingScalarWhereInput[]
+  }
+
+  export type DeploymentMappingCreateNestedManyWithoutSupabaseAccountInput = {
+    create?: XOR<DeploymentMappingCreateWithoutSupabaseAccountInput, DeploymentMappingUncheckedCreateWithoutSupabaseAccountInput> | DeploymentMappingCreateWithoutSupabaseAccountInput[] | DeploymentMappingUncheckedCreateWithoutSupabaseAccountInput[]
+    connectOrCreate?: DeploymentMappingCreateOrConnectWithoutSupabaseAccountInput | DeploymentMappingCreateOrConnectWithoutSupabaseAccountInput[]
+    createMany?: DeploymentMappingCreateManySupabaseAccountInputEnvelope
+    connect?: DeploymentMappingWhereUniqueInput | DeploymentMappingWhereUniqueInput[]
+  }
+
+  export type DeploymentMappingUncheckedCreateNestedManyWithoutSupabaseAccountInput = {
+    create?: XOR<DeploymentMappingCreateWithoutSupabaseAccountInput, DeploymentMappingUncheckedCreateWithoutSupabaseAccountInput> | DeploymentMappingCreateWithoutSupabaseAccountInput[] | DeploymentMappingUncheckedCreateWithoutSupabaseAccountInput[]
+    connectOrCreate?: DeploymentMappingCreateOrConnectWithoutSupabaseAccountInput | DeploymentMappingCreateOrConnectWithoutSupabaseAccountInput[]
+    createMany?: DeploymentMappingCreateManySupabaseAccountInputEnvelope
+    connect?: DeploymentMappingWhereUniqueInput | DeploymentMappingWhereUniqueInput[]
+  }
+
+  export type DeploymentMappingUpdateManyWithoutSupabaseAccountNestedInput = {
+    create?: XOR<DeploymentMappingCreateWithoutSupabaseAccountInput, DeploymentMappingUncheckedCreateWithoutSupabaseAccountInput> | DeploymentMappingCreateWithoutSupabaseAccountInput[] | DeploymentMappingUncheckedCreateWithoutSupabaseAccountInput[]
+    connectOrCreate?: DeploymentMappingCreateOrConnectWithoutSupabaseAccountInput | DeploymentMappingCreateOrConnectWithoutSupabaseAccountInput[]
+    upsert?: DeploymentMappingUpsertWithWhereUniqueWithoutSupabaseAccountInput | DeploymentMappingUpsertWithWhereUniqueWithoutSupabaseAccountInput[]
+    createMany?: DeploymentMappingCreateManySupabaseAccountInputEnvelope
+    set?: DeploymentMappingWhereUniqueInput | DeploymentMappingWhereUniqueInput[]
+    disconnect?: DeploymentMappingWhereUniqueInput | DeploymentMappingWhereUniqueInput[]
+    delete?: DeploymentMappingWhereUniqueInput | DeploymentMappingWhereUniqueInput[]
+    connect?: DeploymentMappingWhereUniqueInput | DeploymentMappingWhereUniqueInput[]
+    update?: DeploymentMappingUpdateWithWhereUniqueWithoutSupabaseAccountInput | DeploymentMappingUpdateWithWhereUniqueWithoutSupabaseAccountInput[]
+    updateMany?: DeploymentMappingUpdateManyWithWhereWithoutSupabaseAccountInput | DeploymentMappingUpdateManyWithWhereWithoutSupabaseAccountInput[]
+    deleteMany?: DeploymentMappingScalarWhereInput | DeploymentMappingScalarWhereInput[]
+  }
+
+  export type DeploymentMappingUncheckedUpdateManyWithoutSupabaseAccountNestedInput = {
+    create?: XOR<DeploymentMappingCreateWithoutSupabaseAccountInput, DeploymentMappingUncheckedCreateWithoutSupabaseAccountInput> | DeploymentMappingCreateWithoutSupabaseAccountInput[] | DeploymentMappingUncheckedCreateWithoutSupabaseAccountInput[]
+    connectOrCreate?: DeploymentMappingCreateOrConnectWithoutSupabaseAccountInput | DeploymentMappingCreateOrConnectWithoutSupabaseAccountInput[]
+    upsert?: DeploymentMappingUpsertWithWhereUniqueWithoutSupabaseAccountInput | DeploymentMappingUpsertWithWhereUniqueWithoutSupabaseAccountInput[]
+    createMany?: DeploymentMappingCreateManySupabaseAccountInputEnvelope
+    set?: DeploymentMappingWhereUniqueInput | DeploymentMappingWhereUniqueInput[]
+    disconnect?: DeploymentMappingWhereUniqueInput | DeploymentMappingWhereUniqueInput[]
+    delete?: DeploymentMappingWhereUniqueInput | DeploymentMappingWhereUniqueInput[]
+    connect?: DeploymentMappingWhereUniqueInput | DeploymentMappingWhereUniqueInput[]
+    update?: DeploymentMappingUpdateWithWhereUniqueWithoutSupabaseAccountInput | DeploymentMappingUpdateWithWhereUniqueWithoutSupabaseAccountInput[]
+    updateMany?: DeploymentMappingUpdateManyWithWhereWithoutSupabaseAccountInput | DeploymentMappingUpdateManyWithWhereWithoutSupabaseAccountInput[]
+    deleteMany?: DeploymentMappingScalarWhereInput | DeploymentMappingScalarWhereInput[]
+  }
+
+  export type CompanyCreateNestedOneWithoutDeploymentMappingInput = {
+    create?: XOR<CompanyCreateWithoutDeploymentMappingInput, CompanyUncheckedCreateWithoutDeploymentMappingInput>
+    connectOrCreate?: CompanyCreateOrConnectWithoutDeploymentMappingInput
+    connect?: CompanyWhereUniqueInput
+  }
+
+  export type VercelAccountCreateNestedOneWithoutDeploymentsInput = {
+    create?: XOR<VercelAccountCreateWithoutDeploymentsInput, VercelAccountUncheckedCreateWithoutDeploymentsInput>
+    connectOrCreate?: VercelAccountCreateOrConnectWithoutDeploymentsInput
+    connect?: VercelAccountWhereUniqueInput
+  }
+
+  export type SupabaseAccountCreateNestedOneWithoutDeploymentsInput = {
+    create?: XOR<SupabaseAccountCreateWithoutDeploymentsInput, SupabaseAccountUncheckedCreateWithoutDeploymentsInput>
+    connectOrCreate?: SupabaseAccountCreateOrConnectWithoutDeploymentsInput
+    connect?: SupabaseAccountWhereUniqueInput
+  }
+
+  export type CompanyUpdateOneRequiredWithoutDeploymentMappingNestedInput = {
+    create?: XOR<CompanyCreateWithoutDeploymentMappingInput, CompanyUncheckedCreateWithoutDeploymentMappingInput>
+    connectOrCreate?: CompanyCreateOrConnectWithoutDeploymentMappingInput
+    upsert?: CompanyUpsertWithoutDeploymentMappingInput
+    connect?: CompanyWhereUniqueInput
+    update?: XOR<XOR<CompanyUpdateToOneWithWhereWithoutDeploymentMappingInput, CompanyUpdateWithoutDeploymentMappingInput>, CompanyUncheckedUpdateWithoutDeploymentMappingInput>
+  }
+
+  export type VercelAccountUpdateOneWithoutDeploymentsNestedInput = {
+    create?: XOR<VercelAccountCreateWithoutDeploymentsInput, VercelAccountUncheckedCreateWithoutDeploymentsInput>
+    connectOrCreate?: VercelAccountCreateOrConnectWithoutDeploymentsInput
+    upsert?: VercelAccountUpsertWithoutDeploymentsInput
+    disconnect?: VercelAccountWhereInput | boolean
+    delete?: VercelAccountWhereInput | boolean
+    connect?: VercelAccountWhereUniqueInput
+    update?: XOR<XOR<VercelAccountUpdateToOneWithWhereWithoutDeploymentsInput, VercelAccountUpdateWithoutDeploymentsInput>, VercelAccountUncheckedUpdateWithoutDeploymentsInput>
+  }
+
+  export type SupabaseAccountUpdateOneWithoutDeploymentsNestedInput = {
+    create?: XOR<SupabaseAccountCreateWithoutDeploymentsInput, SupabaseAccountUncheckedCreateWithoutDeploymentsInput>
+    connectOrCreate?: SupabaseAccountCreateOrConnectWithoutDeploymentsInput
+    upsert?: SupabaseAccountUpsertWithoutDeploymentsInput
+    disconnect?: SupabaseAccountWhereInput | boolean
+    delete?: SupabaseAccountWhereInput | boolean
+    connect?: SupabaseAccountWhereUniqueInput
+    update?: XOR<XOR<SupabaseAccountUpdateToOneWithWhereWithoutDeploymentsInput, SupabaseAccountUpdateWithoutDeploymentsInput>, SupabaseAccountUncheckedUpdateWithoutDeploymentsInput>
+  }
+
+  export type EnumAdminActionFieldUpdateOperationsInput = {
+    set?: $Enums.AdminAction
+  }
+
   export type NestedStringFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[] | ListStringFieldRefInput<$PrismaModel>
@@ -19052,6 +25513,11 @@ export namespace Prisma {
     not?: NestedEnumStatusFilter<$PrismaModel> | $Enums.Status
   }
 
+  export type NestedBoolFilter<$PrismaModel = never> = {
+    equals?: boolean | BooleanFieldRefInput<$PrismaModel>
+    not?: NestedBoolFilter<$PrismaModel> | boolean
+  }
+
   export type NestedEnumBillingPeriodFilter<$PrismaModel = never> = {
     equals?: $Enums.BillingPeriod | EnumBillingPeriodFieldRefInput<$PrismaModel>
     in?: $Enums.BillingPeriod[] | ListEnumBillingPeriodFieldRefInput<$PrismaModel>
@@ -19075,11 +25541,6 @@ export namespace Prisma {
     in?: $Enums.DiscountType[] | ListEnumDiscountTypeFieldRefInput<$PrismaModel> | null
     notIn?: $Enums.DiscountType[] | ListEnumDiscountTypeFieldRefInput<$PrismaModel> | null
     not?: NestedEnumDiscountTypeNullableFilter<$PrismaModel> | $Enums.DiscountType | null
-  }
-
-  export type NestedBoolFilter<$PrismaModel = never> = {
-    equals?: boolean | BooleanFieldRefInput<$PrismaModel>
-    not?: NestedBoolFilter<$PrismaModel> | boolean
   }
 
   export type NestedIntFilter<$PrismaModel = never> = {
@@ -19246,6 +25707,14 @@ export namespace Prisma {
     _max?: NestedEnumStatusFilter<$PrismaModel>
   }
 
+  export type NestedBoolWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: boolean | BooleanFieldRefInput<$PrismaModel>
+    not?: NestedBoolWithAggregatesFilter<$PrismaModel> | boolean
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedBoolFilter<$PrismaModel>
+    _max?: NestedBoolFilter<$PrismaModel>
+  }
+
   export type NestedEnumBillingPeriodWithAggregatesFilter<$PrismaModel = never> = {
     equals?: $Enums.BillingPeriod | EnumBillingPeriodFieldRefInput<$PrismaModel>
     in?: $Enums.BillingPeriod[] | ListEnumBillingPeriodFieldRefInput<$PrismaModel>
@@ -19280,14 +25749,6 @@ export namespace Prisma {
     _count?: NestedIntNullableFilter<$PrismaModel>
     _min?: NestedEnumDiscountTypeNullableFilter<$PrismaModel>
     _max?: NestedEnumDiscountTypeNullableFilter<$PrismaModel>
-  }
-
-  export type NestedBoolWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: boolean | BooleanFieldRefInput<$PrismaModel>
-    not?: NestedBoolWithAggregatesFilter<$PrismaModel> | boolean
-    _count?: NestedIntFilter<$PrismaModel>
-    _min?: NestedBoolFilter<$PrismaModel>
-    _max?: NestedBoolFilter<$PrismaModel>
   }
 
   export type NestedIntWithAggregatesFilter<$PrismaModel = never> = {
@@ -19510,6 +25971,23 @@ export namespace Prisma {
     _max?: NestedEnumUsagePeriodTypeFilter<$PrismaModel>
   }
 
+  export type NestedEnumAdminActionFilter<$PrismaModel = never> = {
+    equals?: $Enums.AdminAction | EnumAdminActionFieldRefInput<$PrismaModel>
+    in?: $Enums.AdminAction[] | ListEnumAdminActionFieldRefInput<$PrismaModel>
+    notIn?: $Enums.AdminAction[] | ListEnumAdminActionFieldRefInput<$PrismaModel>
+    not?: NestedEnumAdminActionFilter<$PrismaModel> | $Enums.AdminAction
+  }
+
+  export type NestedEnumAdminActionWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.AdminAction | EnumAdminActionFieldRefInput<$PrismaModel>
+    in?: $Enums.AdminAction[] | ListEnumAdminActionFieldRefInput<$PrismaModel>
+    notIn?: $Enums.AdminAction[] | ListEnumAdminActionFieldRefInput<$PrismaModel>
+    not?: NestedEnumAdminActionWithAggregatesFilter<$PrismaModel> | $Enums.AdminAction
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumAdminActionFilter<$PrismaModel>
+    _max?: NestedEnumAdminActionFilter<$PrismaModel>
+  }
+
   export type PromoCodeCreateWithoutCompaniesInput = {
     id?: string
     code: string
@@ -19689,6 +26167,27 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type DeploymentMappingCreateWithoutCompanyInput = {
+    id?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    vercelAccount?: VercelAccountCreateNestedOneWithoutDeploymentsInput
+    supabaseAccount?: SupabaseAccountCreateNestedOneWithoutDeploymentsInput
+  }
+
+  export type DeploymentMappingUncheckedCreateWithoutCompanyInput = {
+    id?: string
+    vercelAccountId?: string | null
+    supabaseAccountId?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type DeploymentMappingCreateOrConnectWithoutCompanyInput = {
+    where: DeploymentMappingWhereUniqueInput
+    create: XOR<DeploymentMappingCreateWithoutCompanyInput, DeploymentMappingUncheckedCreateWithoutCompanyInput>
+  }
+
   export type PromoCodeUpsertWithoutCompaniesInput = {
     update: XOR<PromoCodeUpdateWithoutCompaniesInput, PromoCodeUncheckedUpdateWithoutCompaniesInput>
     create: XOR<PromoCodeCreateWithoutCompaniesInput, PromoCodeUncheckedCreateWithoutCompaniesInput>
@@ -19847,6 +26346,33 @@ export namespace Prisma {
     metadata?: JsonNullableFilter<"Usage">
     createdAt?: DateTimeFilter<"Usage"> | Date | string
     updatedAt?: DateTimeFilter<"Usage"> | Date | string
+  }
+
+  export type DeploymentMappingUpsertWithoutCompanyInput = {
+    update: XOR<DeploymentMappingUpdateWithoutCompanyInput, DeploymentMappingUncheckedUpdateWithoutCompanyInput>
+    create: XOR<DeploymentMappingCreateWithoutCompanyInput, DeploymentMappingUncheckedCreateWithoutCompanyInput>
+    where?: DeploymentMappingWhereInput
+  }
+
+  export type DeploymentMappingUpdateToOneWithWhereWithoutCompanyInput = {
+    where?: DeploymentMappingWhereInput
+    data: XOR<DeploymentMappingUpdateWithoutCompanyInput, DeploymentMappingUncheckedUpdateWithoutCompanyInput>
+  }
+
+  export type DeploymentMappingUpdateWithoutCompanyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    vercelAccount?: VercelAccountUpdateOneWithoutDeploymentsNestedInput
+    supabaseAccount?: SupabaseAccountUpdateOneWithoutDeploymentsNestedInput
+  }
+
+  export type DeploymentMappingUncheckedUpdateWithoutCompanyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    vercelAccountId?: NullableStringFieldUpdateOperationsInput | string | null
+    supabaseAccountId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type AccountCreateWithoutUserInput = {
@@ -20115,6 +26641,11 @@ export namespace Prisma {
     plan?: $Enums.Plan
     status?: $Enums.Status
     trialEndsAt?: Date | string | null
+    trialStartedAt?: Date | string | null
+    planUpgradedAt?: Date | string | null
+    isAccessible?: boolean
+    manualStatusOverride?: string | null
+    lastStatusCheckAt?: Date | string | null
     billingPeriod?: $Enums.BillingPeriod
     subscriptionStartDate?: Date | string | null
     subscriptionEndDate?: Date | string | null
@@ -20127,6 +26658,9 @@ export namespace Prisma {
     adminName: string
     adminEmail: string
     adminPhone: string
+    demoAdminEmail?: string | null
+    demoAdminPassword?: string | null
+    demoAdminCreatedAt?: Date | string | null
     salonsCount?: number
     employeesCount?: number
     clientsCount?: number
@@ -20138,6 +26672,7 @@ export namespace Prisma {
     promoCode?: PromoCodeCreateNestedOneWithoutCompaniesInput
     payments?: PaymentCreateNestedManyWithoutCompanyInput
     usage?: UsageCreateNestedManyWithoutCompanyInput
+    deploymentMapping?: DeploymentMappingCreateNestedOneWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutInvoicesInput = {
@@ -20166,6 +26701,11 @@ export namespace Prisma {
     plan?: $Enums.Plan
     status?: $Enums.Status
     trialEndsAt?: Date | string | null
+    trialStartedAt?: Date | string | null
+    planUpgradedAt?: Date | string | null
+    isAccessible?: boolean
+    manualStatusOverride?: string | null
+    lastStatusCheckAt?: Date | string | null
     billingPeriod?: $Enums.BillingPeriod
     subscriptionStartDate?: Date | string | null
     subscriptionEndDate?: Date | string | null
@@ -20179,6 +26719,9 @@ export namespace Prisma {
     adminName: string
     adminEmail: string
     adminPhone: string
+    demoAdminEmail?: string | null
+    demoAdminPassword?: string | null
+    demoAdminCreatedAt?: Date | string | null
     salonsCount?: number
     employeesCount?: number
     clientsCount?: number
@@ -20189,6 +26732,7 @@ export namespace Prisma {
     supabaseProjectUrl?: string | null
     payments?: PaymentUncheckedCreateNestedManyWithoutCompanyInput
     usage?: UsageUncheckedCreateNestedManyWithoutCompanyInput
+    deploymentMapping?: DeploymentMappingUncheckedCreateNestedOneWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutInvoicesInput = {
@@ -20283,6 +26827,11 @@ export namespace Prisma {
     plan?: EnumPlanFieldUpdateOperationsInput | $Enums.Plan
     status?: EnumStatusFieldUpdateOperationsInput | $Enums.Status
     trialEndsAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    trialStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    planUpgradedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    isAccessible?: BoolFieldUpdateOperationsInput | boolean
+    manualStatusOverride?: NullableStringFieldUpdateOperationsInput | string | null
+    lastStatusCheckAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     billingPeriod?: EnumBillingPeriodFieldUpdateOperationsInput | $Enums.BillingPeriod
     subscriptionStartDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     subscriptionEndDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -20295,6 +26844,9 @@ export namespace Prisma {
     adminName?: StringFieldUpdateOperationsInput | string
     adminEmail?: StringFieldUpdateOperationsInput | string
     adminPhone?: StringFieldUpdateOperationsInput | string
+    demoAdminEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    demoAdminPassword?: NullableStringFieldUpdateOperationsInput | string | null
+    demoAdminCreatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     salonsCount?: IntFieldUpdateOperationsInput | number
     employeesCount?: IntFieldUpdateOperationsInput | number
     clientsCount?: IntFieldUpdateOperationsInput | number
@@ -20306,6 +26858,7 @@ export namespace Prisma {
     promoCode?: PromoCodeUpdateOneWithoutCompaniesNestedInput
     payments?: PaymentUpdateManyWithoutCompanyNestedInput
     usage?: UsageUpdateManyWithoutCompanyNestedInput
+    deploymentMapping?: DeploymentMappingUpdateOneWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutInvoicesInput = {
@@ -20334,6 +26887,11 @@ export namespace Prisma {
     plan?: EnumPlanFieldUpdateOperationsInput | $Enums.Plan
     status?: EnumStatusFieldUpdateOperationsInput | $Enums.Status
     trialEndsAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    trialStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    planUpgradedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    isAccessible?: BoolFieldUpdateOperationsInput | boolean
+    manualStatusOverride?: NullableStringFieldUpdateOperationsInput | string | null
+    lastStatusCheckAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     billingPeriod?: EnumBillingPeriodFieldUpdateOperationsInput | $Enums.BillingPeriod
     subscriptionStartDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     subscriptionEndDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -20347,6 +26905,9 @@ export namespace Prisma {
     adminName?: StringFieldUpdateOperationsInput | string
     adminEmail?: StringFieldUpdateOperationsInput | string
     adminPhone?: StringFieldUpdateOperationsInput | string
+    demoAdminEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    demoAdminPassword?: NullableStringFieldUpdateOperationsInput | string | null
+    demoAdminCreatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     salonsCount?: IntFieldUpdateOperationsInput | number
     employeesCount?: IntFieldUpdateOperationsInput | number
     clientsCount?: IntFieldUpdateOperationsInput | number
@@ -20357,6 +26918,7 @@ export namespace Prisma {
     supabaseProjectUrl?: NullableStringFieldUpdateOperationsInput | string | null
     payments?: PaymentUncheckedUpdateManyWithoutCompanyNestedInput
     usage?: UsageUncheckedUpdateManyWithoutCompanyNestedInput
+    deploymentMapping?: DeploymentMappingUncheckedUpdateOneWithoutCompanyNestedInput
   }
 
   export type PaymentUpsertWithWhereUniqueWithoutInvoiceInput = {
@@ -20401,6 +26963,11 @@ export namespace Prisma {
     plan?: $Enums.Plan
     status?: $Enums.Status
     trialEndsAt?: Date | string | null
+    trialStartedAt?: Date | string | null
+    planUpgradedAt?: Date | string | null
+    isAccessible?: boolean
+    manualStatusOverride?: string | null
+    lastStatusCheckAt?: Date | string | null
     billingPeriod?: $Enums.BillingPeriod
     subscriptionStartDate?: Date | string | null
     subscriptionEndDate?: Date | string | null
@@ -20413,6 +26980,9 @@ export namespace Prisma {
     adminName: string
     adminEmail: string
     adminPhone: string
+    demoAdminEmail?: string | null
+    demoAdminPassword?: string | null
+    demoAdminCreatedAt?: Date | string | null
     salonsCount?: number
     employeesCount?: number
     clientsCount?: number
@@ -20424,6 +26994,7 @@ export namespace Prisma {
     promoCode?: PromoCodeCreateNestedOneWithoutCompaniesInput
     invoices?: InvoiceCreateNestedManyWithoutCompanyInput
     usage?: UsageCreateNestedManyWithoutCompanyInput
+    deploymentMapping?: DeploymentMappingCreateNestedOneWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutPaymentsInput = {
@@ -20452,6 +27023,11 @@ export namespace Prisma {
     plan?: $Enums.Plan
     status?: $Enums.Status
     trialEndsAt?: Date | string | null
+    trialStartedAt?: Date | string | null
+    planUpgradedAt?: Date | string | null
+    isAccessible?: boolean
+    manualStatusOverride?: string | null
+    lastStatusCheckAt?: Date | string | null
     billingPeriod?: $Enums.BillingPeriod
     subscriptionStartDate?: Date | string | null
     subscriptionEndDate?: Date | string | null
@@ -20465,6 +27041,9 @@ export namespace Prisma {
     adminName: string
     adminEmail: string
     adminPhone: string
+    demoAdminEmail?: string | null
+    demoAdminPassword?: string | null
+    demoAdminCreatedAt?: Date | string | null
     salonsCount?: number
     employeesCount?: number
     clientsCount?: number
@@ -20475,6 +27054,7 @@ export namespace Prisma {
     supabaseProjectUrl?: string | null
     invoices?: InvoiceUncheckedCreateNestedManyWithoutCompanyInput
     usage?: UsageUncheckedCreateNestedManyWithoutCompanyInput
+    deploymentMapping?: DeploymentMappingUncheckedCreateNestedOneWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutPaymentsInput = {
@@ -20564,6 +27144,11 @@ export namespace Prisma {
     plan?: EnumPlanFieldUpdateOperationsInput | $Enums.Plan
     status?: EnumStatusFieldUpdateOperationsInput | $Enums.Status
     trialEndsAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    trialStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    planUpgradedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    isAccessible?: BoolFieldUpdateOperationsInput | boolean
+    manualStatusOverride?: NullableStringFieldUpdateOperationsInput | string | null
+    lastStatusCheckAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     billingPeriod?: EnumBillingPeriodFieldUpdateOperationsInput | $Enums.BillingPeriod
     subscriptionStartDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     subscriptionEndDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -20576,6 +27161,9 @@ export namespace Prisma {
     adminName?: StringFieldUpdateOperationsInput | string
     adminEmail?: StringFieldUpdateOperationsInput | string
     adminPhone?: StringFieldUpdateOperationsInput | string
+    demoAdminEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    demoAdminPassword?: NullableStringFieldUpdateOperationsInput | string | null
+    demoAdminCreatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     salonsCount?: IntFieldUpdateOperationsInput | number
     employeesCount?: IntFieldUpdateOperationsInput | number
     clientsCount?: IntFieldUpdateOperationsInput | number
@@ -20587,6 +27175,7 @@ export namespace Prisma {
     promoCode?: PromoCodeUpdateOneWithoutCompaniesNestedInput
     invoices?: InvoiceUpdateManyWithoutCompanyNestedInput
     usage?: UsageUpdateManyWithoutCompanyNestedInput
+    deploymentMapping?: DeploymentMappingUpdateOneWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutPaymentsInput = {
@@ -20615,6 +27204,11 @@ export namespace Prisma {
     plan?: EnumPlanFieldUpdateOperationsInput | $Enums.Plan
     status?: EnumStatusFieldUpdateOperationsInput | $Enums.Status
     trialEndsAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    trialStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    planUpgradedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    isAccessible?: BoolFieldUpdateOperationsInput | boolean
+    manualStatusOverride?: NullableStringFieldUpdateOperationsInput | string | null
+    lastStatusCheckAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     billingPeriod?: EnumBillingPeriodFieldUpdateOperationsInput | $Enums.BillingPeriod
     subscriptionStartDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     subscriptionEndDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -20628,6 +27222,9 @@ export namespace Prisma {
     adminName?: StringFieldUpdateOperationsInput | string
     adminEmail?: StringFieldUpdateOperationsInput | string
     adminPhone?: StringFieldUpdateOperationsInput | string
+    demoAdminEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    demoAdminPassword?: NullableStringFieldUpdateOperationsInput | string | null
+    demoAdminCreatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     salonsCount?: IntFieldUpdateOperationsInput | number
     employeesCount?: IntFieldUpdateOperationsInput | number
     clientsCount?: IntFieldUpdateOperationsInput | number
@@ -20638,6 +27235,7 @@ export namespace Prisma {
     supabaseProjectUrl?: NullableStringFieldUpdateOperationsInput | string | null
     invoices?: InvoiceUncheckedUpdateManyWithoutCompanyNestedInput
     usage?: UsageUncheckedUpdateManyWithoutCompanyNestedInput
+    deploymentMapping?: DeploymentMappingUncheckedUpdateOneWithoutCompanyNestedInput
   }
 
   export type InvoiceUpsertWithoutPaymentsInput = {
@@ -20717,6 +27315,11 @@ export namespace Prisma {
     plan?: $Enums.Plan
     status?: $Enums.Status
     trialEndsAt?: Date | string | null
+    trialStartedAt?: Date | string | null
+    planUpgradedAt?: Date | string | null
+    isAccessible?: boolean
+    manualStatusOverride?: string | null
+    lastStatusCheckAt?: Date | string | null
     billingPeriod?: $Enums.BillingPeriod
     subscriptionStartDate?: Date | string | null
     subscriptionEndDate?: Date | string | null
@@ -20729,6 +27332,9 @@ export namespace Prisma {
     adminName: string
     adminEmail: string
     adminPhone: string
+    demoAdminEmail?: string | null
+    demoAdminPassword?: string | null
+    demoAdminCreatedAt?: Date | string | null
     salonsCount?: number
     employeesCount?: number
     clientsCount?: number
@@ -20740,6 +27346,7 @@ export namespace Prisma {
     invoices?: InvoiceCreateNestedManyWithoutCompanyInput
     payments?: PaymentCreateNestedManyWithoutCompanyInput
     usage?: UsageCreateNestedManyWithoutCompanyInput
+    deploymentMapping?: DeploymentMappingCreateNestedOneWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutPromoCodeInput = {
@@ -20768,6 +27375,11 @@ export namespace Prisma {
     plan?: $Enums.Plan
     status?: $Enums.Status
     trialEndsAt?: Date | string | null
+    trialStartedAt?: Date | string | null
+    planUpgradedAt?: Date | string | null
+    isAccessible?: boolean
+    manualStatusOverride?: string | null
+    lastStatusCheckAt?: Date | string | null
     billingPeriod?: $Enums.BillingPeriod
     subscriptionStartDate?: Date | string | null
     subscriptionEndDate?: Date | string | null
@@ -20780,6 +27392,9 @@ export namespace Prisma {
     adminName: string
     adminEmail: string
     adminPhone: string
+    demoAdminEmail?: string | null
+    demoAdminPassword?: string | null
+    demoAdminCreatedAt?: Date | string | null
     salonsCount?: number
     employeesCount?: number
     clientsCount?: number
@@ -20791,6 +27406,7 @@ export namespace Prisma {
     invoices?: InvoiceUncheckedCreateNestedManyWithoutCompanyInput
     payments?: PaymentUncheckedCreateNestedManyWithoutCompanyInput
     usage?: UsageUncheckedCreateNestedManyWithoutCompanyInput
+    deploymentMapping?: DeploymentMappingUncheckedCreateNestedOneWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutPromoCodeInput = {
@@ -20848,6 +27464,11 @@ export namespace Prisma {
     plan?: EnumPlanFilter<"Company"> | $Enums.Plan
     status?: EnumStatusFilter<"Company"> | $Enums.Status
     trialEndsAt?: DateTimeNullableFilter<"Company"> | Date | string | null
+    trialStartedAt?: DateTimeNullableFilter<"Company"> | Date | string | null
+    planUpgradedAt?: DateTimeNullableFilter<"Company"> | Date | string | null
+    isAccessible?: BoolFilter<"Company"> | boolean
+    manualStatusOverride?: StringNullableFilter<"Company"> | string | null
+    lastStatusCheckAt?: DateTimeNullableFilter<"Company"> | Date | string | null
     billingPeriod?: EnumBillingPeriodFilter<"Company"> | $Enums.BillingPeriod
     subscriptionStartDate?: DateTimeNullableFilter<"Company"> | Date | string | null
     subscriptionEndDate?: DateTimeNullableFilter<"Company"> | Date | string | null
@@ -20861,6 +27482,9 @@ export namespace Prisma {
     adminName?: StringFilter<"Company"> | string
     adminEmail?: StringFilter<"Company"> | string
     adminPhone?: StringFilter<"Company"> | string
+    demoAdminEmail?: StringNullableFilter<"Company"> | string | null
+    demoAdminPassword?: StringNullableFilter<"Company"> | string | null
+    demoAdminCreatedAt?: DateTimeNullableFilter<"Company"> | Date | string | null
     salonsCount?: IntFilter<"Company"> | number
     employeesCount?: IntFilter<"Company"> | number
     clientsCount?: IntFilter<"Company"> | number
@@ -20897,6 +27521,11 @@ export namespace Prisma {
     plan?: $Enums.Plan
     status?: $Enums.Status
     trialEndsAt?: Date | string | null
+    trialStartedAt?: Date | string | null
+    planUpgradedAt?: Date | string | null
+    isAccessible?: boolean
+    manualStatusOverride?: string | null
+    lastStatusCheckAt?: Date | string | null
     billingPeriod?: $Enums.BillingPeriod
     subscriptionStartDate?: Date | string | null
     subscriptionEndDate?: Date | string | null
@@ -20909,6 +27538,9 @@ export namespace Prisma {
     adminName: string
     adminEmail: string
     adminPhone: string
+    demoAdminEmail?: string | null
+    demoAdminPassword?: string | null
+    demoAdminCreatedAt?: Date | string | null
     salonsCount?: number
     employeesCount?: number
     clientsCount?: number
@@ -20920,6 +27552,7 @@ export namespace Prisma {
     promoCode?: PromoCodeCreateNestedOneWithoutCompaniesInput
     invoices?: InvoiceCreateNestedManyWithoutCompanyInput
     payments?: PaymentCreateNestedManyWithoutCompanyInput
+    deploymentMapping?: DeploymentMappingCreateNestedOneWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutUsageInput = {
@@ -20948,6 +27581,11 @@ export namespace Prisma {
     plan?: $Enums.Plan
     status?: $Enums.Status
     trialEndsAt?: Date | string | null
+    trialStartedAt?: Date | string | null
+    planUpgradedAt?: Date | string | null
+    isAccessible?: boolean
+    manualStatusOverride?: string | null
+    lastStatusCheckAt?: Date | string | null
     billingPeriod?: $Enums.BillingPeriod
     subscriptionStartDate?: Date | string | null
     subscriptionEndDate?: Date | string | null
@@ -20961,6 +27599,9 @@ export namespace Prisma {
     adminName: string
     adminEmail: string
     adminPhone: string
+    demoAdminEmail?: string | null
+    demoAdminPassword?: string | null
+    demoAdminCreatedAt?: Date | string | null
     salonsCount?: number
     employeesCount?: number
     clientsCount?: number
@@ -20971,6 +27612,7 @@ export namespace Prisma {
     supabaseProjectUrl?: string | null
     invoices?: InvoiceUncheckedCreateNestedManyWithoutCompanyInput
     payments?: PaymentUncheckedCreateNestedManyWithoutCompanyInput
+    deploymentMapping?: DeploymentMappingUncheckedCreateNestedOneWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutUsageInput = {
@@ -21015,6 +27657,11 @@ export namespace Prisma {
     plan?: EnumPlanFieldUpdateOperationsInput | $Enums.Plan
     status?: EnumStatusFieldUpdateOperationsInput | $Enums.Status
     trialEndsAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    trialStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    planUpgradedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    isAccessible?: BoolFieldUpdateOperationsInput | boolean
+    manualStatusOverride?: NullableStringFieldUpdateOperationsInput | string | null
+    lastStatusCheckAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     billingPeriod?: EnumBillingPeriodFieldUpdateOperationsInput | $Enums.BillingPeriod
     subscriptionStartDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     subscriptionEndDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -21027,6 +27674,9 @@ export namespace Prisma {
     adminName?: StringFieldUpdateOperationsInput | string
     adminEmail?: StringFieldUpdateOperationsInput | string
     adminPhone?: StringFieldUpdateOperationsInput | string
+    demoAdminEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    demoAdminPassword?: NullableStringFieldUpdateOperationsInput | string | null
+    demoAdminCreatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     salonsCount?: IntFieldUpdateOperationsInput | number
     employeesCount?: IntFieldUpdateOperationsInput | number
     clientsCount?: IntFieldUpdateOperationsInput | number
@@ -21038,6 +27688,7 @@ export namespace Prisma {
     promoCode?: PromoCodeUpdateOneWithoutCompaniesNestedInput
     invoices?: InvoiceUpdateManyWithoutCompanyNestedInput
     payments?: PaymentUpdateManyWithoutCompanyNestedInput
+    deploymentMapping?: DeploymentMappingUpdateOneWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutUsageInput = {
@@ -21066,6 +27717,11 @@ export namespace Prisma {
     plan?: EnumPlanFieldUpdateOperationsInput | $Enums.Plan
     status?: EnumStatusFieldUpdateOperationsInput | $Enums.Status
     trialEndsAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    trialStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    planUpgradedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    isAccessible?: BoolFieldUpdateOperationsInput | boolean
+    manualStatusOverride?: NullableStringFieldUpdateOperationsInput | string | null
+    lastStatusCheckAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     billingPeriod?: EnumBillingPeriodFieldUpdateOperationsInput | $Enums.BillingPeriod
     subscriptionStartDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     subscriptionEndDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -21079,6 +27735,9 @@ export namespace Prisma {
     adminName?: StringFieldUpdateOperationsInput | string
     adminEmail?: StringFieldUpdateOperationsInput | string
     adminPhone?: StringFieldUpdateOperationsInput | string
+    demoAdminEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    demoAdminPassword?: NullableStringFieldUpdateOperationsInput | string | null
+    demoAdminCreatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     salonsCount?: IntFieldUpdateOperationsInput | number
     employeesCount?: IntFieldUpdateOperationsInput | number
     clientsCount?: IntFieldUpdateOperationsInput | number
@@ -21089,6 +27748,495 @@ export namespace Prisma {
     supabaseProjectUrl?: NullableStringFieldUpdateOperationsInput | string | null
     invoices?: InvoiceUncheckedUpdateManyWithoutCompanyNestedInput
     payments?: PaymentUncheckedUpdateManyWithoutCompanyNestedInput
+    deploymentMapping?: DeploymentMappingUncheckedUpdateOneWithoutCompanyNestedInput
+  }
+
+  export type DeploymentMappingCreateWithoutVercelAccountInput = {
+    id?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    company: CompanyCreateNestedOneWithoutDeploymentMappingInput
+    supabaseAccount?: SupabaseAccountCreateNestedOneWithoutDeploymentsInput
+  }
+
+  export type DeploymentMappingUncheckedCreateWithoutVercelAccountInput = {
+    id?: string
+    companyId: string
+    supabaseAccountId?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type DeploymentMappingCreateOrConnectWithoutVercelAccountInput = {
+    where: DeploymentMappingWhereUniqueInput
+    create: XOR<DeploymentMappingCreateWithoutVercelAccountInput, DeploymentMappingUncheckedCreateWithoutVercelAccountInput>
+  }
+
+  export type DeploymentMappingCreateManyVercelAccountInputEnvelope = {
+    data: DeploymentMappingCreateManyVercelAccountInput | DeploymentMappingCreateManyVercelAccountInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type DeploymentMappingUpsertWithWhereUniqueWithoutVercelAccountInput = {
+    where: DeploymentMappingWhereUniqueInput
+    update: XOR<DeploymentMappingUpdateWithoutVercelAccountInput, DeploymentMappingUncheckedUpdateWithoutVercelAccountInput>
+    create: XOR<DeploymentMappingCreateWithoutVercelAccountInput, DeploymentMappingUncheckedCreateWithoutVercelAccountInput>
+  }
+
+  export type DeploymentMappingUpdateWithWhereUniqueWithoutVercelAccountInput = {
+    where: DeploymentMappingWhereUniqueInput
+    data: XOR<DeploymentMappingUpdateWithoutVercelAccountInput, DeploymentMappingUncheckedUpdateWithoutVercelAccountInput>
+  }
+
+  export type DeploymentMappingUpdateManyWithWhereWithoutVercelAccountInput = {
+    where: DeploymentMappingScalarWhereInput
+    data: XOR<DeploymentMappingUpdateManyMutationInput, DeploymentMappingUncheckedUpdateManyWithoutVercelAccountInput>
+  }
+
+  export type DeploymentMappingScalarWhereInput = {
+    AND?: DeploymentMappingScalarWhereInput | DeploymentMappingScalarWhereInput[]
+    OR?: DeploymentMappingScalarWhereInput[]
+    NOT?: DeploymentMappingScalarWhereInput | DeploymentMappingScalarWhereInput[]
+    id?: StringFilter<"DeploymentMapping"> | string
+    companyId?: StringFilter<"DeploymentMapping"> | string
+    vercelAccountId?: StringNullableFilter<"DeploymentMapping"> | string | null
+    supabaseAccountId?: StringNullableFilter<"DeploymentMapping"> | string | null
+    createdAt?: DateTimeFilter<"DeploymentMapping"> | Date | string
+    updatedAt?: DateTimeFilter<"DeploymentMapping"> | Date | string
+  }
+
+  export type DeploymentMappingCreateWithoutSupabaseAccountInput = {
+    id?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    company: CompanyCreateNestedOneWithoutDeploymentMappingInput
+    vercelAccount?: VercelAccountCreateNestedOneWithoutDeploymentsInput
+  }
+
+  export type DeploymentMappingUncheckedCreateWithoutSupabaseAccountInput = {
+    id?: string
+    companyId: string
+    vercelAccountId?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type DeploymentMappingCreateOrConnectWithoutSupabaseAccountInput = {
+    where: DeploymentMappingWhereUniqueInput
+    create: XOR<DeploymentMappingCreateWithoutSupabaseAccountInput, DeploymentMappingUncheckedCreateWithoutSupabaseAccountInput>
+  }
+
+  export type DeploymentMappingCreateManySupabaseAccountInputEnvelope = {
+    data: DeploymentMappingCreateManySupabaseAccountInput | DeploymentMappingCreateManySupabaseAccountInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type DeploymentMappingUpsertWithWhereUniqueWithoutSupabaseAccountInput = {
+    where: DeploymentMappingWhereUniqueInput
+    update: XOR<DeploymentMappingUpdateWithoutSupabaseAccountInput, DeploymentMappingUncheckedUpdateWithoutSupabaseAccountInput>
+    create: XOR<DeploymentMappingCreateWithoutSupabaseAccountInput, DeploymentMappingUncheckedCreateWithoutSupabaseAccountInput>
+  }
+
+  export type DeploymentMappingUpdateWithWhereUniqueWithoutSupabaseAccountInput = {
+    where: DeploymentMappingWhereUniqueInput
+    data: XOR<DeploymentMappingUpdateWithoutSupabaseAccountInput, DeploymentMappingUncheckedUpdateWithoutSupabaseAccountInput>
+  }
+
+  export type DeploymentMappingUpdateManyWithWhereWithoutSupabaseAccountInput = {
+    where: DeploymentMappingScalarWhereInput
+    data: XOR<DeploymentMappingUpdateManyMutationInput, DeploymentMappingUncheckedUpdateManyWithoutSupabaseAccountInput>
+  }
+
+  export type CompanyCreateWithoutDeploymentMappingInput = {
+    id?: string
+    name: string
+    slug: string
+    industry?: $Enums.CompanyIndustry
+    companyType?: $Enums.CompanyType
+    enabledModules?: NullableJsonNullValueInput | InputJsonValue
+    vercelProjectId?: string | null
+    vercelDeploymentUrl?: string | null
+    vercelDeploymentId?: string | null
+    vercelToken?: string | null
+    vercelTeamId?: string | null
+    vpsServerUrl?: string | null
+    vpsSshHost?: string | null
+    vpsSshUser?: string | null
+    vpsSshKey?: string | null
+    instanceUrl?: string | null
+    databaseUrl?: string | null
+    deploymentStatus?: $Enums.DeploymentStatus
+    deploymentTarget?: $Enums.DeploymentTarget
+    migrationStatus?: NullableJsonNullValueInput | InputJsonValue
+    lastDeployedAt?: Date | string | null
+    lastMigratedAt?: Date | string | null
+    plan?: $Enums.Plan
+    status?: $Enums.Status
+    trialEndsAt?: Date | string | null
+    trialStartedAt?: Date | string | null
+    planUpgradedAt?: Date | string | null
+    isAccessible?: boolean
+    manualStatusOverride?: string | null
+    lastStatusCheckAt?: Date | string | null
+    billingPeriod?: $Enums.BillingPeriod
+    subscriptionStartDate?: Date | string | null
+    subscriptionEndDate?: Date | string | null
+    subscriptionPrice?: Decimal | DecimalJsLike | number | string | null
+    subscriptionDiscount?: Decimal | DecimalJsLike | number | string | null
+    subscriptionDiscountType?: $Enums.DiscountType | null
+    subscriptionCurrency?: string
+    autoRenew?: boolean
+    cancelAtPeriodEnd?: boolean
+    adminName: string
+    adminEmail: string
+    adminPhone: string
+    demoAdminEmail?: string | null
+    demoAdminPassword?: string | null
+    demoAdminCreatedAt?: Date | string | null
+    salonsCount?: number
+    employeesCount?: number
+    clientsCount?: number
+    tempAdminPassword?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    supabaseDbPassword?: string | null
+    supabaseProjectUrl?: string | null
+    promoCode?: PromoCodeCreateNestedOneWithoutCompaniesInput
+    invoices?: InvoiceCreateNestedManyWithoutCompanyInput
+    payments?: PaymentCreateNestedManyWithoutCompanyInput
+    usage?: UsageCreateNestedManyWithoutCompanyInput
+  }
+
+  export type CompanyUncheckedCreateWithoutDeploymentMappingInput = {
+    id?: string
+    name: string
+    slug: string
+    industry?: $Enums.CompanyIndustry
+    companyType?: $Enums.CompanyType
+    enabledModules?: NullableJsonNullValueInput | InputJsonValue
+    vercelProjectId?: string | null
+    vercelDeploymentUrl?: string | null
+    vercelDeploymentId?: string | null
+    vercelToken?: string | null
+    vercelTeamId?: string | null
+    vpsServerUrl?: string | null
+    vpsSshHost?: string | null
+    vpsSshUser?: string | null
+    vpsSshKey?: string | null
+    instanceUrl?: string | null
+    databaseUrl?: string | null
+    deploymentStatus?: $Enums.DeploymentStatus
+    deploymentTarget?: $Enums.DeploymentTarget
+    migrationStatus?: NullableJsonNullValueInput | InputJsonValue
+    lastDeployedAt?: Date | string | null
+    lastMigratedAt?: Date | string | null
+    plan?: $Enums.Plan
+    status?: $Enums.Status
+    trialEndsAt?: Date | string | null
+    trialStartedAt?: Date | string | null
+    planUpgradedAt?: Date | string | null
+    isAccessible?: boolean
+    manualStatusOverride?: string | null
+    lastStatusCheckAt?: Date | string | null
+    billingPeriod?: $Enums.BillingPeriod
+    subscriptionStartDate?: Date | string | null
+    subscriptionEndDate?: Date | string | null
+    subscriptionPrice?: Decimal | DecimalJsLike | number | string | null
+    subscriptionDiscount?: Decimal | DecimalJsLike | number | string | null
+    subscriptionDiscountType?: $Enums.DiscountType | null
+    subscriptionCurrency?: string
+    promoCodeId?: string | null
+    autoRenew?: boolean
+    cancelAtPeriodEnd?: boolean
+    adminName: string
+    adminEmail: string
+    adminPhone: string
+    demoAdminEmail?: string | null
+    demoAdminPassword?: string | null
+    demoAdminCreatedAt?: Date | string | null
+    salonsCount?: number
+    employeesCount?: number
+    clientsCount?: number
+    tempAdminPassword?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    supabaseDbPassword?: string | null
+    supabaseProjectUrl?: string | null
+    invoices?: InvoiceUncheckedCreateNestedManyWithoutCompanyInput
+    payments?: PaymentUncheckedCreateNestedManyWithoutCompanyInput
+    usage?: UsageUncheckedCreateNestedManyWithoutCompanyInput
+  }
+
+  export type CompanyCreateOrConnectWithoutDeploymentMappingInput = {
+    where: CompanyWhereUniqueInput
+    create: XOR<CompanyCreateWithoutDeploymentMappingInput, CompanyUncheckedCreateWithoutDeploymentMappingInput>
+  }
+
+  export type VercelAccountCreateWithoutDeploymentsInput = {
+    id?: string
+    token: string
+    teamId?: string | null
+    email: string
+    isActive?: boolean
+    projectsCount?: number
+    maxProjects?: number
+    lastCheckedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type VercelAccountUncheckedCreateWithoutDeploymentsInput = {
+    id?: string
+    token: string
+    teamId?: string | null
+    email: string
+    isActive?: boolean
+    projectsCount?: number
+    maxProjects?: number
+    lastCheckedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type VercelAccountCreateOrConnectWithoutDeploymentsInput = {
+    where: VercelAccountWhereUniqueInput
+    create: XOR<VercelAccountCreateWithoutDeploymentsInput, VercelAccountUncheckedCreateWithoutDeploymentsInput>
+  }
+
+  export type SupabaseAccountCreateWithoutDeploymentsInput = {
+    id?: string
+    token: string
+    organizationId: string
+    email: string
+    isActive?: boolean
+    projectsCount?: number
+    maxProjects?: number
+    lastCheckedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type SupabaseAccountUncheckedCreateWithoutDeploymentsInput = {
+    id?: string
+    token: string
+    organizationId: string
+    email: string
+    isActive?: boolean
+    projectsCount?: number
+    maxProjects?: number
+    lastCheckedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type SupabaseAccountCreateOrConnectWithoutDeploymentsInput = {
+    where: SupabaseAccountWhereUniqueInput
+    create: XOR<SupabaseAccountCreateWithoutDeploymentsInput, SupabaseAccountUncheckedCreateWithoutDeploymentsInput>
+  }
+
+  export type CompanyUpsertWithoutDeploymentMappingInput = {
+    update: XOR<CompanyUpdateWithoutDeploymentMappingInput, CompanyUncheckedUpdateWithoutDeploymentMappingInput>
+    create: XOR<CompanyCreateWithoutDeploymentMappingInput, CompanyUncheckedCreateWithoutDeploymentMappingInput>
+    where?: CompanyWhereInput
+  }
+
+  export type CompanyUpdateToOneWithWhereWithoutDeploymentMappingInput = {
+    where?: CompanyWhereInput
+    data: XOR<CompanyUpdateWithoutDeploymentMappingInput, CompanyUncheckedUpdateWithoutDeploymentMappingInput>
+  }
+
+  export type CompanyUpdateWithoutDeploymentMappingInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    slug?: StringFieldUpdateOperationsInput | string
+    industry?: EnumCompanyIndustryFieldUpdateOperationsInput | $Enums.CompanyIndustry
+    companyType?: EnumCompanyTypeFieldUpdateOperationsInput | $Enums.CompanyType
+    enabledModules?: NullableJsonNullValueInput | InputJsonValue
+    vercelProjectId?: NullableStringFieldUpdateOperationsInput | string | null
+    vercelDeploymentUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    vercelDeploymentId?: NullableStringFieldUpdateOperationsInput | string | null
+    vercelToken?: NullableStringFieldUpdateOperationsInput | string | null
+    vercelTeamId?: NullableStringFieldUpdateOperationsInput | string | null
+    vpsServerUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    vpsSshHost?: NullableStringFieldUpdateOperationsInput | string | null
+    vpsSshUser?: NullableStringFieldUpdateOperationsInput | string | null
+    vpsSshKey?: NullableStringFieldUpdateOperationsInput | string | null
+    instanceUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    databaseUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    deploymentStatus?: EnumDeploymentStatusFieldUpdateOperationsInput | $Enums.DeploymentStatus
+    deploymentTarget?: EnumDeploymentTargetFieldUpdateOperationsInput | $Enums.DeploymentTarget
+    migrationStatus?: NullableJsonNullValueInput | InputJsonValue
+    lastDeployedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    lastMigratedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    plan?: EnumPlanFieldUpdateOperationsInput | $Enums.Plan
+    status?: EnumStatusFieldUpdateOperationsInput | $Enums.Status
+    trialEndsAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    trialStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    planUpgradedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    isAccessible?: BoolFieldUpdateOperationsInput | boolean
+    manualStatusOverride?: NullableStringFieldUpdateOperationsInput | string | null
+    lastStatusCheckAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    billingPeriod?: EnumBillingPeriodFieldUpdateOperationsInput | $Enums.BillingPeriod
+    subscriptionStartDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    subscriptionEndDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    subscriptionPrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    subscriptionDiscount?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    subscriptionDiscountType?: NullableEnumDiscountTypeFieldUpdateOperationsInput | $Enums.DiscountType | null
+    subscriptionCurrency?: StringFieldUpdateOperationsInput | string
+    autoRenew?: BoolFieldUpdateOperationsInput | boolean
+    cancelAtPeriodEnd?: BoolFieldUpdateOperationsInput | boolean
+    adminName?: StringFieldUpdateOperationsInput | string
+    adminEmail?: StringFieldUpdateOperationsInput | string
+    adminPhone?: StringFieldUpdateOperationsInput | string
+    demoAdminEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    demoAdminPassword?: NullableStringFieldUpdateOperationsInput | string | null
+    demoAdminCreatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    salonsCount?: IntFieldUpdateOperationsInput | number
+    employeesCount?: IntFieldUpdateOperationsInput | number
+    clientsCount?: IntFieldUpdateOperationsInput | number
+    tempAdminPassword?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    supabaseDbPassword?: NullableStringFieldUpdateOperationsInput | string | null
+    supabaseProjectUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    promoCode?: PromoCodeUpdateOneWithoutCompaniesNestedInput
+    invoices?: InvoiceUpdateManyWithoutCompanyNestedInput
+    payments?: PaymentUpdateManyWithoutCompanyNestedInput
+    usage?: UsageUpdateManyWithoutCompanyNestedInput
+  }
+
+  export type CompanyUncheckedUpdateWithoutDeploymentMappingInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    slug?: StringFieldUpdateOperationsInput | string
+    industry?: EnumCompanyIndustryFieldUpdateOperationsInput | $Enums.CompanyIndustry
+    companyType?: EnumCompanyTypeFieldUpdateOperationsInput | $Enums.CompanyType
+    enabledModules?: NullableJsonNullValueInput | InputJsonValue
+    vercelProjectId?: NullableStringFieldUpdateOperationsInput | string | null
+    vercelDeploymentUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    vercelDeploymentId?: NullableStringFieldUpdateOperationsInput | string | null
+    vercelToken?: NullableStringFieldUpdateOperationsInput | string | null
+    vercelTeamId?: NullableStringFieldUpdateOperationsInput | string | null
+    vpsServerUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    vpsSshHost?: NullableStringFieldUpdateOperationsInput | string | null
+    vpsSshUser?: NullableStringFieldUpdateOperationsInput | string | null
+    vpsSshKey?: NullableStringFieldUpdateOperationsInput | string | null
+    instanceUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    databaseUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    deploymentStatus?: EnumDeploymentStatusFieldUpdateOperationsInput | $Enums.DeploymentStatus
+    deploymentTarget?: EnumDeploymentTargetFieldUpdateOperationsInput | $Enums.DeploymentTarget
+    migrationStatus?: NullableJsonNullValueInput | InputJsonValue
+    lastDeployedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    lastMigratedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    plan?: EnumPlanFieldUpdateOperationsInput | $Enums.Plan
+    status?: EnumStatusFieldUpdateOperationsInput | $Enums.Status
+    trialEndsAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    trialStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    planUpgradedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    isAccessible?: BoolFieldUpdateOperationsInput | boolean
+    manualStatusOverride?: NullableStringFieldUpdateOperationsInput | string | null
+    lastStatusCheckAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    billingPeriod?: EnumBillingPeriodFieldUpdateOperationsInput | $Enums.BillingPeriod
+    subscriptionStartDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    subscriptionEndDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    subscriptionPrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    subscriptionDiscount?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    subscriptionDiscountType?: NullableEnumDiscountTypeFieldUpdateOperationsInput | $Enums.DiscountType | null
+    subscriptionCurrency?: StringFieldUpdateOperationsInput | string
+    promoCodeId?: NullableStringFieldUpdateOperationsInput | string | null
+    autoRenew?: BoolFieldUpdateOperationsInput | boolean
+    cancelAtPeriodEnd?: BoolFieldUpdateOperationsInput | boolean
+    adminName?: StringFieldUpdateOperationsInput | string
+    adminEmail?: StringFieldUpdateOperationsInput | string
+    adminPhone?: StringFieldUpdateOperationsInput | string
+    demoAdminEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    demoAdminPassword?: NullableStringFieldUpdateOperationsInput | string | null
+    demoAdminCreatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    salonsCount?: IntFieldUpdateOperationsInput | number
+    employeesCount?: IntFieldUpdateOperationsInput | number
+    clientsCount?: IntFieldUpdateOperationsInput | number
+    tempAdminPassword?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    supabaseDbPassword?: NullableStringFieldUpdateOperationsInput | string | null
+    supabaseProjectUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    invoices?: InvoiceUncheckedUpdateManyWithoutCompanyNestedInput
+    payments?: PaymentUncheckedUpdateManyWithoutCompanyNestedInput
+    usage?: UsageUncheckedUpdateManyWithoutCompanyNestedInput
+  }
+
+  export type VercelAccountUpsertWithoutDeploymentsInput = {
+    update: XOR<VercelAccountUpdateWithoutDeploymentsInput, VercelAccountUncheckedUpdateWithoutDeploymentsInput>
+    create: XOR<VercelAccountCreateWithoutDeploymentsInput, VercelAccountUncheckedCreateWithoutDeploymentsInput>
+    where?: VercelAccountWhereInput
+  }
+
+  export type VercelAccountUpdateToOneWithWhereWithoutDeploymentsInput = {
+    where?: VercelAccountWhereInput
+    data: XOR<VercelAccountUpdateWithoutDeploymentsInput, VercelAccountUncheckedUpdateWithoutDeploymentsInput>
+  }
+
+  export type VercelAccountUpdateWithoutDeploymentsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    token?: StringFieldUpdateOperationsInput | string
+    teamId?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: StringFieldUpdateOperationsInput | string
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    projectsCount?: IntFieldUpdateOperationsInput | number
+    maxProjects?: IntFieldUpdateOperationsInput | number
+    lastCheckedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type VercelAccountUncheckedUpdateWithoutDeploymentsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    token?: StringFieldUpdateOperationsInput | string
+    teamId?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: StringFieldUpdateOperationsInput | string
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    projectsCount?: IntFieldUpdateOperationsInput | number
+    maxProjects?: IntFieldUpdateOperationsInput | number
+    lastCheckedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SupabaseAccountUpsertWithoutDeploymentsInput = {
+    update: XOR<SupabaseAccountUpdateWithoutDeploymentsInput, SupabaseAccountUncheckedUpdateWithoutDeploymentsInput>
+    create: XOR<SupabaseAccountCreateWithoutDeploymentsInput, SupabaseAccountUncheckedCreateWithoutDeploymentsInput>
+    where?: SupabaseAccountWhereInput
+  }
+
+  export type SupabaseAccountUpdateToOneWithWhereWithoutDeploymentsInput = {
+    where?: SupabaseAccountWhereInput
+    data: XOR<SupabaseAccountUpdateWithoutDeploymentsInput, SupabaseAccountUncheckedUpdateWithoutDeploymentsInput>
+  }
+
+  export type SupabaseAccountUpdateWithoutDeploymentsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    token?: StringFieldUpdateOperationsInput | string
+    organizationId?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    projectsCount?: IntFieldUpdateOperationsInput | number
+    maxProjects?: IntFieldUpdateOperationsInput | number
+    lastCheckedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SupabaseAccountUncheckedUpdateWithoutDeploymentsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    token?: StringFieldUpdateOperationsInput | string
+    organizationId?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    projectsCount?: IntFieldUpdateOperationsInput | number
+    maxProjects?: IntFieldUpdateOperationsInput | number
+    lastCheckedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type InvoiceCreateManyCompanyInput = {
@@ -21491,6 +28639,11 @@ export namespace Prisma {
     plan?: $Enums.Plan
     status?: $Enums.Status
     trialEndsAt?: Date | string | null
+    trialStartedAt?: Date | string | null
+    planUpgradedAt?: Date | string | null
+    isAccessible?: boolean
+    manualStatusOverride?: string | null
+    lastStatusCheckAt?: Date | string | null
     billingPeriod?: $Enums.BillingPeriod
     subscriptionStartDate?: Date | string | null
     subscriptionEndDate?: Date | string | null
@@ -21503,6 +28656,9 @@ export namespace Prisma {
     adminName: string
     adminEmail: string
     adminPhone: string
+    demoAdminEmail?: string | null
+    demoAdminPassword?: string | null
+    demoAdminCreatedAt?: Date | string | null
     salonsCount?: number
     employeesCount?: number
     clientsCount?: number
@@ -21539,6 +28695,11 @@ export namespace Prisma {
     plan?: EnumPlanFieldUpdateOperationsInput | $Enums.Plan
     status?: EnumStatusFieldUpdateOperationsInput | $Enums.Status
     trialEndsAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    trialStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    planUpgradedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    isAccessible?: BoolFieldUpdateOperationsInput | boolean
+    manualStatusOverride?: NullableStringFieldUpdateOperationsInput | string | null
+    lastStatusCheckAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     billingPeriod?: EnumBillingPeriodFieldUpdateOperationsInput | $Enums.BillingPeriod
     subscriptionStartDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     subscriptionEndDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -21551,6 +28712,9 @@ export namespace Prisma {
     adminName?: StringFieldUpdateOperationsInput | string
     adminEmail?: StringFieldUpdateOperationsInput | string
     adminPhone?: StringFieldUpdateOperationsInput | string
+    demoAdminEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    demoAdminPassword?: NullableStringFieldUpdateOperationsInput | string | null
+    demoAdminCreatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     salonsCount?: IntFieldUpdateOperationsInput | number
     employeesCount?: IntFieldUpdateOperationsInput | number
     clientsCount?: IntFieldUpdateOperationsInput | number
@@ -21562,6 +28726,7 @@ export namespace Prisma {
     invoices?: InvoiceUpdateManyWithoutCompanyNestedInput
     payments?: PaymentUpdateManyWithoutCompanyNestedInput
     usage?: UsageUpdateManyWithoutCompanyNestedInput
+    deploymentMapping?: DeploymentMappingUpdateOneWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutPromoCodeInput = {
@@ -21590,6 +28755,11 @@ export namespace Prisma {
     plan?: EnumPlanFieldUpdateOperationsInput | $Enums.Plan
     status?: EnumStatusFieldUpdateOperationsInput | $Enums.Status
     trialEndsAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    trialStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    planUpgradedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    isAccessible?: BoolFieldUpdateOperationsInput | boolean
+    manualStatusOverride?: NullableStringFieldUpdateOperationsInput | string | null
+    lastStatusCheckAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     billingPeriod?: EnumBillingPeriodFieldUpdateOperationsInput | $Enums.BillingPeriod
     subscriptionStartDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     subscriptionEndDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -21602,6 +28772,9 @@ export namespace Prisma {
     adminName?: StringFieldUpdateOperationsInput | string
     adminEmail?: StringFieldUpdateOperationsInput | string
     adminPhone?: StringFieldUpdateOperationsInput | string
+    demoAdminEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    demoAdminPassword?: NullableStringFieldUpdateOperationsInput | string | null
+    demoAdminCreatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     salonsCount?: IntFieldUpdateOperationsInput | number
     employeesCount?: IntFieldUpdateOperationsInput | number
     clientsCount?: IntFieldUpdateOperationsInput | number
@@ -21613,6 +28786,7 @@ export namespace Prisma {
     invoices?: InvoiceUncheckedUpdateManyWithoutCompanyNestedInput
     payments?: PaymentUncheckedUpdateManyWithoutCompanyNestedInput
     usage?: UsageUncheckedUpdateManyWithoutCompanyNestedInput
+    deploymentMapping?: DeploymentMappingUncheckedUpdateOneWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateManyWithoutPromoCodeInput = {
@@ -21641,6 +28815,11 @@ export namespace Prisma {
     plan?: EnumPlanFieldUpdateOperationsInput | $Enums.Plan
     status?: EnumStatusFieldUpdateOperationsInput | $Enums.Status
     trialEndsAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    trialStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    planUpgradedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    isAccessible?: BoolFieldUpdateOperationsInput | boolean
+    manualStatusOverride?: NullableStringFieldUpdateOperationsInput | string | null
+    lastStatusCheckAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     billingPeriod?: EnumBillingPeriodFieldUpdateOperationsInput | $Enums.BillingPeriod
     subscriptionStartDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     subscriptionEndDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -21653,6 +28832,9 @@ export namespace Prisma {
     adminName?: StringFieldUpdateOperationsInput | string
     adminEmail?: StringFieldUpdateOperationsInput | string
     adminPhone?: StringFieldUpdateOperationsInput | string
+    demoAdminEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    demoAdminPassword?: NullableStringFieldUpdateOperationsInput | string | null
+    demoAdminCreatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     salonsCount?: IntFieldUpdateOperationsInput | number
     employeesCount?: IntFieldUpdateOperationsInput | number
     clientsCount?: IntFieldUpdateOperationsInput | number
@@ -21661,6 +28843,70 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     supabaseDbPassword?: NullableStringFieldUpdateOperationsInput | string | null
     supabaseProjectUrl?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type DeploymentMappingCreateManyVercelAccountInput = {
+    id?: string
+    companyId: string
+    supabaseAccountId?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type DeploymentMappingUpdateWithoutVercelAccountInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    company?: CompanyUpdateOneRequiredWithoutDeploymentMappingNestedInput
+    supabaseAccount?: SupabaseAccountUpdateOneWithoutDeploymentsNestedInput
+  }
+
+  export type DeploymentMappingUncheckedUpdateWithoutVercelAccountInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    supabaseAccountId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type DeploymentMappingUncheckedUpdateManyWithoutVercelAccountInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    supabaseAccountId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type DeploymentMappingCreateManySupabaseAccountInput = {
+    id?: string
+    companyId: string
+    vercelAccountId?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type DeploymentMappingUpdateWithoutSupabaseAccountInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    company?: CompanyUpdateOneRequiredWithoutDeploymentMappingNestedInput
+    vercelAccount?: VercelAccountUpdateOneWithoutDeploymentsNestedInput
+  }
+
+  export type DeploymentMappingUncheckedUpdateWithoutSupabaseAccountInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    vercelAccountId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type DeploymentMappingUncheckedUpdateManyWithoutSupabaseAccountInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    vercelAccountId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
 

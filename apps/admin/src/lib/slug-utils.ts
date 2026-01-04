@@ -1,4 +1,3 @@
-import { CompanyIndustry } from '@prisma/client';
 import { prisma } from './prisma';
 
 export async function generateSlug(companyName: string): Promise<string> {
@@ -28,7 +27,7 @@ export async function slugExists(slug: string): Promise<boolean> {
   return !!company;
 }
 
-export function getIndustryDisplayName(industry: CompanyIndustry | string | null): string {
+export function getIndustryDisplayName(industry: string | null): string {
   const names: Record<string, string> = {
     BEAUTY: 'Салон красоты',
     MEDICINE: 'Медицина',

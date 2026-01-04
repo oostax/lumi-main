@@ -1,1 +1,35 @@
-import { NextRequest, NextResponse } from 'next/server';\nimport { auth } from '@/lib/auth';\nimport { getAdminLogs } from '@/lib/trial-management';\n\nexport async function GET(request: NextRequest) {\n  try {\n    const session = await auth();\n    if (!session || session.user?.role !== 'ADMIN') {\n      return NextResponse.json(\n        { error: 'Only admins can view logs' },\n        { status: 403 }\n      );\n    }\n\n    const { searchParams } = new URL(request.url);\n\n    const filters = {\n      userId: searchParams.get('userId') || undefined,\n      action: searchParams.get('action') || undefined,\n      companyId: searchParams.get('companyId') || undefined,\n      resourceType: searchParams.get('resourceType') || undefined,\n      limit: parseInt(searchParams.get('limit') || '100', 10),\n      offset: parseInt(searchParams.get('offset') || '0', 10),\n    };\n\n    if (filters.limit < 1 || filters.limit > 500) {\n      filters.limit = 100;\n    }\n    if (filters.offset < 0) {\n      filters.offset = 0;\n    }\n\n    const logs = await getAdminLogs(filters);\n\n    return NextResponse.json(\n      {\n        success: true,\n        logs,\n        pagination: {\n          limit: filters.limit,\n          offset: filters.offset,\n          count: logs.length,\n        },\n      },\n      { status: 200 }\n    );\n  } catch (error) {\n    console.error('Error fetching logs:', error);\n    return NextResponse.json(\n      {\n        error: 'Failed to fetch logs',\n        details: error instanceof Error ? error.message : String(error),\n      },\n      { status: 500 }\n    );\n  }\n}\n"}
+import { NextRequest, NextResponse } from "next/server";
+import { auth } from "@/lib/auth";
+import { getAdminLogs } from "@/lib/trial-management";
+
+export async function GET(request: NextRequest) {
+  try {
+    const session = await auth();
+    if (!session || session.user?.role !== "ADMIN") {
+      return NextResponse.json(
+        { error: "Only admins can view logs" },
+        { status: 403 }
+      );
+    }
+
+    const { searchParams } = new URL(request.url);
+    const filters = {
+      userId: searchParams.get("userId") || undefined,
+      action: searchParams.get("action") || undefined,
+      companyId: searchParams.get("companyId") || undefined,
+      limit: Math.min(parseInt(searchParams.get("limit") || "100", 10), 500),
+      offset: Math.max(parseInt(searchParams.get("offset") || "0", 10), 0),
+    };
+
+    const logs = await getAdminLogs(filters);
+
+    return NextResponse.json({
+      success: true,
+      logs,
+      pagination: { ...filters, count: logs.length },
+    });
+  } catch (error) {
+    console.error("Error fetching logs:", error);
+    return NextResponse.json({ error: "Failed to fetch logs" }, { status: 500 });
+  }
+}

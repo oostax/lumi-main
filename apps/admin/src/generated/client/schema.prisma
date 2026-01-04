@@ -10,11 +10,11 @@ datasource db {
 }
 
 model Company {
-  id                       String           @id @default(cuid())
+  id                       String             @id @default(cuid())
   name                     String
-  slug                     String           @unique
-  industry                 CompanyIndustry  @default(GENERAL)
-  companyType              CompanyType      @default(SOLO)
+  slug                     String             @unique
+  industry                 CompanyIndustry    @default(GENERAL)
+  companyType              CompanyType        @default(SOLO)
   enabledModules           Json?
   vercelProjectId          String?
   vercelDeploymentUrl      String?
@@ -27,39 +27,48 @@ model Company {
   vpsSshKey                String?
   instanceUrl              String?
   databaseUrl              String?
-  deploymentStatus         DeploymentStatus @default(PENDING)
-  deploymentTarget         DeploymentTarget @default(VERCEL)
+  deploymentStatus         DeploymentStatus   @default(PENDING)
+  deploymentTarget         DeploymentTarget   @default(VERCEL)
   migrationStatus          Json?
   lastDeployedAt           DateTime?
   lastMigratedAt           DateTime?
-  plan                     Plan             @default(FREE)
-  status                   Status           @default(TRIAL)
+  plan                     Plan               @default(FREE)
+  status                   Status             @default(TRIAL)
   trialEndsAt              DateTime?
-  billingPeriod            BillingPeriod    @default(MONTHLY)
+  trialStartedAt           DateTime?
+  planUpgradedAt           DateTime?
+  isAccessible             Boolean            @default(true)
+  manualStatusOverride     String?
+  lastStatusCheckAt        DateTime?
+  billingPeriod            BillingPeriod      @default(MONTHLY)
   subscriptionStartDate    DateTime?
   subscriptionEndDate      DateTime?
-  subscriptionPrice        Decimal?         @db.Decimal(10, 2)
-  subscriptionDiscount     Decimal?         @db.Decimal(10, 2)
+  subscriptionPrice        Decimal?           @db.Decimal(10, 2)
+  subscriptionDiscount     Decimal?           @db.Decimal(10, 2)
   subscriptionDiscountType DiscountType?
-  subscriptionCurrency     String           @default("RUB")
+  subscriptionCurrency     String             @default("RUB")
   promoCodeId              String?
-  autoRenew                Boolean          @default(false)
-  cancelAtPeriodEnd        Boolean          @default(false)
+  autoRenew                Boolean            @default(false)
+  cancelAtPeriodEnd        Boolean            @default(false)
   adminName                String
   adminEmail               String
   adminPhone               String
-  salonsCount              Int              @default(0)
-  employeesCount           Int              @default(0)
-  clientsCount             Int              @default(0)
+  demoAdminEmail           String?
+  demoAdminPassword        String?
+  demoAdminCreatedAt       DateTime?
+  salonsCount              Int                @default(0)
+  employeesCount           Int                @default(0)
+  clientsCount             Int                @default(0)
   tempAdminPassword        String?
-  createdAt                DateTime         @default(now())
-  updatedAt                DateTime         @updatedAt
+  createdAt                DateTime           @default(now())
+  updatedAt                DateTime           @updatedAt
   supabaseDbPassword       String?
   supabaseProjectUrl       String?
-  promoCode                PromoCode?       @relation("CompanyPromoCode", fields: [promoCodeId], references: [id])
+  promoCode                PromoCode?         @relation("CompanyPromoCode", fields: [promoCodeId], references: [id])
   invoices                 Invoice[]
   payments                 Payment[]
   usage                    Usage[]
+  deploymentMapping        DeploymentMapping?
 
   @@index([slug])
   @@index([status])
@@ -325,4 +334,92 @@ enum PaymentStatus {
 enum UsagePeriodType {
   MONTHLY
   YEARLY
+}
+
+model VercelAccount {
+  id            String              @id @default(cuid())
+  token         String              @unique
+  teamId        String?
+  email         String
+  isActive      Boolean             @default(true)
+  projectsCount Int                 @default(0)
+  maxProjects   Int                 @default(3)
+  lastCheckedAt DateTime?
+  deployments   DeploymentMapping[] @relation("VercelDeployments")
+  createdAt     DateTime            @default(now())
+  updatedAt     DateTime            @updatedAt
+
+  @@index([email])
+  @@index([isActive])
+}
+
+model SupabaseAccount {
+  id             String              @id @default(cuid())
+  token          String              @unique
+  organizationId String
+  email          String
+  isActive       Boolean             @default(true)
+  projectsCount  Int                 @default(0)
+  maxProjects    Int                 @default(3)
+  lastCheckedAt  DateTime?
+  deployments    DeploymentMapping[] @relation("SupabaseDeployments")
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
+
+  @@index([email])
+  @@index([isActive])
+}
+
+model DeploymentMapping {
+  id                String           @id @default(cuid())
+  companyId         String           @unique
+  company           Company          @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  vercelAccountId   String?
+  vercelAccount     VercelAccount?   @relation("VercelDeployments", fields: [vercelAccountId], references: [id], onDelete: SetNull)
+  supabaseAccountId String?
+  supabaseAccount   SupabaseAccount? @relation("SupabaseDeployments", fields: [supabaseAccountId], references: [id], onDelete: SetNull)
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+
+  @@index([companyId])
+  @@index([vercelAccountId])
+  @@index([supabaseAccountId])
+}
+
+model AdminLog {
+  id           String      @id @default(cuid())
+  userId       String
+  action       AdminAction
+  companyId    String?
+  resourceType String
+  resourceId   String?
+  oldValues    Json?
+  newValues    Json?
+  reason       String?
+  ipAddress    String?
+  userAgent    String?
+  status       String      @default("SUCCESS")
+  errorMessage String?
+  metadata     Json?
+  createdAt    DateTime    @default(now())
+
+  @@index([userId])
+  @@index([action])
+  @@index([companyId])
+  @@index([createdAt])
+  @@index([resourceType])
+}
+
+enum AdminAction {
+  CREATE_COMPANY
+  UPDATE_COMPANY
+  DELETE_COMPANY
+  CHANGE_STATUS
+  TOGGLE_ACCESS
+  UPGRADE_PLAN
+  EXTEND_TRIAL
+  CREATE_ACCOUNT
+  DELETE_ACCOUNT
+  DEPLOY_COMPANY
+  OTHER
 }
