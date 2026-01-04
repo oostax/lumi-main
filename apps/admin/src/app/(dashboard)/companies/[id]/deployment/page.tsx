@@ -4,384 +4,274 @@ import { useState, useEffect, useCallback } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { Credentials } from "./Credentials";
-import { AnimatedCard } from "@/components/animated-card";
-import { DeploymentProgress, type DeploymentStep } from "@/components/deployment-progress";
-import { Badge } from "@/components/ui/badge";
-import { Separator } from "@/components/ui/separator";
-import { DeploymentWizard, Step } from "@/components/deployment-wizard";
-// Credentials dialog removed - admin-credentials-dialog component deleted
-import {
-  Cloud,
-  Server,
-  Loader2,
-  CheckCircle2,
-  XCircle,
-  RefreshCw,
-  ExternalLink,
-  Settings,
-  ArrowLeft,
-  Trash2,
-} from "lucide-react";
+import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { toast } from "sonner";
+import { Loader2, ArrowLeft, CheckCircle2, XCircle, RefreshCw } from "lucide-react";
 
-interface DeploymentStatus {
-  deployed: boolean;
-  state?: string;
-  url?: string;
-  deploymentId?: string;
-}
-
-interface MigrationStatus {
-  status: string;
-  progress: number;
-  logs: string[];
-  error?: string;
-}
-
-type DeploymentStatusType = "PENDING" | "DEPLOYING" | "DEPLOYED" | "FAILED" | "MIGRATING" | null;
-
-type DeploymentTargetType = "VERCEL" | "VPS" | null;
+type DeploymentStatusType = "PENDING" | "DEPLOYING" | "DEPLOYED" | "FAILED" | null;
 
 export default function DeploymentPage() {
   const params = useParams();
   const router = useRouter();
   const companyId = params.id as string;
 
-  const [deploymentStatus, setDeploymentStatus] = useState<DeploymentStatusType>(null);
   const [loading, setLoading] = useState(true);
-  const [showDeploymentWizard, setShowDeploymentWizard] = useState(false);
-  const [isDeploying, setIsDeploying] = useState(false);
-  const [isDeleting, setIsDeleting] = useState(false);
+  const [deploying, setDeploying] = useState(false);
+  const [deploymentStatus, setDeploymentStatus] = useState<DeploymentStatusType>(null);
   const [deploymentUrl, setDeploymentUrl] = useState<string | null>(null);
-  const [companyName, setCompanyName] = useState('');
+  const [showForm, setShowForm] = useState(false);
 
-  const loadDeploymentStatus = useCallback(async () => {
+  const [formData, setFormData] = useState({
+    supabaseProjectUrl: "",
+    supabaseDbPassword: "",
+    supabasePoolerHost: "",
+    vercelToken: "",
+    vercelTeamId: "",
+  });
+
+  const loadStatus = useCallback(async () => {
     try {
       const response = await fetch(`/api/companies/${companyId}`);
       if (response.ok) {
         const data = await response.json();
-        setDeploymentStatus((data.deploymentStatus ?? null) as DeploymentStatusType);
-        setCompanyName(data.name || '');
-        if (data.instanceUrl) {
-          setDeploymentUrl(data.instanceUrl);
-        }
+        setDeploymentStatus(data.deploymentStatus || null);
+        if (data.instanceUrl) setDeploymentUrl(data.instanceUrl);
       }
     } catch (error) {
-      console.error("Error loading deployment status:", error);
+      console.error("Error loading status:", error);
     } finally {
       setLoading(false);
     }
   }, [companyId]);
 
   useEffect(() => {
-    void loadDeploymentStatus();
-  }, [loadDeploymentStatus]);
+    loadStatus();
+  }, [loadStatus]);
 
-  // Deployment wizard steps
-  const wizardSteps: Step[] = [
-    {
-      id: "supabase-config",
-      title: "Supabase конфигурация",
-      description: "Укажите Supabase данные компании",
-      fields: [
-        {
-          name: "supabaseProjectUrl",
-          label: "Supabase Project URL *",
-          type: "text",
-          placeholder: "https://xxx.supabase.co",
-          required: true,
-          description: "URL Supabase проекта. Получите в https://app.supabase.com/projects",
-        },
-        {
-          name: "supabaseDbPassword",
-          label: "Supabase DB Password *",
-          type: "password",
-          placeholder: "database password from Database Settings",
-          required: true,
-          description: "Пароль базы из Settings → Database → Reset password. Нужен для создания схемы и пользователя.",
-        },
-        {
-          name: "supabasePoolerHost",
-          label: "Supabase Pooler Host (опционально)",
-          type: "text",
-          placeholder: "aws-0-us-west-1.pooler.supabase.com",
-          description: "Хост pooler-а из Connect → Pooler → Session mode (port 5432). Если не указано, будет использован стандартный формат.",
-        },
-      ],
-    },
-    {
-      id: "vercel-config",
-      title: "Vercel конфигурация",
-      description: "Vercel данные для прод-раскатки салон-приложения",
-      fields: [
-        {
-          name: "vercelToken",
-          label: "Vercel Access Token *",
-          type: "password",
-          placeholder: "vercel_xxxxxxxxxxxxx",
-          required: true,
-          description:
-            "Обязательный персональный токен Vercel (Account Settings → Tokens). Используется только для этой панели.",
-        },
-        {
-          name: "vercelTeamId",
-          label: "Team ID (опционально)",
-          type: "text",
-          placeholder: "team_xxxxxxxxxxxxx",
-          description: "Если используете команду или организацию в Vercel.",
-        },
-      ],
-    },
-  ];
+  const handleDeploy = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setDeploying(true);
 
-  const canStartDeployment =
-    deploymentStatus === null ||
-    deploymentStatus === "PENDING" ||
-    deploymentStatus === "FAILED";
-
-  const handleDeploy = async (data: Record<string, any>) => {
-    if (!canStartDeployment) {
-      alert("Деплой нельзя запустить в текущем статусе компании.");
-      return;
-    }
-    setIsDeploying(true);
     try {
       const response = await fetch("/api/deploy/orchestrate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           companyId,
-          supabaseProjectUrl: data.supabaseProjectUrl,
-          supabaseDbPassword: data.supabaseDbPassword,
-          supabasePoolerHost: data.supabasePoolerHost || undefined,
-          vercelToken: data.vercelToken || undefined,
-          vercelTeamId: data.vercelTeamId || undefined,
+          supabaseProjectUrl: formData.supabaseProjectUrl,
+          supabaseDbPassword: formData.supabaseDbPassword,
+          supabasePoolerHost: formData.supabasePoolerHost || undefined,
+          vercelToken: formData.vercelToken,
+          vercelTeamId: formData.vercelTeamId || undefined,
         }),
       });
 
       if (!response.ok) {
         const error = await response.json();
-        throw new Error(error.error || error.details || "Ошибка деплоя");
+        throw new Error(error.error || "Ошибка деплоя");
       }
 
       const result = await response.json();
-      setShowDeploymentWizard(false);
+      toast.success("Развертывание начато!");
       setDeploymentUrl(result.deploymentUrl);
-      await loadDeploymentStatus();
+      setShowForm(false);
+      setFormData({ supabaseProjectUrl: "", supabaseDbPassword: "", supabasePoolerHost: "", vercelToken: "", vercelTeamId: "" });
+      await loadStatus();
     } catch (error) {
-      alert(`❌ Ошибка: ${error instanceof Error ? error.message : "Неизвестная ошибка"}`);
+      toast.error(error instanceof Error ? error.message : "Ошибка");
     } finally {
-      setIsDeploying(false);
+      setDeploying(false);
     }
   };
 
   const handleDelete = async () => {
-    const confirmDelete = window.confirm(
-      "Удалить развертывание? Будет удалён проект на Vercel и схема БД этой компании."
-    );
-    if (!confirmDelete) return;
+    if (!window.confirm("Удалить развертывание?")) return;
 
-    const tokenInput = window.prompt(
-      "Vercel Access Token (оставьте пустым, чтобы использовать сохранённый в компании)",
-      ""
-    );
-    const teamInput = window.prompt(
-      "Team ID (опционально, если используете команду). Оставьте пустым для значения по умолчанию.",
-      ""
-    );
-
-    setIsDeleting(true);
     try {
-      const resp = await fetch("/api/deploy/delete", {
+      const response = await fetch("/api/deploy/delete", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           companyId,
-          vercelToken: tokenInput || undefined,
-          vercelTeamId: teamInput || undefined,
+          vercelToken: formData.vercelToken || undefined,
+          vercelTeamId: formData.vercelTeamId || undefined,
         }),
       });
-      const data = await resp.json();
-      if (!resp.ok) {
-        throw new Error(data.error || "Не удалось удалить развертывание");
-      }
-      await loadDeploymentStatus();
+
+      if (!response.ok) throw new Error("Ошибка удаления");
+      toast.success("Развертывание удалено");
       setDeploymentUrl(null);
-      alert("✅ Развертывание удалено. Можно запускать заново.");
+      await loadStatus();
     } catch (error) {
-      alert(`❌ Ошибка удаления: ${error instanceof Error ? error.message : "Неизвестная ошибка"}`);
-    } finally {
-      setIsDeleting(false);
+      toast.error(error instanceof Error ? error.message : "Ошибка");
     }
   };
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-screen">
-        <Loader2 className="h-8 w-8 animate-spin" />
+      <div className="flex items-center justify-center h-96">
+        <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
       </div>
     );
   }
 
-  if (showDeploymentWizard) {
-    return (
-      <div className="space-y-6">
-        <Link href={`/companies/${companyId}/deployment`}>
-          <Button variant="ghost" size="sm" className="mb-4">
-            ← Назад
-          </Button>
-        </Link>
-        <DeploymentWizard
-          steps={wizardSteps}
-          onComplete={handleDeploy}
-          onCancel={() => setShowDeploymentWizard(false)}
-          title="Развертывание компании"
-          description="Полные развертывание: создание БД, миграции, развертывание приложения"
-        />
-      </div>
-    );
-  }
-
-  const deploymentSteps: DeploymentStep[] = [
-    {
-      id: "database",
-      label: "Создание БД",
-      status: deploymentStatus === "DEPLOYING" ? "loading" : deploymentStatus === "DEPLOYED" ? "completed" : "pending",
-      description: "Инициализация базы данных",
-    },
-    {
-      id: "migrations",
-      label: "Применение миграций",
-      status: deploymentStatus === "DEPLOYING" ? "loading" : deploymentStatus === "DEPLOYED" ? "completed" : "pending",
-      description: "Структура таблиц и схема",
-    },
-    {
-      id: "vercel",
-      label: "Деплой на Vercel",
-      status: deploymentStatus === "DEPLOYED" ? "completed" : deploymentStatus === "DEPLOYING" ? "loading" : "pending",
-      description: "Развертывание приложения",
-    },
-    {
-      id: "admin",
-      label: "Создание админа",
-      status: deploymentStatus === "DEPLOYED" ? "completed" : "pending",
-      description: "Учетная запись администратора",
-    },
-  ];
+  const isDeployed = deploymentStatus === "DEPLOYED";
 
   return (
-    <div className="space-y-6">
+    <div className="max-w-3xl mx-auto space-y-6">
+      <Link href={`/companies/${companyId}`}>
+        <Button variant="ghost" size="sm" className="gap-2">
+          <ArrowLeft className="w-4 h-4" />
+          Назад
+        </Button>
+      </Link>
+
       <div>
-        <Link href={`/companies/${companyId}`}>
-          <Button variant="ghost" size="sm" className="mb-4 gap-2">
-            <ArrowLeft className="w-4 h-4" />
-            Назад к компании
-          </Button>
-        </Link>
-        <h1 className="text-3xl font-bold tracking-tight">Развертывание компании</h1>
-        <p className="text-sm text-muted-foreground mt-1">
-          Однокликовое полное развертывание с мониторингом процесса
-        </p>
+        <h1 className="text-3xl font-bold">Развертывание приложения</h1>
+        <p className="text-sm text-muted-foreground mt-2">Настройка и запуск приложения для компании</p>
       </div>
 
-      {/* Полное развертывание */}
-      <AnimatedCard variant="gradient" className="p-6">
-        <div className="flex items-center justify-between mb-6">
-          <div>
-            <h2 className="text-2xl font-semibold flex items-center gap-2">
-              <Cloud className="h-6 w-6 text-blue-500" />
-              Основное развертывание
-            </h2>
-            <p className="text-sm text-muted-foreground mt-1">
-              Готовая система: создание БД, миграции, основной админ, Vercel и email
-            </p>
+      {/* Status Card */}
+      <Card className="p-6 border">
+        <div className="flex items-center justify-between mb-4">
+          <h3 className="font-semibold text-lg">Статус развертывания</h3>
+          <div className="flex items-center gap-2">
+            {isDeployed ? (
+              <>
+                <CheckCircle2 className="w-5 h-5 text-green-600" />
+                <span className="text-sm font-medium text-green-600">Развернуто</span>
+              </>
+            ) : deploymentStatus === "DEPLOYING" ? (
+              <>
+                <Loader2 className="w-5 h-5 animate-spin text-blue-600" />
+                <span className="text-sm font-medium text-blue-600">В процессе</span>
+              </>
+            ) : (
+              <>
+                <XCircle className="w-5 h-5 text-amber-600" />
+                <span className="text-sm font-medium text-amber-600">Не развернуто</span>
+              </>
+            )}
           </div>
-          <Badge 
-            variant={deploymentStatus === "DEPLOYED" ? "default" : deploymentStatus === "DEPLOYING" ? "secondary" : "outline"}
-            className="px-3 py-1 text-xs font-medium"
-          >
-            {deploymentStatus === "DEPLOYED" && "✓ Развернуто"}
-            {deploymentStatus === "DEPLOYING" && "⏳ В процессе"}
-            {(!deploymentStatus || deploymentStatus === "PENDING" || deploymentStatus === "FAILED") && "○ Ожидание"}
-          </Badge>
         </div>
-
-        {/* Deployment Progress */}
-        {deploymentStatus === "DEPLOYING" && (
-          <div className="mb-6 p-4 bg-blue-50 dark:bg-blue-950/20 rounded-lg border border-blue-200 dark:border-blue-900">
-            <DeploymentProgress steps={deploymentSteps} currentStep={1} />
-          </div>
-        )}
 
         {deploymentUrl && (
-          <div className="p-4 bg-muted/50 rounded-lg space-y-2 mb-6 border border-green-200 dark:border-green-900">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="font-semibold text-sm text-green-700 dark:text-green-400 mb-1">✓ Приложение развернуто</p>
-                <a
-                  href={deploymentUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-sm text-primary hover:underline flex items-center gap-1 font-mono"
-                >
-                  {deploymentUrl}
-                  <ExternalLink className="h-3 w-3" />
-                </a>
-              </div>
-            </div>
-            {/* Доступы для передачи заказчику */}
-            <Credentials companyId={companyId} />
+          <div className="p-3 bg-green-50 dark:bg-green-950/20 rounded-lg border border-green-200 dark:border-green-900/50">
+            <p className="text-xs text-muted-foreground mb-1">URL приложения</p>
+            <a
+              href={deploymentUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-sm font-mono text-primary hover:underline break-all"
+            >
+              {deploymentUrl}
+            </a>
           </div>
         )}
+      </Card>
 
-        <div className="grid gap-3">
-          <Button
-            onClick={() => setShowDeploymentWizard(true)}
-            disabled={isDeploying || !canStartDeployment}
-            className="w-full h-11 bg-gradient-to-r from-blue-500 to-purple-500 hover:from-blue-600 hover:to-purple-600 gap-2"
-          >
-            {isDeploying ? (
-              <>
-                <Loader2 className="h-4 w-4 animate-spin" />
-                Развертывание в процессе...
-              </>
-            ) : (
-              <>
-                <Cloud className="h-4 w-4" />
-                Начать развертывание
-              </>
-            )}
-          </Button>
+      {/* Form Section */}
+      {!isDeployed || showForm ? (
+        <Card className="p-6 border">
+          <h3 className="font-semibold text-lg mb-6">Данные для развертывания</h3>
+          <form onSubmit={handleDeploy} className="space-y-6">
+            {/* Supabase Section */}
+            <div className="space-y-4">
+              <h4 className="font-medium text-sm text-muted-foreground uppercase tracking-wider">Supabase</h4>
 
-          <Button
-            variant="outline"
-            onClick={loadDeploymentStatus}
-            disabled={isDeploying}
-            className="w-full h-11 gap-2"
-          >
-            <RefreshCw className={`h-4 w-4 ${isDeploying ? "animate-spin" : ""}`} />
-            Обновить статус
+              <div>
+                <Label className="text-sm font-medium">Project URL *</Label>
+                <Input
+                  placeholder="https://xxxxx.supabase.co"
+                  value={formData.supabaseProjectUrl}
+                  onChange={(e) => setFormData({ ...formData, supabaseProjectUrl: e.target.value })}
+                  className="mt-2"
+                  required
+                />
+              </div>
+
+              <div>
+                <Label className="text-sm font-medium">DB Password *</Label>
+                <Input
+                  type="password"
+                  placeholder="Database password"
+                  value={formData.supabaseDbPassword}
+                  onChange={(e) => setFormData({ ...formData, supabaseDbPassword: e.target.value })}
+                  className="mt-2"
+                  required
+                />
+              </div>
+
+              <div>
+                <Label className="text-sm font-medium">Pooler Host (опционально)</Label>
+                <Input
+                  placeholder="aws-0-us-west-1.pooler.supabase.com"
+                  value={formData.supabasePoolerHost}
+                  onChange={(e) => setFormData({ ...formData, supabasePoolerHost: e.target.value })}
+                  className="mt-2"
+                />
+              </div>
+            </div>
+
+            {/* Vercel Section */}
+            <div className="space-y-4 pt-4 border-t">
+              <h4 className="font-medium text-sm text-muted-foreground uppercase tracking-wider">Vercel</h4>
+
+              <div>
+                <Label className="text-sm font-medium">Access Token *</Label>
+                <Input
+                  type="password"
+                  placeholder="vercel_xxxxxx"
+                  value={formData.vercelToken}
+                  onChange={(e) => setFormData({ ...formData, vercelToken: e.target.value })}
+                  className="mt-2"
+                  required
+                />
+              </div>
+
+              <div>
+                <Label className="text-sm font-medium">Team ID (опционально)</Label>
+                <Input
+                  placeholder="team_xxxxx"
+                  value={formData.vercelTeamId}
+                  onChange={(e) => setFormData({ ...formData, vercelTeamId: e.target.value })}
+                  className="mt-2"
+                />
+              </div>
+            </div>
+
+            {/* Actions */}
+            <div className="flex gap-3 pt-6 border-t">
+              <Button type="submit" disabled={deploying} className="flex-1">
+                {deploying ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin mr-2" />
+                    Развертывание...
+                  </>
+                ) : (
+                  "Начать развертывание"
+                )}
+              </Button>
+              {isDeployed && (
+                <Button type="button" variant="destructive" onClick={handleDelete}>
+                  Удалить
+                </Button>
+              )}
+            </div>
+          </form>
+        </Card>
+      ) : (
+        <Card className="p-6 border text-center">
+          <CheckCircle2 className="w-12 h-12 text-green-600 mx-auto mb-3" />
+          <h3 className="font-semibold mb-2">Приложение готово к работе</h3>
+          <p className="text-sm text-muted-foreground mb-4">Пользователи могут начинать использовать систему</p>
+          <Button variant="outline" onClick={() => setShowForm(true)}>
+            Изменить настройки
           </Button>
-          <Button
-            variant="destructive"
-            onClick={handleDelete}
-            disabled={isDeploying || isDeleting}
-            className="w-full h-11 gap-2"
-          >
-            {isDeleting ? (
-              <>
-                <Loader2 className="h-4 w-4 animate-spin" />
-                Удаляем развертывание...
-              </>
-            ) : (
-              <>
-                <Trash2 className="h-4 w-4" />
-                Удалить развертывание
-              </>
-            )}
-          </Button>
-        </div>
-      </AnimatedCard>
+        </Card>
+      )}
     </div>
   );
 }
