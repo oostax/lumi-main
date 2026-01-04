@@ -494,9 +494,8 @@ async function createUploadDeployment(params: {
     if (blob.data.encoding !== 'base64') {
       throw new Error(`Unexpected blob encoding: ${blob.data.encoding}`);
     }
-    // Use full path (including repoRoot) so Vercel rootDirectory matches existing project
-    const relPath = blobRef.path.substring(prefix.length);
-    if (!relPath) continue;
+    // Keep repoRoot prefix so uploaded tree contains the rootDirectory path
+    const relPath = blobRef.path;
     // skip blobs larger than 1.5MB (base64 ~2MB)
     const rawLen = (blob.data.content.length * 3) / 4;
     if (rawLen > 1.5 * 1024 * 1024) continue;
@@ -512,7 +511,7 @@ async function createUploadDeployment(params: {
     });
   }
 
-  const payload = {
+  const payload: any = {
     name: params.projectName,
     project: params.projectId,
     target: 'production',
@@ -521,6 +520,9 @@ async function createUploadDeployment(params: {
       data: f.data,
     })),
   };
+  if (params.repoRoot && params.repoRoot !== '.' && params.repoRoot !== '') {
+    payload.projectSettings = { rootDirectory: params.repoRoot };
+  }
 
   const qs = params.vercelTeamId ? `?teamId=${params.vercelTeamId}` : '';
   const resp = await fetch(`https://api.vercel.com/v13/deployments${qs}`, {
