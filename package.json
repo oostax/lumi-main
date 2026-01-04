@@ -19,6 +19,6 @@
     "dependencies": {
         "@types/nodemailer": "^6.4.21",
         "bcryptjs": "^3.0.3",
-        "nodemailer": "^6.10.1"
+    "nodemailer": "^7.0.12"
     }
 }
