@@ -63,6 +63,14 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // simple guard against double-clicks / parallel runs
+    if (company.deploymentStatus === 'DEPLOYING') {
+      return NextResponse.json(
+        { error: 'Deployment is already in progress' },
+        { status: 409 }
+      );
+    }
+
     // Start deployment
     const deploymentId = `deploy_${Date.now()}`;
     const logs: string[] = [];
@@ -183,8 +191,9 @@ export async function POST(request: NextRequest) {
               logs.push(`✅ Vercel project created: ${projectId}`);
             } catch (err: any) {
               const m = err instanceof Error ? err.message : String(err);
+
+              // 1) GitHub link проблемы
               if (m.includes('GitHub') || m.includes('git') || m.includes('link')) {
-                // Git link failed — create project without git link and mark for upload deploy
                 logs.push(`⚠️ Git link failed, falling back to upload deploy: ${m}`);
                 const fallbackProject = await vercelAPI.createProject({
                   name: projectName,
@@ -195,6 +204,18 @@ export async function POST(request: NextRequest) {
                 vercelProjectIdToStore = projectId;
                 uploadFallback = true;
                 logs.push(`✅ Project created without git link: ${projectId}`);
+              }
+              // 2) Проект с таким именем уже есть — переиспользуем
+              else if (m.includes('already exists') || m.includes('conflict')) {
+                logs.push(`ℹ️ Project ${projectName} already exists, reusing`);
+                const existing = await vercelAPI.findProjectByName(projectName);
+                if (!existing) {
+                  throw err;
+                }
+                projectId = existing.id;
+                vercelProjectIdToStore = projectId;
+                uploadFallback = true; // у существующего без деплоя делаем upload
+                logs.push(`✅ Reused existing project: ${projectId}`);
               } else {
                 throw err;
               }

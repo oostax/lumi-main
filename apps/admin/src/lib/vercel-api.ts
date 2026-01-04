@@ -65,6 +65,37 @@ export class VercelAPI {
   }
 
   /**
+   * Получает список проектов (первую страницу, limit по умолчанию 100)
+   */
+  async getProjects(params?: { limit?: number; from?: number }): Promise<VercelProject[]> {
+    const search = new URLSearchParams();
+    if (params?.limit) search.append('limit', params.limit.toString());
+    if (params?.from) search.append('from', params.from.toString());
+
+    const url = this.teamId
+      ? `${this.baseUrl}/v9/projects?teamId=${this.teamId}&${search.toString()}`
+      : `${this.baseUrl}/v9/projects?${search.toString()}`;
+
+    const response = await fetch(url, {
+      headers: { Authorization: `Bearer ${this.token}` },
+    });
+
+    if (!response.ok) {
+      throw new Error(`Failed to list projects: ${response.statusText}`);
+    }
+
+    const data = await response.json();
+    return data.projects || [];
+  }
+
+  /**
+   * Находит проект по имени (в пределах первой страницы)
+   */
+  async findProjectByName(name: string): Promise<VercelProject | undefined> {
+    const projects = await this.getProjects({ limit: 100 });
+    return projects.find((p) => p.name === name);
+  }
+  /**
    * Создает новый проект на Vercel
    */
   async createProject(params: {
