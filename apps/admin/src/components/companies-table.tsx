@@ -276,13 +276,10 @@ export function CompaniesTable({ companies }: CompaniesTableProps) {
             <TableHeader>
               <TableRow className="border-b border-border/30 bg-gradient-to-r from-slate-50 to-slate-50/50 dark:from-slate-900/50 dark:to-slate-900/30 hover:bg-slate-50 dark:hover:bg-slate-900/50 transition-colors duration-200">
                 <TableHead className="font-semibold">Название</TableHead>
-                <TableHead className="font-semibold">Slug</TableHead>
                 <TableHead className="font-semibold">Админ</TableHead>
-                <TableHead className="font-semibold">Отрасль</TableHead>
-                <TableHead className="font-semibold">План</TableHead>
                 <TableHead className="font-semibold">Статус</TableHead>
                 <TableHead className="font-semibold">Триал</TableHead>
-                <TableHead className="font-semibold">Дата создания</TableHead>
+                <TableHead className="font-semibold">Создано</TableHead>
                 <TableHead className="text-right font-semibold">Действия</TableHead>
               </TableRow>
             </TableHeader>
@@ -295,38 +292,17 @@ export function CompaniesTable({ companies }: CompaniesTableProps) {
                     animation: `fadeIn 0.3s ease-out ${index * 0.05}s both`,
                   }}
                 >
-                  <TableCell className="font-medium">{company.name}</TableCell>
-                  <TableCell className="font-mono text-sm text-muted-foreground">
-                    {company.slug}
+                  <TableCell>
+                    <div>
+                      <div className="font-medium text-sm">{company.name}</div>
+                      <div className="text-xs text-muted-foreground font-mono">{company.slug}</div>
+                    </div>
                   </TableCell>
                   <TableCell>
                     <div className="text-sm">
                       <div className="font-medium">{company.adminName}</div>
-                      <div className="text-xs text-muted-foreground">
-                        {company.adminEmail}
-                      </div>
+                      <div className="text-xs text-muted-foreground">{company.adminEmail}</div>
                     </div>
-                  </TableCell>
-                  <TableCell>
-                    <Badge variant="outline" className="text-xs">
-                      {company.industry === "BEAUTY" && "Бьюти"}
-                      {company.industry === "MEDICINE" && "Медицина"}
-                      {company.industry === "FITNESS" && "Фитнес"}
-                      {company.industry === "EDUCATION" && "Образование"}
-                      {company.industry === "SERVICES" && "Услуги"}
-                      {company.industry === "GENERAL" && "Общее"}
-                    </Badge>
-                  </TableCell>
-                  <TableCell>
-                    <Badge variant="outline" className="text-xs">
-                      {company.companyType === "SOLO" && "Одна точка"}
-                      {company.companyType === "MULTI_LOCATION" && "Несколько точек"}
-                      {company.companyType === "NETWORK" && "Сеть"}
-                      {company.companyType === "FRANCHISE" && "Франшиза"}
-                    </Badge>
-                  </TableCell>
-                  <TableCell>
-                    <PlanBadge plan={company.plan} />
                   </TableCell>
                   <TableCell>
                     <StatusBadge status={company.status} />
@@ -335,11 +311,9 @@ export function CompaniesTable({ companies }: CompaniesTableProps) {
                     {company.status === 'TRIAL' && company.trialEndsAt ? (
                       <TrialProgressBar daysLeft={getDaysUntilTrialExpires(company.trialEndsAt)} />
                     ) : company.status === 'TRIAL' ? (
-                      <Badge variant="outline" className="text-xs">Триал</Badge>
-                    ) : company.status === 'ACTIVE' ? (
-                      <Badge variant="default" className="text-xs">Pro</Badge>
+                      <Badge variant="outline" className="text-xs">Активен</Badge>
                     ) : (
-                      <Badge variant="secondary" className="text-xs">N/A</Badge>
+                      <Badge variant="secondary" className="text-xs">-</Badge>
                     )}
                   </TableCell>
                   <TableCell className="text-xs text-muted-foreground">
