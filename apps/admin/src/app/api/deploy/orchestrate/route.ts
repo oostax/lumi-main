@@ -6,6 +6,7 @@ import { sendWelcomeEmail } from '@/lib/email';
 import { generatePassword } from '@/lib/utils';
 import { VercelAPI } from '@/lib/vercel-api';
 import * as bcrypt from 'bcryptjs';
+import { Octokit } from '@octokit/rest';
 
 const VERCEL_TOKEN = process.env.VERCEL_TOKEN;
 const VERCEL_TEAM_ID = process.env.VERCEL_TEAM_ID;
@@ -148,21 +149,20 @@ export async function POST(request: NextRequest) {
 
           // Create or get Vercel project
           let projectId = company.vercelProjectId;
+          const repoSlug = process.env.SALON_REPO_SLUG || 'oostax/main_lumi';
+          const repoBranch = process.env.SALON_REPO_BRANCH || 'main';
+          const repoRoot = process.env.SALON_REPO_ROOT ?? 'apps/salon'; // monorepo root for salon
+          let uploadFallback = false;
+
           if (!projectId) {
             logs.push(`Creating Vercel project: ${projectName}`);
 
-            const repoSlug = process.env.SALON_REPO_SLUG || 'oostax/main_lumi';
-            const repoBranch = process.env.SALON_REPO_BRANCH || 'main';
-            // В монорепо по умолчанию корень салона — apps/salon
-            const repoRoot = process.env.SALON_REPO_ROOT ?? 'apps/salon';
-            
-            // Create project with GitHub integration (using admin's GitHub token)
             const projectConfig: any = {
               name: projectName,
               framework: 'nextjs',
             };
-            
-            // Link to GitHub repo if configured
+
+            // Try to link GitHub repo
             if (repoSlug) {
               projectConfig.gitRepository = {
                 type: 'github',
@@ -175,12 +175,30 @@ export async function POST(request: NextRequest) {
               logs.push(`ℹ️ Linking GitHub repository: ${repoSlug}/${repoBranch}`);
               logs.push(`ℹ️ Root directory: ${repoRoot || 'root'}`);
             }
-            
-            const project = await vercelAPI.createProject(projectConfig);
 
-            projectId = project.id;
-            vercelProjectIdToStore = projectId;
-            logs.push(`✅ Vercel project created: ${projectId}`);
+            try {
+              const project = await vercelAPI.createProject(projectConfig);
+              projectId = project.id;
+              vercelProjectIdToStore = projectId;
+              logs.push(`✅ Vercel project created: ${projectId}`);
+            } catch (err: any) {
+              const m = err instanceof Error ? err.message : String(err);
+              if (m.includes('GitHub') || m.includes('git') || m.includes('link')) {
+                // Git link failed — create project without git link and mark for upload deploy
+                logs.push(`⚠️ Git link failed, falling back to upload deploy: ${m}`);
+                const fallbackProject = await vercelAPI.createProject({
+                  name: projectName,
+                  framework: 'nextjs',
+                  ...(repoRoot && repoRoot !== '.' ? { rootDirectory: repoRoot } : {}),
+                });
+                projectId = fallbackProject.id;
+                vercelProjectIdToStore = projectId;
+                uploadFallback = true;
+                logs.push(`✅ Project created without git link: ${projectId}`);
+              } else {
+                throw err;
+              }
+            }
           } else {
             logs.push(`Using existing Vercel project: ${projectId}`);
           }
@@ -290,6 +308,19 @@ export async function POST(request: NextRequest) {
           if (deployments.length > 0) {
             deploymentUrl = `https://${deployments[0].url}`;
             logs.push(`✅ Vercel deployment URL: ${deploymentUrl}`);
+          } else if (uploadFallback) {
+            // Do upload-based deploy (no git link)
+            logs.push('No deployments found; creating upload deployment (no Git link)...');
+            const uploadResult = await createUploadDeployment({
+              vercelToken: vercelTokenToUse,
+              vercelTeamId: vercelTeamIdToUse,
+              projectId: projectId!,
+              repoSlug,
+              repoBranch,
+              repoRoot,
+            });
+            deploymentUrl = `https://${uploadResult.url}`;
+            logs.push(`✅ Upload deployment created: ${deploymentUrl}`);
           } else {
             deploymentUrl = `https://${company.slug}.vercel.app`;
             logs.push(`✅ Vercel project ready (URL will be available after first deployment)`);
@@ -380,4 +411,87 @@ export async function POST(request: NextRequest) {
       { status: 500 }
     );
   }
+}
+
+/**
+ * Upload-based deployment without Git link.
+ * Fetches files from GitHub (via GITHUB_TOKEN) and posts them to Vercel Deploy API.
+ */
+async function createUploadDeployment(params: {
+  vercelToken: string;
+  vercelTeamId?: string;
+  projectId: string;
+  repoSlug: string;
+  repoBranch: string;
+  repoRoot: string;
+}): Promise<{ url: string; uid: string }> {
+  if (!process.env.GITHUB_TOKEN) {
+    throw new Error('GITHUB_TOKEN is required for upload deployment fallback');
+  }
+
+  const [owner, repo] = params.repoSlug.split('/');
+  const octokit = new Octokit({ auth: process.env.GITHUB_TOKEN });
+
+  // Fetch git tree
+  const tree = await octokit.git.getTree({
+    owner,
+    repo,
+    tree_sha: params.repoBranch,
+    recursive: 'true',
+  });
+
+  if (!tree.data.tree) {
+    throw new Error('Failed to fetch Git tree for upload deployment');
+  }
+
+  const prefix = params.repoRoot.replace(/\\/g, '/').replace(/\/$/, '') + '/';
+  const blobs = tree.data.tree.filter(
+    (item) => item.type === 'blob' && item.path && item.path.startsWith(prefix)
+  );
+
+  const files: { file: string; data: string }[] = [];
+
+  for (const blobRef of blobs) {
+    if (!blobRef.path || !blobRef.sha) continue;
+    const blob = await octokit.git.getBlob({
+      owner,
+      repo,
+      file_sha: blobRef.sha,
+    });
+    if (blob.data.encoding !== 'base64') {
+      throw new Error(`Unexpected blob encoding: ${blob.data.encoding}`);
+    }
+    const relPath = blobRef.path.substring(prefix.length);
+    files.push({
+      file: relPath,
+      data: blob.data.content,
+    });
+  }
+
+  const payload = {
+    project: params.projectId,
+    target: 'production',
+    files: files.map((f) => ({
+      file: f.file,
+      data: f.data,
+    })),
+  };
+
+  const qs = params.vercelTeamId ? `?teamId=${params.vercelTeamId}` : '';
+  const resp = await fetch(`https://api.vercel.com/v13/deployments${qs}`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${params.vercelToken}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(payload),
+  });
+
+  if (!resp.ok) {
+    const txt = await resp.text();
+    throw new Error(`Vercel upload deploy failed: ${resp.status} ${resp.statusText} ${txt}`);
+  }
+
+  const data = await resp.json();
+  return { url: data.url, uid: data.uid };
 }
