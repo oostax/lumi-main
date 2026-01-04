@@ -495,7 +495,8 @@ async function createUploadDeployment(params: {
       throw new Error(`Unexpected blob encoding: ${blob.data.encoding}`);
     }
     // Use full path (including repoRoot) so Vercel rootDirectory matches existing project
-    const relPath = blobRef.path;
+    const relPath = blobRef.path.substring(prefix.length);
+    if (!relPath) continue;
     // skip blobs larger than 1.5MB (base64 ~2MB)
     const rawLen = (blob.data.content.length * 3) / 4;
     if (rawLen > 1.5 * 1024 * 1024) continue;
