@@ -452,6 +452,13 @@ async function createUploadDeployment(params: {
 
   const [owner, repo] = params.repoSlug.split('/');
   const octokit = new Octokit({ auth: process.env.GITHUB_TOKEN });
+  const shouldSkip = (path: string) => {
+    const skipDirs = ['.git/', '.github/', '.vercel/', '.next/', 'node_modules/', '.turbo/', '.vscode/', 'coverage/', 'dist/', 'build/'];
+    if (skipDirs.some((d) => path.startsWith(d))) return true;
+    const skipExt = ['.log', '.zip', '.tar', '.gz', '.png', '.jpg', '.jpeg', '.webp', '.mp4', '.mov', '.pdf'];
+    if (skipExt.some((ext) => path.toLowerCase().endsWith(ext))) return true;
+    return false;
+  };
 
   // Fetch git tree
   const tree = await octokit.git.getTree({
@@ -467,10 +474,11 @@ async function createUploadDeployment(params: {
 
   const prefix = params.repoRoot.replace(/\\/g, '/').replace(/\/$/, '') + '/';
   const blobs = tree.data.tree.filter(
-    (item) => item.type === 'blob' && item.path && item.path.startsWith(prefix)
+    (item) => item.type === 'blob' && item.path && item.path.startsWith(prefix) && !shouldSkip(item.path.substring(prefix.length))
   );
 
   const files: { file: string; data: string }[] = [];
+  let totalBytes = 0;
 
   for (const blobRef of blobs) {
     if (!blobRef.path || !blobRef.sha) continue;
@@ -483,6 +491,15 @@ async function createUploadDeployment(params: {
       throw new Error(`Unexpected blob encoding: ${blob.data.encoding}`);
     }
     const relPath = blobRef.path.substring(prefix.length);
+    // skip blobs larger than 1.5MB (base64 ~2MB)
+    const rawLen = (blob.data.content.length * 3) / 4;
+    if (rawLen > 1.5 * 1024 * 1024) continue;
+
+    const encodedSize = Buffer.byteLength(blob.data.content, 'utf8');
+    totalBytes += encodedSize;
+    if (totalBytes > 9 * 1024 * 1024) {
+      throw new Error('Upload payload exceeds 9MB. Connect GitHub to Vercel for this account or reduce repo size.');
+    }
     files.push({
       file: relPath,
       data: blob.data.content,
