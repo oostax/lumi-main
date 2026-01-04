@@ -9,6 +9,10 @@ import * as bcrypt from 'bcryptjs';
 
 const VERCEL_TOKEN = process.env.VERCEL_TOKEN;
 const VERCEL_TEAM_ID = process.env.VERCEL_TEAM_ID;
+const ENCRYPTION_SECRET_KEY = process.env.ENCRYPTION_SECRET_KEY;
+const BLOB_READ_WRITE_TOKEN = process.env.BLOB_READ_WRITE_TOKEN;
+const DEFAULT_STORAGE_TYPE = process.env.STORAGE_TYPE || (BLOB_READ_WRITE_TOKEN ? 'vercel' : 'local');
+const DEFAULT_STORAGE_PATH = process.env.STORAGE_PATH || '/tmp/uploads';
 
 /**
  * POST /api/deploy/orchestrate
@@ -36,6 +40,13 @@ export async function POST(request: NextRequest) {
       return NextResponse.json(
         { error: 'Supabase Project URL and DB password are required' },
         { status: 400 }
+      );
+    }
+
+    if (!ENCRYPTION_SECRET_KEY) {
+      return NextResponse.json(
+        { error: 'ENCRYPTION_SECRET_KEY must be set on the admin instance before deploying salons' },
+        { status: 500 }
       );
     }
 
@@ -142,7 +153,8 @@ export async function POST(request: NextRequest) {
 
             const repoSlug = process.env.SALON_REPO_SLUG || 'oostax/main_lumi';
             const repoBranch = process.env.SALON_REPO_BRANCH || 'main';
-            const repoRoot = process.env.SALON_REPO_ROOT;
+            // В монорепо по умолчанию корень салона — apps/salon
+            const repoRoot = process.env.SALON_REPO_ROOT ?? 'apps/salon';
             
             // Create project with GitHub integration (using admin's GitHub token)
             const projectConfig: any = {
@@ -195,6 +207,12 @@ export async function POST(request: NextRequest) {
               target: ['production'] as const,
             },
             {
+              key: 'NEXT_PUBLIC_APP_URL',
+              value: `https://${company.slug}.vercel.app`,
+              type: 'plain' as const,
+              target: ['production', 'preview', 'development'] as const,
+            },
+            {
               key: 'COMPANY_SLUG',
               value: company.slug,
               type: 'plain' as const,
@@ -218,7 +236,34 @@ export async function POST(request: NextRequest) {
               type: 'encrypted' as const,
               target: ['production', 'preview', 'development'] as const,
             },
+            {
+              key: 'ENCRYPTION_SECRET_KEY',
+              value: ENCRYPTION_SECRET_KEY,
+              type: 'encrypted' as const,
+              target: ['production', 'preview', 'development'] as const,
+            },
+            {
+              key: 'STORAGE_TYPE',
+              value: DEFAULT_STORAGE_TYPE,
+              type: 'plain' as const,
+              target: ['production', 'preview', 'development'] as const,
+            },
+            {
+              key: 'STORAGE_PATH',
+              value: DEFAULT_STORAGE_PATH,
+              type: 'plain' as const,
+              target: ['production', 'preview', 'development'] as const,
+            },
           ];
+
+          if (BLOB_READ_WRITE_TOKEN) {
+            envVars.push({
+              key: 'BLOB_READ_WRITE_TOKEN',
+              value: BLOB_READ_WRITE_TOKEN,
+              type: 'encrypted' as const,
+              target: ['production', 'preview', 'development'] as const,
+            });
+          }
 
           // Get existing env vars and remove conflicts
           const existingEnvVars = await vercelAPI.getEnvironmentVariables(projectId);
