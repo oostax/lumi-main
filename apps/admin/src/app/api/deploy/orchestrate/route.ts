@@ -518,6 +518,7 @@ async function createUploadDeployment(params: {
     files: files.map((f) => ({
       file: f.file,
       data: f.data,
+      encoding: 'base64',
     })),
   };
   if (params.repoRoot && params.repoRoot !== '.' && params.repoRoot !== '') {
