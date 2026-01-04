@@ -1,4 +1,5 @@
 {
+  "version": 2,
   "buildCommand": "prisma generate && next build",
   "ignoreCommand": "npx -y turbo-ignore",
   "headers": [
@@ -28,4 +29,4 @@
     { "source": "/api/:path*", "destination": "/api/:path*" }
   ],
   "regions": ["iad1"]
-} 
+}

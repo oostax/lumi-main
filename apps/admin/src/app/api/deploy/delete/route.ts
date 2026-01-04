@@ -10,6 +10,9 @@ export async function POST(req: NextRequest) {
     const company = await prisma.company.findUnique({ where: { id: companyId } });
     if (!company) return NextResponse.json({ error: 'company not found' }, { status: 404 });
 
+    const vercelTokenToUse = vercelToken || company.vercelToken || undefined;
+    const vercelTeamIdToUse = vercelTeamId || company.vercelTeamId || undefined;
+
     // drop schema in supabase
     if (company.databaseUrl) {
       const url = new URL(company.databaseUrl);
@@ -26,11 +29,25 @@ export async function POST(req: NextRequest) {
     }
 
     // delete vercel project
-    if (vercelToken && company.vercelProjectId) {
-      const vercel = new VercelAPI(vercelToken, vercelTeamId || company.vercelTeamId || undefined);
+    if (company.vercelProjectId) {
+      if (!vercelTokenToUse) {
+        return NextResponse.json({ error: 'Vercel token is required to delete project. Укажите token в форме или сохраните его в компании.' }, { status: 400 });
+      }
+      const vercel = new VercelAPI(vercelTokenToUse, vercelTeamIdToUse);
       await vercel.deleteProject(company.vercelProjectId);
     }
-
+    await prisma.company.update({
+      where: { id: companyId },
+      data: {
+        deploymentStatus: 'PENDING',
+        instanceUrl: null,
+        vercelProjectId: null,
+        vercelDeploymentUrl: null,
+        vercelDeploymentId: null,
+        tempAdminPassword: null,
+        lastDeployedAt: null,
+      },
+    });
     await prisma.company.update({ where: { id: companyId }, data: { deploymentStatus: 'PENDING', instanceUrl: null, vercelProjectId: null, vercelDeploymentUrl: null, tempAdminPassword: null } });
 
     return NextResponse.json({ ok: true });

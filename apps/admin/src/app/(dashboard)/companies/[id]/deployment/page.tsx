@@ -20,6 +20,7 @@ import {
   ExternalLink,
   Settings,
   ArrowLeft,
+  Trash2,
 } from "lucide-react";
 
 interface DeploymentStatus {
@@ -49,6 +50,7 @@ export default function DeploymentPage() {
   const [loading, setLoading] = useState(true);
   const [showDeploymentWizard, setShowDeploymentWizard] = useState(false);
   const [isDeploying, setIsDeploying] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
   const [deploymentUrl, setDeploymentUrl] = useState<string | null>(null);
 
   const loadDeploymentStatus = useCallback(async () => {
@@ -169,6 +171,46 @@ export default function DeploymentPage() {
       alert(`❌ Ошибка: ${error instanceof Error ? error.message : "Неизвестная ошибка"}`);
     } finally {
       setIsDeploying(false);
+    }
+  };
+
+  const handleDelete = async () => {
+    const confirmDelete = window.confirm(
+      "Удалить развертывание? Будет удалён проект на Vercel и схема БД этой компании."
+    );
+    if (!confirmDelete) return;
+
+    const tokenInput = window.prompt(
+      "Vercel Access Token (оставьте пустым, чтобы использовать сохранённый в компании)",
+      ""
+    );
+    const teamInput = window.prompt(
+      "Team ID (опционально, если используете команду). Оставьте пустым для значения по умолчанию.",
+      ""
+    );
+
+    setIsDeleting(true);
+    try {
+      const resp = await fetch("/api/deploy/delete", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          companyId,
+          vercelToken: tokenInput || undefined,
+          vercelTeamId: teamInput || undefined,
+        }),
+      });
+      const data = await resp.json();
+      if (!resp.ok) {
+        throw new Error(data.error || "Не удалось удалить развертывание");
+      }
+      await loadDeploymentStatus();
+      setDeploymentUrl(null);
+      alert("✅ Развертывание удалено. Можно запускать заново.");
+    } catch (error) {
+      alert(`❌ Ошибка удаления: ${error instanceof Error ? error.message : "Неизвестная ошибка"}`);
+    } finally {
+      setIsDeleting(false);
     }
   };
 
@@ -318,6 +360,24 @@ export default function DeploymentPage() {
           >
             <RefreshCw className={`h-4 w-4 ${isDeploying ? "animate-spin" : ""}`} />
             Обновить статус
+          </Button>
+          <Button
+            variant="destructive"
+            onClick={handleDelete}
+            disabled={isDeploying || isDeleting}
+            className="w-full h-11 gap-2"
+          >
+            {isDeleting ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" />
+                Удаляем развертывание...
+              </>
+            ) : (
+              <>
+                <Trash2 className="h-4 w-4" />
+                Удалить развертывание
+              </>
+            )}
           </Button>
         </div>
       </AnimatedCard>
