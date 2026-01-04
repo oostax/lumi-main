@@ -149,7 +149,7 @@ export async function POST(request: NextRequest) {
 
           // Create or get Vercel project
           let projectId = company.vercelProjectId;
-          const repoSlug = process.env.SALON_REPO_SLUG || 'oostax/main_lumi';
+          const repoSlug = process.env.SALON_REPO_SLUG || 'oostax/lumi-main';
           const repoBranch = process.env.SALON_REPO_BRANCH || 'main';
           const repoRoot = process.env.SALON_REPO_ROOT ?? 'apps/salon'; // monorepo root for salon
           let uploadFallback = false;
