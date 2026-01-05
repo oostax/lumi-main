@@ -54,6 +54,7 @@ export default function DeploymentPage() {
   const [progressStepIndex, setProgressStepIndex] = useState(0);
   const [progressError, setProgressError] = useState<string | null>(null);
   const [progressLogs, setProgressLogs] = useState<string[]>([]);
+  const [deploymentJobId, setDeploymentJobId] = useState<string | null>(null);
 
   // Auto accounts mode - no manual input needed
   const [autoAccountsEnabled, setAutoAccountsEnabled] = useState(true);
@@ -105,6 +106,7 @@ export default function DeploymentPage() {
     setProgressError(null);
     setProgressLogs([]);
     setProgressStepIndex(0);
+    setDeploymentJobId(null);
 
     try {
       const response = await fetch("/api/deploy/orchestrate", {
@@ -117,6 +119,12 @@ export default function DeploymentPage() {
       });
 
       const resultJson = await response.json().catch(() => ({}));
+
+      const deploymentIdFromServer = (resultJson as any).deploymentId as string | undefined;
+      if (deploymentIdFromServer) {
+        setDeploymentJobId(deploymentIdFromServer);
+      }
+
       const logs: string[] = (resultJson as any).logs || [];
       if (logs.length > 0) {
         setProgressLogs(logs);
@@ -137,11 +145,9 @@ export default function DeploymentPage() {
         return;
       }
 
-      // Success path
-      setProgressStepIndex(deploymentSteps.length - 1);
-      setProgressStatus("success");
-      toast.success("Deployment completed!");
-      await loadDeploymentData();
+      // Успешный запуск оркестрации: дальше прогресс и финальный статус
+      // будут приходить из /api/deploy/status по deploymentJobId.
+      setProgressStatus("running");
     } catch (error) {
       const message = error instanceof Error ? error.message : "Unknown error";
       setProgressStatus("error");
@@ -151,6 +157,80 @@ export default function DeploymentPage() {
       setDeploying(false);
     }
   };
+
+  // Poll deployment job status for realtime progress
+  useEffect(() => {
+    if (!deploymentJobId) return;
+
+    let isCancelled = false;
+    let intervalId: NodeJS.Timeout | null = null;
+
+    const fetchStatus = async () => {
+      try {
+        const res = await fetch(`/api/deploy/status?deploymentId=${deploymentJobId}`);
+        if (!res.ok) return;
+        const data = await res.json();
+        const job = data.job as any;
+        if (!job) return;
+
+        // Логи
+        if (Array.isArray(job.logs)) {
+          setProgressLogs(job.logs as string[]);
+        }
+
+        // Статус шагов
+        if (Array.isArray(job.steps)) {
+          const steps = job.steps as { id: string; status: string }[];
+          const order = deploymentSteps.map((s) => s.id);
+
+          // Определяем текущий шаг: первый running/error, иначе последний done
+          let idx = steps.findIndex((s) => s.status === 'running' || s.status === 'error');
+          if (idx === -1) {
+            const lastDone = [...steps].reverse().find((s) => s.status === 'done');
+            if (lastDone) {
+              idx = order.indexOf(lastDone.id as any);
+            }
+          }
+          if (idx === -1) idx = 0;
+          setProgressStepIndex(Math.max(0, Math.min(idx, deploymentSteps.length - 1)));
+        }
+
+        // Общий статус job
+        if (job.status === 'RUNNING') {
+          setProgressStatus('running');
+        } else if (job.status === 'SUCCESS') {
+          setProgressStatus('success');
+          toast.success('Deployment completed!');
+          await loadDeploymentData();
+          return 'done';
+        } else if (job.status === 'FAILED') {
+          setProgressStatus('error');
+          const err = job.error || 'Ошибка развертывания';
+          setProgressError(err);
+          toast.error(err);
+          await loadDeploymentData();
+          return 'done';
+        }
+      } catch (e) {
+        console.error('Error polling deployment status', e);
+      }
+      return undefined;
+    };
+
+    // Первый запрос сразу
+    fetchStatus();
+    intervalId = setInterval(async () => {
+      const res = await fetchStatus();
+      if (res === 'done' && intervalId) {
+        clearInterval(intervalId);
+      }
+    }, 5000);
+
+    return () => {
+      if (intervalId) clearInterval(intervalId);
+      isCancelled = true;
+    };
+  }, [deploymentJobId, loadDeploymentData]);
 
   const handleRedeploy = async () => {
     if (!window.confirm("Переразвернуть приложение?")) return;

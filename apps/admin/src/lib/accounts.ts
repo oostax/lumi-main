@@ -41,6 +41,20 @@ export async function incrementSupabaseProjectCount(accountId: string) {
   });
 }
 
+export async function decrementVercelProjectCount(accountId: string) {
+  return prisma.vercelAccount.update({
+    where: { id: accountId },
+    data: { projectsCount: { decrement: 1 } },
+  });
+}
+
+export async function decrementSupabaseProjectCount(accountId: string) {
+  return prisma.supabaseAccount.update({
+    where: { id: accountId },
+    data: { projectsCount: { decrement: 1 } },
+  });
+}
+
 export async function validateVercelToken(token: string, teamId?: string) {
   try {
     const vercelAPI = new VercelAPI(token, teamId);

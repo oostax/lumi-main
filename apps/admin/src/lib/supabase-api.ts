@@ -16,7 +16,7 @@ function generatePassword(length: number = 20): string {
   return out;
 }
 
-function projectRefFromUrl(supabaseUrl: string): string {
+export function projectRefFromUrl(supabaseUrl: string): string {
   const url = new URL(supabaseUrl);
   const host = url.hostname;
 

@@ -309,6 +309,19 @@ exports.Prisma.UsageScalarFieldEnum = {
   updatedAt: 'updatedAt'
 };
 
+exports.Prisma.DeploymentJobScalarFieldEnum = {
+  id: 'id',
+  companyId: 'companyId',
+  status: 'status',
+  currentStep: 'currentStep',
+  steps: 'steps',
+  logs: 'logs',
+  vercelProjectId: 'vercelProjectId',
+  vercelDeploymentId: 'vercelDeploymentId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
 exports.Prisma.VercelAccountScalarFieldEnum = {
   id: 'id',
   token: 'token',
@@ -483,6 +496,13 @@ exports.UsagePeriodType = exports.$Enums.UsagePeriodType = {
   YEARLY: 'YEARLY'
 };
 
+exports.JobStatus = exports.$Enums.JobStatus = {
+  PENDING: 'PENDING',
+  RUNNING: 'RUNNING',
+  SUCCESS: 'SUCCESS',
+  FAILED: 'FAILED'
+};
+
 exports.AdminAction = exports.$Enums.AdminAction = {
   CREATE_COMPANY: 'CREATE_COMPANY',
   UPDATE_COMPANY: 'UPDATE_COMPANY',
@@ -508,6 +528,7 @@ exports.Prisma.ModelName = {
   PromoCode: 'PromoCode',
   PlanLimits: 'PlanLimits',
   Usage: 'Usage',
+  DeploymentJob: 'DeploymentJob',
   VercelAccount: 'VercelAccount',
   SupabaseAccount: 'SupabaseAccount',
   DeploymentMapping: 'DeploymentMapping',

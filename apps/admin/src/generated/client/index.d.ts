@@ -64,6 +64,11 @@ export type PlanLimits = $Result.DefaultSelection<Prisma.$PlanLimitsPayload>
  */
 export type Usage = $Result.DefaultSelection<Prisma.$UsagePayload>
 /**
+ * Model DeploymentJob
+ * 
+ */
+export type DeploymentJob = $Result.DefaultSelection<Prisma.$DeploymentJobPayload>
+/**
  * Model VercelAccount
  * 
  */
@@ -219,6 +224,16 @@ export const UsagePeriodType: {
 export type UsagePeriodType = (typeof UsagePeriodType)[keyof typeof UsagePeriodType]
 
 
+export const JobStatus: {
+  PENDING: 'PENDING',
+  RUNNING: 'RUNNING',
+  SUCCESS: 'SUCCESS',
+  FAILED: 'FAILED'
+};
+
+export type JobStatus = (typeof JobStatus)[keyof typeof JobStatus]
+
+
 export const AdminAction: {
   CREATE_COMPANY: 'CREATE_COMPANY',
   UPDATE_COMPANY: 'UPDATE_COMPANY',
@@ -288,6 +303,10 @@ export const PaymentStatus: typeof $Enums.PaymentStatus
 export type UsagePeriodType = $Enums.UsagePeriodType
 
 export const UsagePeriodType: typeof $Enums.UsagePeriodType
+
+export type JobStatus = $Enums.JobStatus
+
+export const JobStatus: typeof $Enums.JobStatus
 
 export type AdminAction = $Enums.AdminAction
 
@@ -510,6 +529,16 @@ export class PrismaClient<
     * ```
     */
   get usage(): Prisma.UsageDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.deploymentJob`: Exposes CRUD operations for the **DeploymentJob** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more DeploymentJobs
+    * const deploymentJobs = await prisma.deploymentJob.findMany()
+    * ```
+    */
+  get deploymentJob(): Prisma.DeploymentJobDelegate<ExtArgs, ClientOptions>;
 
   /**
    * `prisma.vercelAccount`: Exposes CRUD operations for the **VercelAccount** model.
@@ -1001,6 +1030,7 @@ export namespace Prisma {
     PromoCode: 'PromoCode',
     PlanLimits: 'PlanLimits',
     Usage: 'Usage',
+    DeploymentJob: 'DeploymentJob',
     VercelAccount: 'VercelAccount',
     SupabaseAccount: 'SupabaseAccount',
     DeploymentMapping: 'DeploymentMapping',
@@ -1023,7 +1053,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "company" | "user" | "account" | "session" | "verificationToken" | "invoice" | "payment" | "promoCode" | "planLimits" | "usage" | "vercelAccount" | "supabaseAccount" | "deploymentMapping" | "adminLog"
+      modelProps: "company" | "user" | "account" | "session" | "verificationToken" | "invoice" | "payment" | "promoCode" | "planLimits" | "usage" | "deploymentJob" | "vercelAccount" | "supabaseAccount" | "deploymentMapping" | "adminLog"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -1767,6 +1797,80 @@ export namespace Prisma {
           }
         }
       }
+      DeploymentJob: {
+        payload: Prisma.$DeploymentJobPayload<ExtArgs>
+        fields: Prisma.DeploymentJobFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.DeploymentJobFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DeploymentJobPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.DeploymentJobFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DeploymentJobPayload>
+          }
+          findFirst: {
+            args: Prisma.DeploymentJobFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DeploymentJobPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.DeploymentJobFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DeploymentJobPayload>
+          }
+          findMany: {
+            args: Prisma.DeploymentJobFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DeploymentJobPayload>[]
+          }
+          create: {
+            args: Prisma.DeploymentJobCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DeploymentJobPayload>
+          }
+          createMany: {
+            args: Prisma.DeploymentJobCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.DeploymentJobCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DeploymentJobPayload>[]
+          }
+          delete: {
+            args: Prisma.DeploymentJobDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DeploymentJobPayload>
+          }
+          update: {
+            args: Prisma.DeploymentJobUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DeploymentJobPayload>
+          }
+          deleteMany: {
+            args: Prisma.DeploymentJobDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.DeploymentJobUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.DeploymentJobUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DeploymentJobPayload>[]
+          }
+          upsert: {
+            args: Prisma.DeploymentJobUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DeploymentJobPayload>
+          }
+          aggregate: {
+            args: Prisma.DeploymentJobAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateDeploymentJob>
+          }
+          groupBy: {
+            args: Prisma.DeploymentJobGroupByArgs<ExtArgs>
+            result: $Utils.Optional<DeploymentJobGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.DeploymentJobCountArgs<ExtArgs>
+            result: $Utils.Optional<DeploymentJobCountAggregateOutputType> | number
+          }
+        }
+      }
       VercelAccount: {
         payload: Prisma.$VercelAccountPayload<ExtArgs>
         fields: Prisma.VercelAccountFieldRefs
@@ -2169,6 +2273,7 @@ export namespace Prisma {
     promoCode?: PromoCodeOmit
     planLimits?: PlanLimitsOmit
     usage?: UsageOmit
+    deploymentJob?: DeploymentJobOmit
     vercelAccount?: VercelAccountOmit
     supabaseAccount?: SupabaseAccountOmit
     deploymentMapping?: DeploymentMappingOmit
@@ -2256,12 +2361,14 @@ export namespace Prisma {
     invoices: number
     payments: number
     usage: number
+    deploymentJobs: number
   }
 
   export type CompanyCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     invoices?: boolean | CompanyCountOutputTypeCountInvoicesArgs
     payments?: boolean | CompanyCountOutputTypeCountPaymentsArgs
     usage?: boolean | CompanyCountOutputTypeCountUsageArgs
+    deploymentJobs?: boolean | CompanyCountOutputTypeCountDeploymentJobsArgs
   }
 
   // Custom InputTypes
@@ -2294,6 +2401,13 @@ export namespace Prisma {
    */
   export type CompanyCountOutputTypeCountUsageArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: UsageWhereInput
+  }
+
+  /**
+   * CompanyCountOutputType without action
+   */
+  export type CompanyCountOutputTypeCountDeploymentJobsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: DeploymentJobWhereInput
   }
 
 
@@ -3068,6 +3182,7 @@ export namespace Prisma {
     payments?: boolean | Company$paymentsArgs<ExtArgs>
     usage?: boolean | Company$usageArgs<ExtArgs>
     deploymentMapping?: boolean | Company$deploymentMappingArgs<ExtArgs>
+    deploymentJobs?: boolean | Company$deploymentJobsArgs<ExtArgs>
     _count?: boolean | CompanyCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["company"]>
 
@@ -3251,6 +3366,7 @@ export namespace Prisma {
     payments?: boolean | Company$paymentsArgs<ExtArgs>
     usage?: boolean | Company$usageArgs<ExtArgs>
     deploymentMapping?: boolean | Company$deploymentMappingArgs<ExtArgs>
+    deploymentJobs?: boolean | Company$deploymentJobsArgs<ExtArgs>
     _count?: boolean | CompanyCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type CompanyIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -3268,6 +3384,7 @@ export namespace Prisma {
       payments: Prisma.$PaymentPayload<ExtArgs>[]
       usage: Prisma.$UsagePayload<ExtArgs>[]
       deploymentMapping: Prisma.$DeploymentMappingPayload<ExtArgs> | null
+      deploymentJobs: Prisma.$DeploymentJobPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -3723,6 +3840,7 @@ export namespace Prisma {
     payments<T extends Company$paymentsArgs<ExtArgs> = {}>(args?: Subset<T, Company$paymentsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PaymentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     usage<T extends Company$usageArgs<ExtArgs> = {}>(args?: Subset<T, Company$usageArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$UsagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     deploymentMapping<T extends Company$deploymentMappingArgs<ExtArgs> = {}>(args?: Subset<T, Company$deploymentMappingArgs<ExtArgs>>): Prisma__DeploymentMappingClient<$Result.GetResult<Prisma.$DeploymentMappingPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    deploymentJobs<T extends Company$deploymentJobsArgs<ExtArgs> = {}>(args?: Subset<T, Company$deploymentJobsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DeploymentJobPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -4309,6 +4427,30 @@ export namespace Prisma {
      */
     include?: DeploymentMappingInclude<ExtArgs> | null
     where?: DeploymentMappingWhereInput
+  }
+
+  /**
+   * Company.deploymentJobs
+   */
+  export type Company$deploymentJobsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DeploymentJob
+     */
+    select?: DeploymentJobSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DeploymentJob
+     */
+    omit?: DeploymentJobOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DeploymentJobInclude<ExtArgs> | null
+    where?: DeploymentJobWhereInput
+    orderBy?: DeploymentJobOrderByWithRelationInput | DeploymentJobOrderByWithRelationInput[]
+    cursor?: DeploymentJobWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: DeploymentJobScalarFieldEnum | DeploymentJobScalarFieldEnum[]
   }
 
   /**
@@ -14839,6 +14981,1121 @@ export namespace Prisma {
 
 
   /**
+   * Model DeploymentJob
+   */
+
+  export type AggregateDeploymentJob = {
+    _count: DeploymentJobCountAggregateOutputType | null
+    _min: DeploymentJobMinAggregateOutputType | null
+    _max: DeploymentJobMaxAggregateOutputType | null
+  }
+
+  export type DeploymentJobMinAggregateOutputType = {
+    id: string | null
+    companyId: string | null
+    status: $Enums.JobStatus | null
+    currentStep: string | null
+    vercelProjectId: string | null
+    vercelDeploymentId: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type DeploymentJobMaxAggregateOutputType = {
+    id: string | null
+    companyId: string | null
+    status: $Enums.JobStatus | null
+    currentStep: string | null
+    vercelProjectId: string | null
+    vercelDeploymentId: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type DeploymentJobCountAggregateOutputType = {
+    id: number
+    companyId: number
+    status: number
+    currentStep: number
+    steps: number
+    logs: number
+    vercelProjectId: number
+    vercelDeploymentId: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type DeploymentJobMinAggregateInputType = {
+    id?: true
+    companyId?: true
+    status?: true
+    currentStep?: true
+    vercelProjectId?: true
+    vercelDeploymentId?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type DeploymentJobMaxAggregateInputType = {
+    id?: true
+    companyId?: true
+    status?: true
+    currentStep?: true
+    vercelProjectId?: true
+    vercelDeploymentId?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type DeploymentJobCountAggregateInputType = {
+    id?: true
+    companyId?: true
+    status?: true
+    currentStep?: true
+    steps?: true
+    logs?: true
+    vercelProjectId?: true
+    vercelDeploymentId?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type DeploymentJobAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which DeploymentJob to aggregate.
+     */
+    where?: DeploymentJobWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of DeploymentJobs to fetch.
+     */
+    orderBy?: DeploymentJobOrderByWithRelationInput | DeploymentJobOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: DeploymentJobWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` DeploymentJobs from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` DeploymentJobs.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned DeploymentJobs
+    **/
+    _count?: true | DeploymentJobCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: DeploymentJobMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: DeploymentJobMaxAggregateInputType
+  }
+
+  export type GetDeploymentJobAggregateType<T extends DeploymentJobAggregateArgs> = {
+        [P in keyof T & keyof AggregateDeploymentJob]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateDeploymentJob[P]>
+      : GetScalarType<T[P], AggregateDeploymentJob[P]>
+  }
+
+
+
+
+  export type DeploymentJobGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: DeploymentJobWhereInput
+    orderBy?: DeploymentJobOrderByWithAggregationInput | DeploymentJobOrderByWithAggregationInput[]
+    by: DeploymentJobScalarFieldEnum[] | DeploymentJobScalarFieldEnum
+    having?: DeploymentJobScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: DeploymentJobCountAggregateInputType | true
+    _min?: DeploymentJobMinAggregateInputType
+    _max?: DeploymentJobMaxAggregateInputType
+  }
+
+  export type DeploymentJobGroupByOutputType = {
+    id: string
+    companyId: string
+    status: $Enums.JobStatus
+    currentStep: string
+    steps: JsonValue | null
+    logs: JsonValue | null
+    vercelProjectId: string | null
+    vercelDeploymentId: string | null
+    createdAt: Date
+    updatedAt: Date
+    _count: DeploymentJobCountAggregateOutputType | null
+    _min: DeploymentJobMinAggregateOutputType | null
+    _max: DeploymentJobMaxAggregateOutputType | null
+  }
+
+  type GetDeploymentJobGroupByPayload<T extends DeploymentJobGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<DeploymentJobGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof DeploymentJobGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], DeploymentJobGroupByOutputType[P]>
+            : GetScalarType<T[P], DeploymentJobGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type DeploymentJobSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    companyId?: boolean
+    status?: boolean
+    currentStep?: boolean
+    steps?: boolean
+    logs?: boolean
+    vercelProjectId?: boolean
+    vercelDeploymentId?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    company?: boolean | CompanyDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["deploymentJob"]>
+
+  export type DeploymentJobSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    companyId?: boolean
+    status?: boolean
+    currentStep?: boolean
+    steps?: boolean
+    logs?: boolean
+    vercelProjectId?: boolean
+    vercelDeploymentId?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    company?: boolean | CompanyDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["deploymentJob"]>
+
+  export type DeploymentJobSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    companyId?: boolean
+    status?: boolean
+    currentStep?: boolean
+    steps?: boolean
+    logs?: boolean
+    vercelProjectId?: boolean
+    vercelDeploymentId?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    company?: boolean | CompanyDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["deploymentJob"]>
+
+  export type DeploymentJobSelectScalar = {
+    id?: boolean
+    companyId?: boolean
+    status?: boolean
+    currentStep?: boolean
+    steps?: boolean
+    logs?: boolean
+    vercelProjectId?: boolean
+    vercelDeploymentId?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type DeploymentJobOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "companyId" | "status" | "currentStep" | "steps" | "logs" | "vercelProjectId" | "vercelDeploymentId" | "createdAt" | "updatedAt", ExtArgs["result"]["deploymentJob"]>
+  export type DeploymentJobInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    company?: boolean | CompanyDefaultArgs<ExtArgs>
+  }
+  export type DeploymentJobIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    company?: boolean | CompanyDefaultArgs<ExtArgs>
+  }
+  export type DeploymentJobIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    company?: boolean | CompanyDefaultArgs<ExtArgs>
+  }
+
+  export type $DeploymentJobPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "DeploymentJob"
+    objects: {
+      company: Prisma.$CompanyPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      companyId: string
+      status: $Enums.JobStatus
+      currentStep: string
+      steps: Prisma.JsonValue | null
+      logs: Prisma.JsonValue | null
+      vercelProjectId: string | null
+      vercelDeploymentId: string | null
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["deploymentJob"]>
+    composites: {}
+  }
+
+  type DeploymentJobGetPayload<S extends boolean | null | undefined | DeploymentJobDefaultArgs> = $Result.GetResult<Prisma.$DeploymentJobPayload, S>
+
+  type DeploymentJobCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<DeploymentJobFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: DeploymentJobCountAggregateInputType | true
+    }
+
+  export interface DeploymentJobDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['DeploymentJob'], meta: { name: 'DeploymentJob' } }
+    /**
+     * Find zero or one DeploymentJob that matches the filter.
+     * @param {DeploymentJobFindUniqueArgs} args - Arguments to find a DeploymentJob
+     * @example
+     * // Get one DeploymentJob
+     * const deploymentJob = await prisma.deploymentJob.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends DeploymentJobFindUniqueArgs>(args: SelectSubset<T, DeploymentJobFindUniqueArgs<ExtArgs>>): Prisma__DeploymentJobClient<$Result.GetResult<Prisma.$DeploymentJobPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one DeploymentJob that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {DeploymentJobFindUniqueOrThrowArgs} args - Arguments to find a DeploymentJob
+     * @example
+     * // Get one DeploymentJob
+     * const deploymentJob = await prisma.deploymentJob.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends DeploymentJobFindUniqueOrThrowArgs>(args: SelectSubset<T, DeploymentJobFindUniqueOrThrowArgs<ExtArgs>>): Prisma__DeploymentJobClient<$Result.GetResult<Prisma.$DeploymentJobPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first DeploymentJob that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DeploymentJobFindFirstArgs} args - Arguments to find a DeploymentJob
+     * @example
+     * // Get one DeploymentJob
+     * const deploymentJob = await prisma.deploymentJob.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends DeploymentJobFindFirstArgs>(args?: SelectSubset<T, DeploymentJobFindFirstArgs<ExtArgs>>): Prisma__DeploymentJobClient<$Result.GetResult<Prisma.$DeploymentJobPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first DeploymentJob that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DeploymentJobFindFirstOrThrowArgs} args - Arguments to find a DeploymentJob
+     * @example
+     * // Get one DeploymentJob
+     * const deploymentJob = await prisma.deploymentJob.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends DeploymentJobFindFirstOrThrowArgs>(args?: SelectSubset<T, DeploymentJobFindFirstOrThrowArgs<ExtArgs>>): Prisma__DeploymentJobClient<$Result.GetResult<Prisma.$DeploymentJobPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more DeploymentJobs that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DeploymentJobFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all DeploymentJobs
+     * const deploymentJobs = await prisma.deploymentJob.findMany()
+     * 
+     * // Get first 10 DeploymentJobs
+     * const deploymentJobs = await prisma.deploymentJob.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const deploymentJobWithIdOnly = await prisma.deploymentJob.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends DeploymentJobFindManyArgs>(args?: SelectSubset<T, DeploymentJobFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DeploymentJobPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a DeploymentJob.
+     * @param {DeploymentJobCreateArgs} args - Arguments to create a DeploymentJob.
+     * @example
+     * // Create one DeploymentJob
+     * const DeploymentJob = await prisma.deploymentJob.create({
+     *   data: {
+     *     // ... data to create a DeploymentJob
+     *   }
+     * })
+     * 
+     */
+    create<T extends DeploymentJobCreateArgs>(args: SelectSubset<T, DeploymentJobCreateArgs<ExtArgs>>): Prisma__DeploymentJobClient<$Result.GetResult<Prisma.$DeploymentJobPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many DeploymentJobs.
+     * @param {DeploymentJobCreateManyArgs} args - Arguments to create many DeploymentJobs.
+     * @example
+     * // Create many DeploymentJobs
+     * const deploymentJob = await prisma.deploymentJob.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends DeploymentJobCreateManyArgs>(args?: SelectSubset<T, DeploymentJobCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many DeploymentJobs and returns the data saved in the database.
+     * @param {DeploymentJobCreateManyAndReturnArgs} args - Arguments to create many DeploymentJobs.
+     * @example
+     * // Create many DeploymentJobs
+     * const deploymentJob = await prisma.deploymentJob.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many DeploymentJobs and only return the `id`
+     * const deploymentJobWithIdOnly = await prisma.deploymentJob.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends DeploymentJobCreateManyAndReturnArgs>(args?: SelectSubset<T, DeploymentJobCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DeploymentJobPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a DeploymentJob.
+     * @param {DeploymentJobDeleteArgs} args - Arguments to delete one DeploymentJob.
+     * @example
+     * // Delete one DeploymentJob
+     * const DeploymentJob = await prisma.deploymentJob.delete({
+     *   where: {
+     *     // ... filter to delete one DeploymentJob
+     *   }
+     * })
+     * 
+     */
+    delete<T extends DeploymentJobDeleteArgs>(args: SelectSubset<T, DeploymentJobDeleteArgs<ExtArgs>>): Prisma__DeploymentJobClient<$Result.GetResult<Prisma.$DeploymentJobPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one DeploymentJob.
+     * @param {DeploymentJobUpdateArgs} args - Arguments to update one DeploymentJob.
+     * @example
+     * // Update one DeploymentJob
+     * const deploymentJob = await prisma.deploymentJob.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends DeploymentJobUpdateArgs>(args: SelectSubset<T, DeploymentJobUpdateArgs<ExtArgs>>): Prisma__DeploymentJobClient<$Result.GetResult<Prisma.$DeploymentJobPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more DeploymentJobs.
+     * @param {DeploymentJobDeleteManyArgs} args - Arguments to filter DeploymentJobs to delete.
+     * @example
+     * // Delete a few DeploymentJobs
+     * const { count } = await prisma.deploymentJob.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends DeploymentJobDeleteManyArgs>(args?: SelectSubset<T, DeploymentJobDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more DeploymentJobs.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DeploymentJobUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many DeploymentJobs
+     * const deploymentJob = await prisma.deploymentJob.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends DeploymentJobUpdateManyArgs>(args: SelectSubset<T, DeploymentJobUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more DeploymentJobs and returns the data updated in the database.
+     * @param {DeploymentJobUpdateManyAndReturnArgs} args - Arguments to update many DeploymentJobs.
+     * @example
+     * // Update many DeploymentJobs
+     * const deploymentJob = await prisma.deploymentJob.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more DeploymentJobs and only return the `id`
+     * const deploymentJobWithIdOnly = await prisma.deploymentJob.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends DeploymentJobUpdateManyAndReturnArgs>(args: SelectSubset<T, DeploymentJobUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DeploymentJobPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one DeploymentJob.
+     * @param {DeploymentJobUpsertArgs} args - Arguments to update or create a DeploymentJob.
+     * @example
+     * // Update or create a DeploymentJob
+     * const deploymentJob = await prisma.deploymentJob.upsert({
+     *   create: {
+     *     // ... data to create a DeploymentJob
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the DeploymentJob we want to update
+     *   }
+     * })
+     */
+    upsert<T extends DeploymentJobUpsertArgs>(args: SelectSubset<T, DeploymentJobUpsertArgs<ExtArgs>>): Prisma__DeploymentJobClient<$Result.GetResult<Prisma.$DeploymentJobPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of DeploymentJobs.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DeploymentJobCountArgs} args - Arguments to filter DeploymentJobs to count.
+     * @example
+     * // Count the number of DeploymentJobs
+     * const count = await prisma.deploymentJob.count({
+     *   where: {
+     *     // ... the filter for the DeploymentJobs we want to count
+     *   }
+     * })
+    **/
+    count<T extends DeploymentJobCountArgs>(
+      args?: Subset<T, DeploymentJobCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], DeploymentJobCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a DeploymentJob.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DeploymentJobAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends DeploymentJobAggregateArgs>(args: Subset<T, DeploymentJobAggregateArgs>): Prisma.PrismaPromise<GetDeploymentJobAggregateType<T>>
+
+    /**
+     * Group by DeploymentJob.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DeploymentJobGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends DeploymentJobGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: DeploymentJobGroupByArgs['orderBy'] }
+        : { orderBy?: DeploymentJobGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, DeploymentJobGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetDeploymentJobGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the DeploymentJob model
+   */
+  readonly fields: DeploymentJobFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for DeploymentJob.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__DeploymentJobClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    company<T extends CompanyDefaultArgs<ExtArgs> = {}>(args?: Subset<T, CompanyDefaultArgs<ExtArgs>>): Prisma__CompanyClient<$Result.GetResult<Prisma.$CompanyPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the DeploymentJob model
+   */
+  interface DeploymentJobFieldRefs {
+    readonly id: FieldRef<"DeploymentJob", 'String'>
+    readonly companyId: FieldRef<"DeploymentJob", 'String'>
+    readonly status: FieldRef<"DeploymentJob", 'JobStatus'>
+    readonly currentStep: FieldRef<"DeploymentJob", 'String'>
+    readonly steps: FieldRef<"DeploymentJob", 'Json'>
+    readonly logs: FieldRef<"DeploymentJob", 'Json'>
+    readonly vercelProjectId: FieldRef<"DeploymentJob", 'String'>
+    readonly vercelDeploymentId: FieldRef<"DeploymentJob", 'String'>
+    readonly createdAt: FieldRef<"DeploymentJob", 'DateTime'>
+    readonly updatedAt: FieldRef<"DeploymentJob", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * DeploymentJob findUnique
+   */
+  export type DeploymentJobFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DeploymentJob
+     */
+    select?: DeploymentJobSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DeploymentJob
+     */
+    omit?: DeploymentJobOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DeploymentJobInclude<ExtArgs> | null
+    /**
+     * Filter, which DeploymentJob to fetch.
+     */
+    where: DeploymentJobWhereUniqueInput
+  }
+
+  /**
+   * DeploymentJob findUniqueOrThrow
+   */
+  export type DeploymentJobFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DeploymentJob
+     */
+    select?: DeploymentJobSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DeploymentJob
+     */
+    omit?: DeploymentJobOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DeploymentJobInclude<ExtArgs> | null
+    /**
+     * Filter, which DeploymentJob to fetch.
+     */
+    where: DeploymentJobWhereUniqueInput
+  }
+
+  /**
+   * DeploymentJob findFirst
+   */
+  export type DeploymentJobFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DeploymentJob
+     */
+    select?: DeploymentJobSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DeploymentJob
+     */
+    omit?: DeploymentJobOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DeploymentJobInclude<ExtArgs> | null
+    /**
+     * Filter, which DeploymentJob to fetch.
+     */
+    where?: DeploymentJobWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of DeploymentJobs to fetch.
+     */
+    orderBy?: DeploymentJobOrderByWithRelationInput | DeploymentJobOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for DeploymentJobs.
+     */
+    cursor?: DeploymentJobWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` DeploymentJobs from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` DeploymentJobs.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of DeploymentJobs.
+     */
+    distinct?: DeploymentJobScalarFieldEnum | DeploymentJobScalarFieldEnum[]
+  }
+
+  /**
+   * DeploymentJob findFirstOrThrow
+   */
+  export type DeploymentJobFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DeploymentJob
+     */
+    select?: DeploymentJobSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DeploymentJob
+     */
+    omit?: DeploymentJobOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DeploymentJobInclude<ExtArgs> | null
+    /**
+     * Filter, which DeploymentJob to fetch.
+     */
+    where?: DeploymentJobWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of DeploymentJobs to fetch.
+     */
+    orderBy?: DeploymentJobOrderByWithRelationInput | DeploymentJobOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for DeploymentJobs.
+     */
+    cursor?: DeploymentJobWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` DeploymentJobs from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` DeploymentJobs.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of DeploymentJobs.
+     */
+    distinct?: DeploymentJobScalarFieldEnum | DeploymentJobScalarFieldEnum[]
+  }
+
+  /**
+   * DeploymentJob findMany
+   */
+  export type DeploymentJobFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DeploymentJob
+     */
+    select?: DeploymentJobSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DeploymentJob
+     */
+    omit?: DeploymentJobOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DeploymentJobInclude<ExtArgs> | null
+    /**
+     * Filter, which DeploymentJobs to fetch.
+     */
+    where?: DeploymentJobWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of DeploymentJobs to fetch.
+     */
+    orderBy?: DeploymentJobOrderByWithRelationInput | DeploymentJobOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing DeploymentJobs.
+     */
+    cursor?: DeploymentJobWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` DeploymentJobs from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` DeploymentJobs.
+     */
+    skip?: number
+    distinct?: DeploymentJobScalarFieldEnum | DeploymentJobScalarFieldEnum[]
+  }
+
+  /**
+   * DeploymentJob create
+   */
+  export type DeploymentJobCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DeploymentJob
+     */
+    select?: DeploymentJobSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DeploymentJob
+     */
+    omit?: DeploymentJobOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DeploymentJobInclude<ExtArgs> | null
+    /**
+     * The data needed to create a DeploymentJob.
+     */
+    data: XOR<DeploymentJobCreateInput, DeploymentJobUncheckedCreateInput>
+  }
+
+  /**
+   * DeploymentJob createMany
+   */
+  export type DeploymentJobCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many DeploymentJobs.
+     */
+    data: DeploymentJobCreateManyInput | DeploymentJobCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * DeploymentJob createManyAndReturn
+   */
+  export type DeploymentJobCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DeploymentJob
+     */
+    select?: DeploymentJobSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the DeploymentJob
+     */
+    omit?: DeploymentJobOmit<ExtArgs> | null
+    /**
+     * The data used to create many DeploymentJobs.
+     */
+    data: DeploymentJobCreateManyInput | DeploymentJobCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DeploymentJobIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * DeploymentJob update
+   */
+  export type DeploymentJobUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DeploymentJob
+     */
+    select?: DeploymentJobSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DeploymentJob
+     */
+    omit?: DeploymentJobOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DeploymentJobInclude<ExtArgs> | null
+    /**
+     * The data needed to update a DeploymentJob.
+     */
+    data: XOR<DeploymentJobUpdateInput, DeploymentJobUncheckedUpdateInput>
+    /**
+     * Choose, which DeploymentJob to update.
+     */
+    where: DeploymentJobWhereUniqueInput
+  }
+
+  /**
+   * DeploymentJob updateMany
+   */
+  export type DeploymentJobUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update DeploymentJobs.
+     */
+    data: XOR<DeploymentJobUpdateManyMutationInput, DeploymentJobUncheckedUpdateManyInput>
+    /**
+     * Filter which DeploymentJobs to update
+     */
+    where?: DeploymentJobWhereInput
+    /**
+     * Limit how many DeploymentJobs to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * DeploymentJob updateManyAndReturn
+   */
+  export type DeploymentJobUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DeploymentJob
+     */
+    select?: DeploymentJobSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the DeploymentJob
+     */
+    omit?: DeploymentJobOmit<ExtArgs> | null
+    /**
+     * The data used to update DeploymentJobs.
+     */
+    data: XOR<DeploymentJobUpdateManyMutationInput, DeploymentJobUncheckedUpdateManyInput>
+    /**
+     * Filter which DeploymentJobs to update
+     */
+    where?: DeploymentJobWhereInput
+    /**
+     * Limit how many DeploymentJobs to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DeploymentJobIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * DeploymentJob upsert
+   */
+  export type DeploymentJobUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DeploymentJob
+     */
+    select?: DeploymentJobSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DeploymentJob
+     */
+    omit?: DeploymentJobOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DeploymentJobInclude<ExtArgs> | null
+    /**
+     * The filter to search for the DeploymentJob to update in case it exists.
+     */
+    where: DeploymentJobWhereUniqueInput
+    /**
+     * In case the DeploymentJob found by the `where` argument doesn't exist, create a new DeploymentJob with this data.
+     */
+    create: XOR<DeploymentJobCreateInput, DeploymentJobUncheckedCreateInput>
+    /**
+     * In case the DeploymentJob was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<DeploymentJobUpdateInput, DeploymentJobUncheckedUpdateInput>
+  }
+
+  /**
+   * DeploymentJob delete
+   */
+  export type DeploymentJobDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DeploymentJob
+     */
+    select?: DeploymentJobSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DeploymentJob
+     */
+    omit?: DeploymentJobOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DeploymentJobInclude<ExtArgs> | null
+    /**
+     * Filter which DeploymentJob to delete.
+     */
+    where: DeploymentJobWhereUniqueInput
+  }
+
+  /**
+   * DeploymentJob deleteMany
+   */
+  export type DeploymentJobDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which DeploymentJobs to delete
+     */
+    where?: DeploymentJobWhereInput
+    /**
+     * Limit how many DeploymentJobs to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * DeploymentJob without action
+   */
+  export type DeploymentJobDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DeploymentJob
+     */
+    select?: DeploymentJobSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DeploymentJob
+     */
+    omit?: DeploymentJobOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DeploymentJobInclude<ExtArgs> | null
+  }
+
+
+  /**
    * Model VercelAccount
    */
 
@@ -19654,6 +20911,22 @@ export namespace Prisma {
   export type UsageScalarFieldEnum = (typeof UsageScalarFieldEnum)[keyof typeof UsageScalarFieldEnum]
 
 
+  export const DeploymentJobScalarFieldEnum: {
+    id: 'id',
+    companyId: 'companyId',
+    status: 'status',
+    currentStep: 'currentStep',
+    steps: 'steps',
+    logs: 'logs',
+    vercelProjectId: 'vercelProjectId',
+    vercelDeploymentId: 'vercelDeploymentId',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type DeploymentJobScalarFieldEnum = (typeof DeploymentJobScalarFieldEnum)[keyof typeof DeploymentJobScalarFieldEnum]
+
+
   export const VercelAccountScalarFieldEnum: {
     id: 'id',
     token: 'token',
@@ -20032,6 +21305,20 @@ export namespace Prisma {
 
 
   /**
+   * Reference to a field of type 'JobStatus'
+   */
+  export type EnumJobStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'JobStatus'>
+    
+
+
+  /**
+   * Reference to a field of type 'JobStatus[]'
+   */
+  export type ListEnumJobStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'JobStatus[]'>
+    
+
+
+  /**
    * Reference to a field of type 'AdminAction'
    */
   export type EnumAdminActionFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AdminAction'>
@@ -20125,6 +21412,7 @@ export namespace Prisma {
     payments?: PaymentListRelationFilter
     usage?: UsageListRelationFilter
     deploymentMapping?: XOR<DeploymentMappingNullableScalarRelationFilter, DeploymentMappingWhereInput> | null
+    deploymentJobs?: DeploymentJobListRelationFilter
   }
 
   export type CompanyOrderByWithRelationInput = {
@@ -20187,6 +21475,7 @@ export namespace Prisma {
     payments?: PaymentOrderByRelationAggregateInput
     usage?: UsageOrderByRelationAggregateInput
     deploymentMapping?: DeploymentMappingOrderByWithRelationInput
+    deploymentJobs?: DeploymentJobOrderByRelationAggregateInput
   }
 
   export type CompanyWhereUniqueInput = Prisma.AtLeast<{
@@ -20252,6 +21541,7 @@ export namespace Prisma {
     payments?: PaymentListRelationFilter
     usage?: UsageListRelationFilter
     deploymentMapping?: XOR<DeploymentMappingNullableScalarRelationFilter, DeploymentMappingWhereInput> | null
+    deploymentJobs?: DeploymentJobListRelationFilter
   }, "id" | "slug">
 
   export type CompanyOrderByWithAggregationInput = {
@@ -21184,6 +22474,86 @@ export namespace Prisma {
     updatedAt?: DateTimeWithAggregatesFilter<"Usage"> | Date | string
   }
 
+  export type DeploymentJobWhereInput = {
+    AND?: DeploymentJobWhereInput | DeploymentJobWhereInput[]
+    OR?: DeploymentJobWhereInput[]
+    NOT?: DeploymentJobWhereInput | DeploymentJobWhereInput[]
+    id?: StringFilter<"DeploymentJob"> | string
+    companyId?: StringFilter<"DeploymentJob"> | string
+    status?: EnumJobStatusFilter<"DeploymentJob"> | $Enums.JobStatus
+    currentStep?: StringFilter<"DeploymentJob"> | string
+    steps?: JsonNullableFilter<"DeploymentJob">
+    logs?: JsonNullableFilter<"DeploymentJob">
+    vercelProjectId?: StringNullableFilter<"DeploymentJob"> | string | null
+    vercelDeploymentId?: StringNullableFilter<"DeploymentJob"> | string | null
+    createdAt?: DateTimeFilter<"DeploymentJob"> | Date | string
+    updatedAt?: DateTimeFilter<"DeploymentJob"> | Date | string
+    company?: XOR<CompanyScalarRelationFilter, CompanyWhereInput>
+  }
+
+  export type DeploymentJobOrderByWithRelationInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    status?: SortOrder
+    currentStep?: SortOrder
+    steps?: SortOrderInput | SortOrder
+    logs?: SortOrderInput | SortOrder
+    vercelProjectId?: SortOrderInput | SortOrder
+    vercelDeploymentId?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    company?: CompanyOrderByWithRelationInput
+  }
+
+  export type DeploymentJobWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: DeploymentJobWhereInput | DeploymentJobWhereInput[]
+    OR?: DeploymentJobWhereInput[]
+    NOT?: DeploymentJobWhereInput | DeploymentJobWhereInput[]
+    companyId?: StringFilter<"DeploymentJob"> | string
+    status?: EnumJobStatusFilter<"DeploymentJob"> | $Enums.JobStatus
+    currentStep?: StringFilter<"DeploymentJob"> | string
+    steps?: JsonNullableFilter<"DeploymentJob">
+    logs?: JsonNullableFilter<"DeploymentJob">
+    vercelProjectId?: StringNullableFilter<"DeploymentJob"> | string | null
+    vercelDeploymentId?: StringNullableFilter<"DeploymentJob"> | string | null
+    createdAt?: DateTimeFilter<"DeploymentJob"> | Date | string
+    updatedAt?: DateTimeFilter<"DeploymentJob"> | Date | string
+    company?: XOR<CompanyScalarRelationFilter, CompanyWhereInput>
+  }, "id">
+
+  export type DeploymentJobOrderByWithAggregationInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    status?: SortOrder
+    currentStep?: SortOrder
+    steps?: SortOrderInput | SortOrder
+    logs?: SortOrderInput | SortOrder
+    vercelProjectId?: SortOrderInput | SortOrder
+    vercelDeploymentId?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: DeploymentJobCountOrderByAggregateInput
+    _max?: DeploymentJobMaxOrderByAggregateInput
+    _min?: DeploymentJobMinOrderByAggregateInput
+  }
+
+  export type DeploymentJobScalarWhereWithAggregatesInput = {
+    AND?: DeploymentJobScalarWhereWithAggregatesInput | DeploymentJobScalarWhereWithAggregatesInput[]
+    OR?: DeploymentJobScalarWhereWithAggregatesInput[]
+    NOT?: DeploymentJobScalarWhereWithAggregatesInput | DeploymentJobScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"DeploymentJob"> | string
+    companyId?: StringWithAggregatesFilter<"DeploymentJob"> | string
+    status?: EnumJobStatusWithAggregatesFilter<"DeploymentJob"> | $Enums.JobStatus
+    currentStep?: StringWithAggregatesFilter<"DeploymentJob"> | string
+    steps?: JsonNullableWithAggregatesFilter<"DeploymentJob">
+    logs?: JsonNullableWithAggregatesFilter<"DeploymentJob">
+    vercelProjectId?: StringNullableWithAggregatesFilter<"DeploymentJob"> | string | null
+    vercelDeploymentId?: StringNullableWithAggregatesFilter<"DeploymentJob"> | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"DeploymentJob"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"DeploymentJob"> | Date | string
+  }
+
   export type VercelAccountWhereInput = {
     AND?: VercelAccountWhereInput | VercelAccountWhereInput[]
     OR?: VercelAccountWhereInput[]
@@ -21575,6 +22945,7 @@ export namespace Prisma {
     payments?: PaymentCreateNestedManyWithoutCompanyInput
     usage?: UsageCreateNestedManyWithoutCompanyInput
     deploymentMapping?: DeploymentMappingCreateNestedOneWithoutCompanyInput
+    deploymentJobs?: DeploymentJobCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateInput = {
@@ -21636,6 +23007,7 @@ export namespace Prisma {
     payments?: PaymentUncheckedCreateNestedManyWithoutCompanyInput
     usage?: UsageUncheckedCreateNestedManyWithoutCompanyInput
     deploymentMapping?: DeploymentMappingUncheckedCreateNestedOneWithoutCompanyInput
+    deploymentJobs?: DeploymentJobUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUpdateInput = {
@@ -21697,6 +23069,7 @@ export namespace Prisma {
     payments?: PaymentUpdateManyWithoutCompanyNestedInput
     usage?: UsageUpdateManyWithoutCompanyNestedInput
     deploymentMapping?: DeploymentMappingUpdateOneWithoutCompanyNestedInput
+    deploymentJobs?: DeploymentJobUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateInput = {
@@ -21758,6 +23131,7 @@ export namespace Prisma {
     payments?: PaymentUncheckedUpdateManyWithoutCompanyNestedInput
     usage?: UsageUncheckedUpdateManyWithoutCompanyNestedInput
     deploymentMapping?: DeploymentMappingUncheckedUpdateOneWithoutCompanyNestedInput
+    deploymentJobs?: DeploymentJobUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyCreateManyInput = {
@@ -22857,6 +24231,96 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type DeploymentJobCreateInput = {
+    id?: string
+    status?: $Enums.JobStatus
+    currentStep: string
+    steps?: NullableJsonNullValueInput | InputJsonValue
+    logs?: NullableJsonNullValueInput | InputJsonValue
+    vercelProjectId?: string | null
+    vercelDeploymentId?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    company: CompanyCreateNestedOneWithoutDeploymentJobsInput
+  }
+
+  export type DeploymentJobUncheckedCreateInput = {
+    id?: string
+    companyId: string
+    status?: $Enums.JobStatus
+    currentStep: string
+    steps?: NullableJsonNullValueInput | InputJsonValue
+    logs?: NullableJsonNullValueInput | InputJsonValue
+    vercelProjectId?: string | null
+    vercelDeploymentId?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type DeploymentJobUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    status?: EnumJobStatusFieldUpdateOperationsInput | $Enums.JobStatus
+    currentStep?: StringFieldUpdateOperationsInput | string
+    steps?: NullableJsonNullValueInput | InputJsonValue
+    logs?: NullableJsonNullValueInput | InputJsonValue
+    vercelProjectId?: NullableStringFieldUpdateOperationsInput | string | null
+    vercelDeploymentId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    company?: CompanyUpdateOneRequiredWithoutDeploymentJobsNestedInput
+  }
+
+  export type DeploymentJobUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    status?: EnumJobStatusFieldUpdateOperationsInput | $Enums.JobStatus
+    currentStep?: StringFieldUpdateOperationsInput | string
+    steps?: NullableJsonNullValueInput | InputJsonValue
+    logs?: NullableJsonNullValueInput | InputJsonValue
+    vercelProjectId?: NullableStringFieldUpdateOperationsInput | string | null
+    vercelDeploymentId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type DeploymentJobCreateManyInput = {
+    id?: string
+    companyId: string
+    status?: $Enums.JobStatus
+    currentStep: string
+    steps?: NullableJsonNullValueInput | InputJsonValue
+    logs?: NullableJsonNullValueInput | InputJsonValue
+    vercelProjectId?: string | null
+    vercelDeploymentId?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type DeploymentJobUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    status?: EnumJobStatusFieldUpdateOperationsInput | $Enums.JobStatus
+    currentStep?: StringFieldUpdateOperationsInput | string
+    steps?: NullableJsonNullValueInput | InputJsonValue
+    logs?: NullableJsonNullValueInput | InputJsonValue
+    vercelProjectId?: NullableStringFieldUpdateOperationsInput | string | null
+    vercelDeploymentId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type DeploymentJobUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    status?: EnumJobStatusFieldUpdateOperationsInput | $Enums.JobStatus
+    currentStep?: StringFieldUpdateOperationsInput | string
+    steps?: NullableJsonNullValueInput | InputJsonValue
+    logs?: NullableJsonNullValueInput | InputJsonValue
+    vercelProjectId?: NullableStringFieldUpdateOperationsInput | string | null
+    vercelDeploymentId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type VercelAccountCreateInput = {
     id?: string
     token: string
@@ -23419,6 +24883,12 @@ export namespace Prisma {
     isNot?: DeploymentMappingWhereInput | null
   }
 
+  export type DeploymentJobListRelationFilter = {
+    every?: DeploymentJobWhereInput
+    some?: DeploymentJobWhereInput
+    none?: DeploymentJobWhereInput
+  }
+
   export type SortOrderInput = {
     sort: SortOrder
     nulls?: NullsOrder
@@ -23433,6 +24903,10 @@ export namespace Prisma {
   }
 
   export type UsageOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type DeploymentJobOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -24552,6 +26026,58 @@ export namespace Prisma {
     _max?: NestedEnumUsagePeriodTypeFilter<$PrismaModel>
   }
 
+  export type EnumJobStatusFilter<$PrismaModel = never> = {
+    equals?: $Enums.JobStatus | EnumJobStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.JobStatus[] | ListEnumJobStatusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.JobStatus[] | ListEnumJobStatusFieldRefInput<$PrismaModel>
+    not?: NestedEnumJobStatusFilter<$PrismaModel> | $Enums.JobStatus
+  }
+
+  export type DeploymentJobCountOrderByAggregateInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    status?: SortOrder
+    currentStep?: SortOrder
+    steps?: SortOrder
+    logs?: SortOrder
+    vercelProjectId?: SortOrder
+    vercelDeploymentId?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type DeploymentJobMaxOrderByAggregateInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    status?: SortOrder
+    currentStep?: SortOrder
+    vercelProjectId?: SortOrder
+    vercelDeploymentId?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type DeploymentJobMinOrderByAggregateInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    status?: SortOrder
+    currentStep?: SortOrder
+    vercelProjectId?: SortOrder
+    vercelDeploymentId?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type EnumJobStatusWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.JobStatus | EnumJobStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.JobStatus[] | ListEnumJobStatusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.JobStatus[] | ListEnumJobStatusFieldRefInput<$PrismaModel>
+    not?: NestedEnumJobStatusWithAggregatesFilter<$PrismaModel> | $Enums.JobStatus
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumJobStatusFilter<$PrismaModel>
+    _max?: NestedEnumJobStatusFilter<$PrismaModel>
+  }
+
   export type DeploymentMappingListRelationFilter = {
     every?: DeploymentMappingWhereInput
     some?: DeploymentMappingWhereInput
@@ -24795,6 +26321,13 @@ export namespace Prisma {
     connect?: DeploymentMappingWhereUniqueInput
   }
 
+  export type DeploymentJobCreateNestedManyWithoutCompanyInput = {
+    create?: XOR<DeploymentJobCreateWithoutCompanyInput, DeploymentJobUncheckedCreateWithoutCompanyInput> | DeploymentJobCreateWithoutCompanyInput[] | DeploymentJobUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: DeploymentJobCreateOrConnectWithoutCompanyInput | DeploymentJobCreateOrConnectWithoutCompanyInput[]
+    createMany?: DeploymentJobCreateManyCompanyInputEnvelope
+    connect?: DeploymentJobWhereUniqueInput | DeploymentJobWhereUniqueInput[]
+  }
+
   export type InvoiceUncheckedCreateNestedManyWithoutCompanyInput = {
     create?: XOR<InvoiceCreateWithoutCompanyInput, InvoiceUncheckedCreateWithoutCompanyInput> | InvoiceCreateWithoutCompanyInput[] | InvoiceUncheckedCreateWithoutCompanyInput[]
     connectOrCreate?: InvoiceCreateOrConnectWithoutCompanyInput | InvoiceCreateOrConnectWithoutCompanyInput[]
@@ -24820,6 +26353,13 @@ export namespace Prisma {
     create?: XOR<DeploymentMappingCreateWithoutCompanyInput, DeploymentMappingUncheckedCreateWithoutCompanyInput>
     connectOrCreate?: DeploymentMappingCreateOrConnectWithoutCompanyInput
     connect?: DeploymentMappingWhereUniqueInput
+  }
+
+  export type DeploymentJobUncheckedCreateNestedManyWithoutCompanyInput = {
+    create?: XOR<DeploymentJobCreateWithoutCompanyInput, DeploymentJobUncheckedCreateWithoutCompanyInput> | DeploymentJobCreateWithoutCompanyInput[] | DeploymentJobUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: DeploymentJobCreateOrConnectWithoutCompanyInput | DeploymentJobCreateOrConnectWithoutCompanyInput[]
+    createMany?: DeploymentJobCreateManyCompanyInputEnvelope
+    connect?: DeploymentJobWhereUniqueInput | DeploymentJobWhereUniqueInput[]
   }
 
   export type StringFieldUpdateOperationsInput = {
@@ -24952,6 +26492,20 @@ export namespace Prisma {
     update?: XOR<XOR<DeploymentMappingUpdateToOneWithWhereWithoutCompanyInput, DeploymentMappingUpdateWithoutCompanyInput>, DeploymentMappingUncheckedUpdateWithoutCompanyInput>
   }
 
+  export type DeploymentJobUpdateManyWithoutCompanyNestedInput = {
+    create?: XOR<DeploymentJobCreateWithoutCompanyInput, DeploymentJobUncheckedCreateWithoutCompanyInput> | DeploymentJobCreateWithoutCompanyInput[] | DeploymentJobUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: DeploymentJobCreateOrConnectWithoutCompanyInput | DeploymentJobCreateOrConnectWithoutCompanyInput[]
+    upsert?: DeploymentJobUpsertWithWhereUniqueWithoutCompanyInput | DeploymentJobUpsertWithWhereUniqueWithoutCompanyInput[]
+    createMany?: DeploymentJobCreateManyCompanyInputEnvelope
+    set?: DeploymentJobWhereUniqueInput | DeploymentJobWhereUniqueInput[]
+    disconnect?: DeploymentJobWhereUniqueInput | DeploymentJobWhereUniqueInput[]
+    delete?: DeploymentJobWhereUniqueInput | DeploymentJobWhereUniqueInput[]
+    connect?: DeploymentJobWhereUniqueInput | DeploymentJobWhereUniqueInput[]
+    update?: DeploymentJobUpdateWithWhereUniqueWithoutCompanyInput | DeploymentJobUpdateWithWhereUniqueWithoutCompanyInput[]
+    updateMany?: DeploymentJobUpdateManyWithWhereWithoutCompanyInput | DeploymentJobUpdateManyWithWhereWithoutCompanyInput[]
+    deleteMany?: DeploymentJobScalarWhereInput | DeploymentJobScalarWhereInput[]
+  }
+
   export type InvoiceUncheckedUpdateManyWithoutCompanyNestedInput = {
     create?: XOR<InvoiceCreateWithoutCompanyInput, InvoiceUncheckedCreateWithoutCompanyInput> | InvoiceCreateWithoutCompanyInput[] | InvoiceUncheckedCreateWithoutCompanyInput[]
     connectOrCreate?: InvoiceCreateOrConnectWithoutCompanyInput | InvoiceCreateOrConnectWithoutCompanyInput[]
@@ -25002,6 +26556,20 @@ export namespace Prisma {
     delete?: DeploymentMappingWhereInput | boolean
     connect?: DeploymentMappingWhereUniqueInput
     update?: XOR<XOR<DeploymentMappingUpdateToOneWithWhereWithoutCompanyInput, DeploymentMappingUpdateWithoutCompanyInput>, DeploymentMappingUncheckedUpdateWithoutCompanyInput>
+  }
+
+  export type DeploymentJobUncheckedUpdateManyWithoutCompanyNestedInput = {
+    create?: XOR<DeploymentJobCreateWithoutCompanyInput, DeploymentJobUncheckedCreateWithoutCompanyInput> | DeploymentJobCreateWithoutCompanyInput[] | DeploymentJobUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: DeploymentJobCreateOrConnectWithoutCompanyInput | DeploymentJobCreateOrConnectWithoutCompanyInput[]
+    upsert?: DeploymentJobUpsertWithWhereUniqueWithoutCompanyInput | DeploymentJobUpsertWithWhereUniqueWithoutCompanyInput[]
+    createMany?: DeploymentJobCreateManyCompanyInputEnvelope
+    set?: DeploymentJobWhereUniqueInput | DeploymentJobWhereUniqueInput[]
+    disconnect?: DeploymentJobWhereUniqueInput | DeploymentJobWhereUniqueInput[]
+    delete?: DeploymentJobWhereUniqueInput | DeploymentJobWhereUniqueInput[]
+    connect?: DeploymentJobWhereUniqueInput | DeploymentJobWhereUniqueInput[]
+    update?: DeploymentJobUpdateWithWhereUniqueWithoutCompanyInput | DeploymentJobUpdateWithWhereUniqueWithoutCompanyInput[]
+    updateMany?: DeploymentJobUpdateManyWithWhereWithoutCompanyInput | DeploymentJobUpdateManyWithWhereWithoutCompanyInput[]
+    deleteMany?: DeploymentJobScalarWhereInput | DeploymentJobScalarWhereInput[]
   }
 
   export type AccountCreateNestedManyWithoutUserInput = {
@@ -25296,6 +26864,24 @@ export namespace Prisma {
     upsert?: CompanyUpsertWithoutUsageInput
     connect?: CompanyWhereUniqueInput
     update?: XOR<XOR<CompanyUpdateToOneWithWhereWithoutUsageInput, CompanyUpdateWithoutUsageInput>, CompanyUncheckedUpdateWithoutUsageInput>
+  }
+
+  export type CompanyCreateNestedOneWithoutDeploymentJobsInput = {
+    create?: XOR<CompanyCreateWithoutDeploymentJobsInput, CompanyUncheckedCreateWithoutDeploymentJobsInput>
+    connectOrCreate?: CompanyCreateOrConnectWithoutDeploymentJobsInput
+    connect?: CompanyWhereUniqueInput
+  }
+
+  export type EnumJobStatusFieldUpdateOperationsInput = {
+    set?: $Enums.JobStatus
+  }
+
+  export type CompanyUpdateOneRequiredWithoutDeploymentJobsNestedInput = {
+    create?: XOR<CompanyCreateWithoutDeploymentJobsInput, CompanyUncheckedCreateWithoutDeploymentJobsInput>
+    connectOrCreate?: CompanyCreateOrConnectWithoutDeploymentJobsInput
+    upsert?: CompanyUpsertWithoutDeploymentJobsInput
+    connect?: CompanyWhereUniqueInput
+    update?: XOR<XOR<CompanyUpdateToOneWithWhereWithoutDeploymentJobsInput, CompanyUpdateWithoutDeploymentJobsInput>, CompanyUncheckedUpdateWithoutDeploymentJobsInput>
   }
 
   export type DeploymentMappingCreateNestedManyWithoutVercelAccountInput = {
@@ -25971,6 +27557,23 @@ export namespace Prisma {
     _max?: NestedEnumUsagePeriodTypeFilter<$PrismaModel>
   }
 
+  export type NestedEnumJobStatusFilter<$PrismaModel = never> = {
+    equals?: $Enums.JobStatus | EnumJobStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.JobStatus[] | ListEnumJobStatusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.JobStatus[] | ListEnumJobStatusFieldRefInput<$PrismaModel>
+    not?: NestedEnumJobStatusFilter<$PrismaModel> | $Enums.JobStatus
+  }
+
+  export type NestedEnumJobStatusWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.JobStatus | EnumJobStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.JobStatus[] | ListEnumJobStatusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.JobStatus[] | ListEnumJobStatusFieldRefInput<$PrismaModel>
+    not?: NestedEnumJobStatusWithAggregatesFilter<$PrismaModel> | $Enums.JobStatus
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumJobStatusFilter<$PrismaModel>
+    _max?: NestedEnumJobStatusFilter<$PrismaModel>
+  }
+
   export type NestedEnumAdminActionFilter<$PrismaModel = never> = {
     equals?: $Enums.AdminAction | EnumAdminActionFieldRefInput<$PrismaModel>
     in?: $Enums.AdminAction[] | ListEnumAdminActionFieldRefInput<$PrismaModel>
@@ -26188,6 +27791,40 @@ export namespace Prisma {
     create: XOR<DeploymentMappingCreateWithoutCompanyInput, DeploymentMappingUncheckedCreateWithoutCompanyInput>
   }
 
+  export type DeploymentJobCreateWithoutCompanyInput = {
+    id?: string
+    status?: $Enums.JobStatus
+    currentStep: string
+    steps?: NullableJsonNullValueInput | InputJsonValue
+    logs?: NullableJsonNullValueInput | InputJsonValue
+    vercelProjectId?: string | null
+    vercelDeploymentId?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type DeploymentJobUncheckedCreateWithoutCompanyInput = {
+    id?: string
+    status?: $Enums.JobStatus
+    currentStep: string
+    steps?: NullableJsonNullValueInput | InputJsonValue
+    logs?: NullableJsonNullValueInput | InputJsonValue
+    vercelProjectId?: string | null
+    vercelDeploymentId?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type DeploymentJobCreateOrConnectWithoutCompanyInput = {
+    where: DeploymentJobWhereUniqueInput
+    create: XOR<DeploymentJobCreateWithoutCompanyInput, DeploymentJobUncheckedCreateWithoutCompanyInput>
+  }
+
+  export type DeploymentJobCreateManyCompanyInputEnvelope = {
+    data: DeploymentJobCreateManyCompanyInput | DeploymentJobCreateManyCompanyInput[]
+    skipDuplicates?: boolean
+  }
+
   export type PromoCodeUpsertWithoutCompaniesInput = {
     update: XOR<PromoCodeUpdateWithoutCompaniesInput, PromoCodeUncheckedUpdateWithoutCompaniesInput>
     create: XOR<PromoCodeCreateWithoutCompaniesInput, PromoCodeUncheckedCreateWithoutCompaniesInput>
@@ -26373,6 +28010,38 @@ export namespace Prisma {
     supabaseAccountId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type DeploymentJobUpsertWithWhereUniqueWithoutCompanyInput = {
+    where: DeploymentJobWhereUniqueInput
+    update: XOR<DeploymentJobUpdateWithoutCompanyInput, DeploymentJobUncheckedUpdateWithoutCompanyInput>
+    create: XOR<DeploymentJobCreateWithoutCompanyInput, DeploymentJobUncheckedCreateWithoutCompanyInput>
+  }
+
+  export type DeploymentJobUpdateWithWhereUniqueWithoutCompanyInput = {
+    where: DeploymentJobWhereUniqueInput
+    data: XOR<DeploymentJobUpdateWithoutCompanyInput, DeploymentJobUncheckedUpdateWithoutCompanyInput>
+  }
+
+  export type DeploymentJobUpdateManyWithWhereWithoutCompanyInput = {
+    where: DeploymentJobScalarWhereInput
+    data: XOR<DeploymentJobUpdateManyMutationInput, DeploymentJobUncheckedUpdateManyWithoutCompanyInput>
+  }
+
+  export type DeploymentJobScalarWhereInput = {
+    AND?: DeploymentJobScalarWhereInput | DeploymentJobScalarWhereInput[]
+    OR?: DeploymentJobScalarWhereInput[]
+    NOT?: DeploymentJobScalarWhereInput | DeploymentJobScalarWhereInput[]
+    id?: StringFilter<"DeploymentJob"> | string
+    companyId?: StringFilter<"DeploymentJob"> | string
+    status?: EnumJobStatusFilter<"DeploymentJob"> | $Enums.JobStatus
+    currentStep?: StringFilter<"DeploymentJob"> | string
+    steps?: JsonNullableFilter<"DeploymentJob">
+    logs?: JsonNullableFilter<"DeploymentJob">
+    vercelProjectId?: StringNullableFilter<"DeploymentJob"> | string | null
+    vercelDeploymentId?: StringNullableFilter<"DeploymentJob"> | string | null
+    createdAt?: DateTimeFilter<"DeploymentJob"> | Date | string
+    updatedAt?: DateTimeFilter<"DeploymentJob"> | Date | string
   }
 
   export type AccountCreateWithoutUserInput = {
@@ -26673,6 +28342,7 @@ export namespace Prisma {
     payments?: PaymentCreateNestedManyWithoutCompanyInput
     usage?: UsageCreateNestedManyWithoutCompanyInput
     deploymentMapping?: DeploymentMappingCreateNestedOneWithoutCompanyInput
+    deploymentJobs?: DeploymentJobCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutInvoicesInput = {
@@ -26733,6 +28403,7 @@ export namespace Prisma {
     payments?: PaymentUncheckedCreateNestedManyWithoutCompanyInput
     usage?: UsageUncheckedCreateNestedManyWithoutCompanyInput
     deploymentMapping?: DeploymentMappingUncheckedCreateNestedOneWithoutCompanyInput
+    deploymentJobs?: DeploymentJobUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutInvoicesInput = {
@@ -26859,6 +28530,7 @@ export namespace Prisma {
     payments?: PaymentUpdateManyWithoutCompanyNestedInput
     usage?: UsageUpdateManyWithoutCompanyNestedInput
     deploymentMapping?: DeploymentMappingUpdateOneWithoutCompanyNestedInput
+    deploymentJobs?: DeploymentJobUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutInvoicesInput = {
@@ -26919,6 +28591,7 @@ export namespace Prisma {
     payments?: PaymentUncheckedUpdateManyWithoutCompanyNestedInput
     usage?: UsageUncheckedUpdateManyWithoutCompanyNestedInput
     deploymentMapping?: DeploymentMappingUncheckedUpdateOneWithoutCompanyNestedInput
+    deploymentJobs?: DeploymentJobUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type PaymentUpsertWithWhereUniqueWithoutInvoiceInput = {
@@ -26995,6 +28668,7 @@ export namespace Prisma {
     invoices?: InvoiceCreateNestedManyWithoutCompanyInput
     usage?: UsageCreateNestedManyWithoutCompanyInput
     deploymentMapping?: DeploymentMappingCreateNestedOneWithoutCompanyInput
+    deploymentJobs?: DeploymentJobCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutPaymentsInput = {
@@ -27055,6 +28729,7 @@ export namespace Prisma {
     invoices?: InvoiceUncheckedCreateNestedManyWithoutCompanyInput
     usage?: UsageUncheckedCreateNestedManyWithoutCompanyInput
     deploymentMapping?: DeploymentMappingUncheckedCreateNestedOneWithoutCompanyInput
+    deploymentJobs?: DeploymentJobUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutPaymentsInput = {
@@ -27176,6 +28851,7 @@ export namespace Prisma {
     invoices?: InvoiceUpdateManyWithoutCompanyNestedInput
     usage?: UsageUpdateManyWithoutCompanyNestedInput
     deploymentMapping?: DeploymentMappingUpdateOneWithoutCompanyNestedInput
+    deploymentJobs?: DeploymentJobUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutPaymentsInput = {
@@ -27236,6 +28912,7 @@ export namespace Prisma {
     invoices?: InvoiceUncheckedUpdateManyWithoutCompanyNestedInput
     usage?: UsageUncheckedUpdateManyWithoutCompanyNestedInput
     deploymentMapping?: DeploymentMappingUncheckedUpdateOneWithoutCompanyNestedInput
+    deploymentJobs?: DeploymentJobUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type InvoiceUpsertWithoutPaymentsInput = {
@@ -27347,6 +29024,7 @@ export namespace Prisma {
     payments?: PaymentCreateNestedManyWithoutCompanyInput
     usage?: UsageCreateNestedManyWithoutCompanyInput
     deploymentMapping?: DeploymentMappingCreateNestedOneWithoutCompanyInput
+    deploymentJobs?: DeploymentJobCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutPromoCodeInput = {
@@ -27407,6 +29085,7 @@ export namespace Prisma {
     payments?: PaymentUncheckedCreateNestedManyWithoutCompanyInput
     usage?: UsageUncheckedCreateNestedManyWithoutCompanyInput
     deploymentMapping?: DeploymentMappingUncheckedCreateNestedOneWithoutCompanyInput
+    deploymentJobs?: DeploymentJobUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutPromoCodeInput = {
@@ -27553,6 +29232,7 @@ export namespace Prisma {
     invoices?: InvoiceCreateNestedManyWithoutCompanyInput
     payments?: PaymentCreateNestedManyWithoutCompanyInput
     deploymentMapping?: DeploymentMappingCreateNestedOneWithoutCompanyInput
+    deploymentJobs?: DeploymentJobCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutUsageInput = {
@@ -27613,6 +29293,7 @@ export namespace Prisma {
     invoices?: InvoiceUncheckedCreateNestedManyWithoutCompanyInput
     payments?: PaymentUncheckedCreateNestedManyWithoutCompanyInput
     deploymentMapping?: DeploymentMappingUncheckedCreateNestedOneWithoutCompanyInput
+    deploymentJobs?: DeploymentJobUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutUsageInput = {
@@ -27689,6 +29370,7 @@ export namespace Prisma {
     invoices?: InvoiceUpdateManyWithoutCompanyNestedInput
     payments?: PaymentUpdateManyWithoutCompanyNestedInput
     deploymentMapping?: DeploymentMappingUpdateOneWithoutCompanyNestedInput
+    deploymentJobs?: DeploymentJobUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutUsageInput = {
@@ -27748,6 +29430,267 @@ export namespace Prisma {
     supabaseProjectUrl?: NullableStringFieldUpdateOperationsInput | string | null
     invoices?: InvoiceUncheckedUpdateManyWithoutCompanyNestedInput
     payments?: PaymentUncheckedUpdateManyWithoutCompanyNestedInput
+    deploymentMapping?: DeploymentMappingUncheckedUpdateOneWithoutCompanyNestedInput
+    deploymentJobs?: DeploymentJobUncheckedUpdateManyWithoutCompanyNestedInput
+  }
+
+  export type CompanyCreateWithoutDeploymentJobsInput = {
+    id?: string
+    name: string
+    slug: string
+    industry?: $Enums.CompanyIndustry
+    companyType?: $Enums.CompanyType
+    enabledModules?: NullableJsonNullValueInput | InputJsonValue
+    vercelProjectId?: string | null
+    vercelDeploymentUrl?: string | null
+    vercelDeploymentId?: string | null
+    vercelToken?: string | null
+    vercelTeamId?: string | null
+    vpsServerUrl?: string | null
+    vpsSshHost?: string | null
+    vpsSshUser?: string | null
+    vpsSshKey?: string | null
+    instanceUrl?: string | null
+    databaseUrl?: string | null
+    deploymentStatus?: $Enums.DeploymentStatus
+    deploymentTarget?: $Enums.DeploymentTarget
+    migrationStatus?: NullableJsonNullValueInput | InputJsonValue
+    lastDeployedAt?: Date | string | null
+    lastMigratedAt?: Date | string | null
+    plan?: $Enums.Plan
+    status?: $Enums.Status
+    trialEndsAt?: Date | string | null
+    trialStartedAt?: Date | string | null
+    planUpgradedAt?: Date | string | null
+    isAccessible?: boolean
+    manualStatusOverride?: string | null
+    lastStatusCheckAt?: Date | string | null
+    billingPeriod?: $Enums.BillingPeriod
+    subscriptionStartDate?: Date | string | null
+    subscriptionEndDate?: Date | string | null
+    subscriptionPrice?: Decimal | DecimalJsLike | number | string | null
+    subscriptionDiscount?: Decimal | DecimalJsLike | number | string | null
+    subscriptionDiscountType?: $Enums.DiscountType | null
+    subscriptionCurrency?: string
+    autoRenew?: boolean
+    cancelAtPeriodEnd?: boolean
+    adminName: string
+    adminEmail: string
+    adminPhone: string
+    demoAdminEmail?: string | null
+    demoAdminPassword?: string | null
+    demoAdminCreatedAt?: Date | string | null
+    salonsCount?: number
+    employeesCount?: number
+    clientsCount?: number
+    tempAdminPassword?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    supabaseDbPassword?: string | null
+    supabaseProjectUrl?: string | null
+    promoCode?: PromoCodeCreateNestedOneWithoutCompaniesInput
+    invoices?: InvoiceCreateNestedManyWithoutCompanyInput
+    payments?: PaymentCreateNestedManyWithoutCompanyInput
+    usage?: UsageCreateNestedManyWithoutCompanyInput
+    deploymentMapping?: DeploymentMappingCreateNestedOneWithoutCompanyInput
+  }
+
+  export type CompanyUncheckedCreateWithoutDeploymentJobsInput = {
+    id?: string
+    name: string
+    slug: string
+    industry?: $Enums.CompanyIndustry
+    companyType?: $Enums.CompanyType
+    enabledModules?: NullableJsonNullValueInput | InputJsonValue
+    vercelProjectId?: string | null
+    vercelDeploymentUrl?: string | null
+    vercelDeploymentId?: string | null
+    vercelToken?: string | null
+    vercelTeamId?: string | null
+    vpsServerUrl?: string | null
+    vpsSshHost?: string | null
+    vpsSshUser?: string | null
+    vpsSshKey?: string | null
+    instanceUrl?: string | null
+    databaseUrl?: string | null
+    deploymentStatus?: $Enums.DeploymentStatus
+    deploymentTarget?: $Enums.DeploymentTarget
+    migrationStatus?: NullableJsonNullValueInput | InputJsonValue
+    lastDeployedAt?: Date | string | null
+    lastMigratedAt?: Date | string | null
+    plan?: $Enums.Plan
+    status?: $Enums.Status
+    trialEndsAt?: Date | string | null
+    trialStartedAt?: Date | string | null
+    planUpgradedAt?: Date | string | null
+    isAccessible?: boolean
+    manualStatusOverride?: string | null
+    lastStatusCheckAt?: Date | string | null
+    billingPeriod?: $Enums.BillingPeriod
+    subscriptionStartDate?: Date | string | null
+    subscriptionEndDate?: Date | string | null
+    subscriptionPrice?: Decimal | DecimalJsLike | number | string | null
+    subscriptionDiscount?: Decimal | DecimalJsLike | number | string | null
+    subscriptionDiscountType?: $Enums.DiscountType | null
+    subscriptionCurrency?: string
+    promoCodeId?: string | null
+    autoRenew?: boolean
+    cancelAtPeriodEnd?: boolean
+    adminName: string
+    adminEmail: string
+    adminPhone: string
+    demoAdminEmail?: string | null
+    demoAdminPassword?: string | null
+    demoAdminCreatedAt?: Date | string | null
+    salonsCount?: number
+    employeesCount?: number
+    clientsCount?: number
+    tempAdminPassword?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    supabaseDbPassword?: string | null
+    supabaseProjectUrl?: string | null
+    invoices?: InvoiceUncheckedCreateNestedManyWithoutCompanyInput
+    payments?: PaymentUncheckedCreateNestedManyWithoutCompanyInput
+    usage?: UsageUncheckedCreateNestedManyWithoutCompanyInput
+    deploymentMapping?: DeploymentMappingUncheckedCreateNestedOneWithoutCompanyInput
+  }
+
+  export type CompanyCreateOrConnectWithoutDeploymentJobsInput = {
+    where: CompanyWhereUniqueInput
+    create: XOR<CompanyCreateWithoutDeploymentJobsInput, CompanyUncheckedCreateWithoutDeploymentJobsInput>
+  }
+
+  export type CompanyUpsertWithoutDeploymentJobsInput = {
+    update: XOR<CompanyUpdateWithoutDeploymentJobsInput, CompanyUncheckedUpdateWithoutDeploymentJobsInput>
+    create: XOR<CompanyCreateWithoutDeploymentJobsInput, CompanyUncheckedCreateWithoutDeploymentJobsInput>
+    where?: CompanyWhereInput
+  }
+
+  export type CompanyUpdateToOneWithWhereWithoutDeploymentJobsInput = {
+    where?: CompanyWhereInput
+    data: XOR<CompanyUpdateWithoutDeploymentJobsInput, CompanyUncheckedUpdateWithoutDeploymentJobsInput>
+  }
+
+  export type CompanyUpdateWithoutDeploymentJobsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    slug?: StringFieldUpdateOperationsInput | string
+    industry?: EnumCompanyIndustryFieldUpdateOperationsInput | $Enums.CompanyIndustry
+    companyType?: EnumCompanyTypeFieldUpdateOperationsInput | $Enums.CompanyType
+    enabledModules?: NullableJsonNullValueInput | InputJsonValue
+    vercelProjectId?: NullableStringFieldUpdateOperationsInput | string | null
+    vercelDeploymentUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    vercelDeploymentId?: NullableStringFieldUpdateOperationsInput | string | null
+    vercelToken?: NullableStringFieldUpdateOperationsInput | string | null
+    vercelTeamId?: NullableStringFieldUpdateOperationsInput | string | null
+    vpsServerUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    vpsSshHost?: NullableStringFieldUpdateOperationsInput | string | null
+    vpsSshUser?: NullableStringFieldUpdateOperationsInput | string | null
+    vpsSshKey?: NullableStringFieldUpdateOperationsInput | string | null
+    instanceUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    databaseUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    deploymentStatus?: EnumDeploymentStatusFieldUpdateOperationsInput | $Enums.DeploymentStatus
+    deploymentTarget?: EnumDeploymentTargetFieldUpdateOperationsInput | $Enums.DeploymentTarget
+    migrationStatus?: NullableJsonNullValueInput | InputJsonValue
+    lastDeployedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    lastMigratedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    plan?: EnumPlanFieldUpdateOperationsInput | $Enums.Plan
+    status?: EnumStatusFieldUpdateOperationsInput | $Enums.Status
+    trialEndsAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    trialStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    planUpgradedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    isAccessible?: BoolFieldUpdateOperationsInput | boolean
+    manualStatusOverride?: NullableStringFieldUpdateOperationsInput | string | null
+    lastStatusCheckAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    billingPeriod?: EnumBillingPeriodFieldUpdateOperationsInput | $Enums.BillingPeriod
+    subscriptionStartDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    subscriptionEndDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    subscriptionPrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    subscriptionDiscount?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    subscriptionDiscountType?: NullableEnumDiscountTypeFieldUpdateOperationsInput | $Enums.DiscountType | null
+    subscriptionCurrency?: StringFieldUpdateOperationsInput | string
+    autoRenew?: BoolFieldUpdateOperationsInput | boolean
+    cancelAtPeriodEnd?: BoolFieldUpdateOperationsInput | boolean
+    adminName?: StringFieldUpdateOperationsInput | string
+    adminEmail?: StringFieldUpdateOperationsInput | string
+    adminPhone?: StringFieldUpdateOperationsInput | string
+    demoAdminEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    demoAdminPassword?: NullableStringFieldUpdateOperationsInput | string | null
+    demoAdminCreatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    salonsCount?: IntFieldUpdateOperationsInput | number
+    employeesCount?: IntFieldUpdateOperationsInput | number
+    clientsCount?: IntFieldUpdateOperationsInput | number
+    tempAdminPassword?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    supabaseDbPassword?: NullableStringFieldUpdateOperationsInput | string | null
+    supabaseProjectUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    promoCode?: PromoCodeUpdateOneWithoutCompaniesNestedInput
+    invoices?: InvoiceUpdateManyWithoutCompanyNestedInput
+    payments?: PaymentUpdateManyWithoutCompanyNestedInput
+    usage?: UsageUpdateManyWithoutCompanyNestedInput
+    deploymentMapping?: DeploymentMappingUpdateOneWithoutCompanyNestedInput
+  }
+
+  export type CompanyUncheckedUpdateWithoutDeploymentJobsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    slug?: StringFieldUpdateOperationsInput | string
+    industry?: EnumCompanyIndustryFieldUpdateOperationsInput | $Enums.CompanyIndustry
+    companyType?: EnumCompanyTypeFieldUpdateOperationsInput | $Enums.CompanyType
+    enabledModules?: NullableJsonNullValueInput | InputJsonValue
+    vercelProjectId?: NullableStringFieldUpdateOperationsInput | string | null
+    vercelDeploymentUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    vercelDeploymentId?: NullableStringFieldUpdateOperationsInput | string | null
+    vercelToken?: NullableStringFieldUpdateOperationsInput | string | null
+    vercelTeamId?: NullableStringFieldUpdateOperationsInput | string | null
+    vpsServerUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    vpsSshHost?: NullableStringFieldUpdateOperationsInput | string | null
+    vpsSshUser?: NullableStringFieldUpdateOperationsInput | string | null
+    vpsSshKey?: NullableStringFieldUpdateOperationsInput | string | null
+    instanceUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    databaseUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    deploymentStatus?: EnumDeploymentStatusFieldUpdateOperationsInput | $Enums.DeploymentStatus
+    deploymentTarget?: EnumDeploymentTargetFieldUpdateOperationsInput | $Enums.DeploymentTarget
+    migrationStatus?: NullableJsonNullValueInput | InputJsonValue
+    lastDeployedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    lastMigratedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    plan?: EnumPlanFieldUpdateOperationsInput | $Enums.Plan
+    status?: EnumStatusFieldUpdateOperationsInput | $Enums.Status
+    trialEndsAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    trialStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    planUpgradedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    isAccessible?: BoolFieldUpdateOperationsInput | boolean
+    manualStatusOverride?: NullableStringFieldUpdateOperationsInput | string | null
+    lastStatusCheckAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    billingPeriod?: EnumBillingPeriodFieldUpdateOperationsInput | $Enums.BillingPeriod
+    subscriptionStartDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    subscriptionEndDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    subscriptionPrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    subscriptionDiscount?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    subscriptionDiscountType?: NullableEnumDiscountTypeFieldUpdateOperationsInput | $Enums.DiscountType | null
+    subscriptionCurrency?: StringFieldUpdateOperationsInput | string
+    promoCodeId?: NullableStringFieldUpdateOperationsInput | string | null
+    autoRenew?: BoolFieldUpdateOperationsInput | boolean
+    cancelAtPeriodEnd?: BoolFieldUpdateOperationsInput | boolean
+    adminName?: StringFieldUpdateOperationsInput | string
+    adminEmail?: StringFieldUpdateOperationsInput | string
+    adminPhone?: StringFieldUpdateOperationsInput | string
+    demoAdminEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    demoAdminPassword?: NullableStringFieldUpdateOperationsInput | string | null
+    demoAdminCreatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    salonsCount?: IntFieldUpdateOperationsInput | number
+    employeesCount?: IntFieldUpdateOperationsInput | number
+    clientsCount?: IntFieldUpdateOperationsInput | number
+    tempAdminPassword?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    supabaseDbPassword?: NullableStringFieldUpdateOperationsInput | string | null
+    supabaseProjectUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    invoices?: InvoiceUncheckedUpdateManyWithoutCompanyNestedInput
+    payments?: PaymentUncheckedUpdateManyWithoutCompanyNestedInput
+    usage?: UsageUncheckedUpdateManyWithoutCompanyNestedInput
     deploymentMapping?: DeploymentMappingUncheckedUpdateOneWithoutCompanyNestedInput
   }
 
@@ -27905,6 +29848,7 @@ export namespace Prisma {
     invoices?: InvoiceCreateNestedManyWithoutCompanyInput
     payments?: PaymentCreateNestedManyWithoutCompanyInput
     usage?: UsageCreateNestedManyWithoutCompanyInput
+    deploymentJobs?: DeploymentJobCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutDeploymentMappingInput = {
@@ -27965,6 +29909,7 @@ export namespace Prisma {
     invoices?: InvoiceUncheckedCreateNestedManyWithoutCompanyInput
     payments?: PaymentUncheckedCreateNestedManyWithoutCompanyInput
     usage?: UsageUncheckedCreateNestedManyWithoutCompanyInput
+    deploymentJobs?: DeploymentJobUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutDeploymentMappingInput = {
@@ -28103,6 +30048,7 @@ export namespace Prisma {
     invoices?: InvoiceUpdateManyWithoutCompanyNestedInput
     payments?: PaymentUpdateManyWithoutCompanyNestedInput
     usage?: UsageUpdateManyWithoutCompanyNestedInput
+    deploymentJobs?: DeploymentJobUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutDeploymentMappingInput = {
@@ -28163,6 +30109,7 @@ export namespace Prisma {
     invoices?: InvoiceUncheckedUpdateManyWithoutCompanyNestedInput
     payments?: PaymentUncheckedUpdateManyWithoutCompanyNestedInput
     usage?: UsageUncheckedUpdateManyWithoutCompanyNestedInput
+    deploymentJobs?: DeploymentJobUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type VercelAccountUpsertWithoutDeploymentsInput = {
@@ -28288,6 +30235,18 @@ export namespace Prisma {
     appointmentsCount?: number
     storageUsedMB?: number
     metadata?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type DeploymentJobCreateManyCompanyInput = {
+    id?: string
+    status?: $Enums.JobStatus
+    currentStep: string
+    steps?: NullableJsonNullValueInput | InputJsonValue
+    logs?: NullableJsonNullValueInput | InputJsonValue
+    vercelProjectId?: string | null
+    vercelDeploymentId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -28449,6 +30408,42 @@ export namespace Prisma {
     appointmentsCount?: IntFieldUpdateOperationsInput | number
     storageUsedMB?: IntFieldUpdateOperationsInput | number
     metadata?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type DeploymentJobUpdateWithoutCompanyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    status?: EnumJobStatusFieldUpdateOperationsInput | $Enums.JobStatus
+    currentStep?: StringFieldUpdateOperationsInput | string
+    steps?: NullableJsonNullValueInput | InputJsonValue
+    logs?: NullableJsonNullValueInput | InputJsonValue
+    vercelProjectId?: NullableStringFieldUpdateOperationsInput | string | null
+    vercelDeploymentId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type DeploymentJobUncheckedUpdateWithoutCompanyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    status?: EnumJobStatusFieldUpdateOperationsInput | $Enums.JobStatus
+    currentStep?: StringFieldUpdateOperationsInput | string
+    steps?: NullableJsonNullValueInput | InputJsonValue
+    logs?: NullableJsonNullValueInput | InputJsonValue
+    vercelProjectId?: NullableStringFieldUpdateOperationsInput | string | null
+    vercelDeploymentId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type DeploymentJobUncheckedUpdateManyWithoutCompanyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    status?: EnumJobStatusFieldUpdateOperationsInput | $Enums.JobStatus
+    currentStep?: StringFieldUpdateOperationsInput | string
+    steps?: NullableJsonNullValueInput | InputJsonValue
+    logs?: NullableJsonNullValueInput | InputJsonValue
+    vercelProjectId?: NullableStringFieldUpdateOperationsInput | string | null
+    vercelDeploymentId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -28727,6 +30722,7 @@ export namespace Prisma {
     payments?: PaymentUpdateManyWithoutCompanyNestedInput
     usage?: UsageUpdateManyWithoutCompanyNestedInput
     deploymentMapping?: DeploymentMappingUpdateOneWithoutCompanyNestedInput
+    deploymentJobs?: DeploymentJobUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutPromoCodeInput = {
@@ -28787,6 +30783,7 @@ export namespace Prisma {
     payments?: PaymentUncheckedUpdateManyWithoutCompanyNestedInput
     usage?: UsageUncheckedUpdateManyWithoutCompanyNestedInput
     deploymentMapping?: DeploymentMappingUncheckedUpdateOneWithoutCompanyNestedInput
+    deploymentJobs?: DeploymentJobUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateManyWithoutPromoCodeInput = {

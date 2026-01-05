@@ -4,14 +4,14 @@ import { prisma } from '@/lib/prisma';
 import { setupTenantDatabase, validateSupabaseCredentials } from '@/lib/supabase-api';
 import { sendWelcomeEmail } from '@/lib/email';
 import { generatePassword } from '@/lib/utils';
-import { VercelAPI } from '@/lib/vercel-api';
+import { VercelAPI, waitForDeploymentReady } from '@/lib/vercel-api';
 import * as bcrypt from 'bcryptjs';
 import { Octokit } from '@octokit/rest';
 import { getAvailableVercelAccount, getAvailableSupabaseAccount, incrementVercelProjectCount, incrementSupabaseProjectCount, createDeploymentMapping } from '@/lib/accounts';
 import { generateSlug } from '@/lib/slug-utils';
 import { generateDemoAdminCredentials } from '@/lib/credentials';
 import { createSupabaseProject, waitForProjectReady } from '@/lib/supabase-management';
-import { createDeploymentJob, setJobStatus, setJobStep, appendDeploymentLog } from '@/lib/deployment-jobs';
+import { createDeploymentJob, setJobStatus, setJobStep, appendDeploymentLog, pushDeploymentLog } from '@/lib/deployment-jobs';
 import { JobStatus } from '@/generated/client';
 
 const VERCEL_TOKEN = process.env.VERCEL_TOKEN;
@@ -77,13 +77,9 @@ export async function POST(request: NextRequest) {
 
     await setJobStatus(deploymentId, JobStatus.RUNNING);
     await setJobStep(deploymentId, 'accounts', 'running');
-    await appendDeploymentLog(
-      deploymentId,
-      `[${new Date().toISOString()}] Starting deployment for ${company.name}`
-    );
+    pushDeploymentLog(logs, `Starting deployment for ${company.name}`, deploymentId);
 
     try {
-      logs.push(`[${new Date().toISOString()}] Starting deployment for ${company.name}`);
 
       // Check if using auto accounts or manual credentials
       let vercelAcc: any = null;
@@ -101,23 +97,41 @@ export async function POST(request: NextRequest) {
         if (mapping && mapping.vercelAccount && mapping.supabaseAccount) {
           vercelAcc = mapping.vercelAccount;
           supabaseAcc = mapping.supabaseAccount;
-          logs.push(`Using existing deployment mapping: Vercel (${vercelAcc.email}), Supabase (${supabaseAcc.email})`);
+          pushDeploymentLog(
+            logs,
+            `Using existing deployment mapping: Vercel (${vercelAcc.email}), Supabase (${supabaseAcc.email})`,
+            deploymentId
+          );
         } else {
           vercelAcc = await getAvailableVercelAccount();
           supabaseAcc = await getAvailableSupabaseAccount();
 
           if (!vercelAcc || !supabaseAcc) {
+            pushDeploymentLog(
+              logs,
+              'Failed to select auto-accounts: no available Vercel or Supabase accounts',
+              deploymentId
+            );
             return NextResponse.json(
               { error: 'No available Vercel or Supabase accounts. Please add more accounts in the admin panel.' },
               { status: 400 }
             );
           }
-          logs.push(`Selected new accounts: Vercel (${vercelAcc.email}), Supabase (${supabaseAcc.email})`);
+          pushDeploymentLog(
+            logs,
+            `Selected new accounts: Vercel (${vercelAcc.email}), Supabase (${supabaseAcc.email})`,
+            deploymentId
+          );
         }
 
         // If company doesn't have Supabase project yet, create one
         if (!company.supabaseProjectUrl) {
-          logs.push('Creating new Supabase project via Management API...');
+          await setJobStep(deploymentId, 'supabase-create', 'running');
+          pushDeploymentLog(
+            logs,
+            'Creating new Supabase project via Management API...',
+            deploymentId
+          );
 
           // Use clear, predictable naming for Supabase projects to simplify
           // management in the Supabase dashboard.
@@ -129,7 +143,12 @@ export async function POST(request: NextRequest) {
             region: process.env.SUPABASE_REGION || 'eu-central-1',
           });
 
-          logs.push(`✅ Supabase project created: ${supabaseProjectInfo.ref}`);
+          pushDeploymentLog(
+            logs,
+            `✅ Supabase project created: ${supabaseProjectInfo.ref}`,
+            deploymentId
+          );
+          await setJobStep(deploymentId, 'supabase-create', 'done');
 
           // Immediately persist project URL and DB password on the company so
           // that even if subsequent steps fail, we will not accidentally create
@@ -143,14 +162,28 @@ export async function POST(request: NextRequest) {
           });
 
           // Wait for project to be ready (ACTIVE_HEALTHY) before touching DB
-          logs.push('Waiting for Supabase project to become active...');
+          await setJobStep(deploymentId, 'supabase-wait', 'running');
+          pushDeploymentLog(
+            logs,
+            'Waiting for Supabase project to become active...',
+            deploymentId
+          );
           await waitForProjectReady(supabaseAcc.token, supabaseProjectInfo.ref);
-          logs.push(`✅ Supabase project is ready: ${supabaseProjectInfo.projectUrl}`);
+          pushDeploymentLog(
+            logs,
+            `✅ Supabase project is ready: ${supabaseProjectInfo.projectUrl}`,
+            deploymentId
+          );
+          await setJobStep(deploymentId, 'supabase-wait', 'done');
 
           supabaseProjectUrl = supabaseProjectInfo.projectUrl;
           supabaseDbPassword = supabaseProjectInfo.dbPassword;
         } else {
-          logs.push(`Using existing Supabase project: ${company.supabaseProjectUrl}`);
+          pushDeploymentLog(
+            logs,
+            `Using existing Supabase project: ${company.supabaseProjectUrl}`,
+            deploymentId
+          );
           supabaseProjectUrl = company.supabaseProjectUrl;
           supabaseDbPassword = company.supabaseDbPassword || supabaseDbPassword;
         }
@@ -165,7 +198,8 @@ export async function POST(request: NextRequest) {
       }
 
       // Step 1: Validate Supabase credentials
-      logs.push('Validating Supabase credentials...');
+      await setJobStep(deploymentId, 'db-setup', 'running');
+      pushDeploymentLog(logs, 'Validating Supabase credentials...', deploymentId);
       const credentialsValidation = await validateSupabaseCredentials(
         supabaseProjectUrl,
         supabaseDbPassword,
@@ -175,10 +209,10 @@ export async function POST(request: NextRequest) {
       if (!credentialsValidation.valid) {
         throw new Error(`Invalid Supabase credentials: ${credentialsValidation.error}`);
       }
-      logs.push('✅ Supabase credentials validated');
+      pushDeploymentLog(logs, '✅ Supabase credentials validated', deploymentId);
 
       // Step 2: Create database schema on Supabase
-      logs.push('Creating database schema on Supabase...');
+      pushDeploymentLog(logs, 'Creating database schema on Supabase...', deploymentId);
       const databaseSetup = await setupTenantDatabase(
         supabaseProjectUrl,
         supabaseDbPassword,
@@ -190,7 +224,12 @@ export async function POST(request: NextRequest) {
         throw new Error(`Failed to create database: ${databaseSetup.error}`);
       }
 
-      logs.push(`✅ Database schema created: ${databaseSetup.databaseName}`);
+      pushDeploymentLog(
+        logs,
+        `✅ Database schema created: ${databaseSetup.databaseName}`,
+        deploymentId
+      );
+      await setJobStep(deploymentId, 'db-setup', 'done');
 
       // Update company with database info and credentials
       await prisma.company.update({
@@ -204,15 +243,31 @@ export async function POST(request: NextRequest) {
       });
 
       // Step 3: Skip migrations - they will run on Vercel during salon build
-      logs.push('⚠️ Skipping migrations - will be executed by Vercel during first deployment');
-      logs.push('ℹ️ Salon app will run `prisma db push` or `prisma migrate deploy` in build step');
+      pushDeploymentLog(
+        logs,
+        '⚠️ Skipping migrations - will be executed by Vercel during first deployment',
+        deploymentId
+      );
+      pushDeploymentLog(
+        logs,
+        'ℹ️ Salon app will run `prisma db push` or `prisma migrate deploy` in build step',
+        deploymentId
+      );
 
       // Step 4: Generate demo admin credentials for the tenant
-      logs.push('Generating demo admin credentials...');
+      pushDeploymentLog(logs, 'Generating demo admin credentials...', deploymentId);
       const demoCredentials = await generateDemoAdminCredentials(company.slug);
-      logs.push(`✅ Demo admin email: ${demoCredentials.email}`);
-      logs.push('ℹ️ Password: Will be displayed in admin panel');
-      logs.push('ℹ️ Admin user will be created automatically on first login to salon app');
+      pushDeploymentLog(
+        logs,
+        `✅ Demo admin email: ${demoCredentials.email}`,
+        deploymentId
+      );
+      pushDeploymentLog(logs, 'ℹ️ Password: Will be displayed in admin panel', deploymentId);
+      pushDeploymentLog(
+        logs,
+        'ℹ️ Admin user will be created automatically on first login to salon app',
+        deploymentId
+      );
       
       // Store encrypted credentials in company record
       // These will be decrypted and displayed in the UI
@@ -220,7 +275,8 @@ export async function POST(request: NextRequest) {
       const encryptedDemoPassword = demoCredentials.encryptedPassword; // For storage
 
       // Step 5: Deploy to Vercel (обязательно)
-      logs.push('Deploying to Vercel...');
+      pushDeploymentLog(logs, 'Deploying to Vercel...', deploymentId);
+      await setJobStep(deploymentId, 'vercel', 'running');
 
       // Vercel токен и teamId:
       // 1) Явно переданные из мастера развертывания
@@ -244,13 +300,18 @@ export async function POST(request: NextRequest) {
       let deploymentUrl = `https://${company.slug}.vercel.app`;
 
       let vercelProjectIdToStore = company.vercelProjectId;
+      let vercelDeploymentIdForStatus: string | undefined;
       
       try {
         if (vercelTokenToUse) {
           const vercelAPI = new VercelAPI(vercelTokenToUse, vercelTeamIdToUse);
           // Validate token early (and resolve team context)
           const { user } = await vercelAPI.getUser();
-          logs.push(`Vercel token OK. User: ${user.email || user.id}`);
+          pushDeploymentLog(
+            logs,
+            `Vercel token OK. User: ${user.email || user.id}`,
+            deploymentId
+          );
           const projectName = `salon-${company.slug}`;
 
           // Create or get Vercel project
@@ -261,7 +322,11 @@ export async function POST(request: NextRequest) {
           let uploadFallback = false;
 
           if (!projectId) {
-            logs.push(`Creating Vercel project: ${projectName}`);
+            pushDeploymentLog(
+              logs,
+              `Creating Vercel project: ${projectName}`,
+              deploymentId
+            );
 
             const projectConfig: any = {
               name: projectName,
@@ -278,21 +343,37 @@ export async function POST(request: NextRequest) {
               if (repoRoot && repoRoot !== '.') {
                 projectConfig.rootDirectory = repoRoot;
               }
-              logs.push(`ℹ️ Linking GitHub repository: ${repoSlug}/${repoBranch}`);
-              logs.push(`ℹ️ Root directory: ${repoRoot || 'root'}`);
+              pushDeploymentLog(
+                logs,
+                `ℹ️ Linking GitHub repository: ${repoSlug}/${repoBranch}`,
+                deploymentId
+              );
+              pushDeploymentLog(
+                logs,
+                `ℹ️ Root directory: ${repoRoot || 'root'}`,
+                deploymentId
+              );
             }
 
             try {
               const project = await vercelAPI.createProject(projectConfig);
               projectId = project.id;
               vercelProjectIdToStore = projectId;
-              logs.push(`✅ Vercel project created: ${projectId}`);
+              pushDeploymentLog(
+                logs,
+                `✅ Vercel project created: ${projectId}`,
+                deploymentId
+              );
             } catch (err: any) {
               const m = err instanceof Error ? err.message : String(err);
 
               // 1) GitHub link проблемы
               if (m.includes('GitHub') || m.includes('git') || m.includes('link')) {
-                logs.push(`⚠️ Git link failed, falling back to upload deploy: ${m}`);
+                pushDeploymentLog(
+                  logs,
+                  `⚠️ Git link failed, falling back to upload deploy: ${m}`,
+                  deploymentId
+                );
                 const fallbackProject = await vercelAPI.createProject({
                   name: projectName,
                   framework: 'nextjs',
@@ -301,11 +382,19 @@ export async function POST(request: NextRequest) {
                 projectId = fallbackProject.id;
                 vercelProjectIdToStore = projectId;
                 uploadFallback = true;
-                logs.push(`✅ Project created without git link: ${projectId}`);
+                pushDeploymentLog(
+                  logs,
+                  `✅ Project created without git link: ${projectId}`,
+                  deploymentId
+                );
               }
               // 2) Проект с таким именем уже есть — переиспользуем
               else if (m.includes('already exists') || m.includes('conflict')) {
-                logs.push(`ℹ️ Project ${projectName} already exists, reusing`);
+                pushDeploymentLog(
+                  logs,
+                  `ℹ️ Project ${projectName} already exists, reusing`,
+                  deploymentId
+                );
                 const existing = await vercelAPI.findProjectByName(projectName);
                 if (!existing) {
                   throw err;
@@ -313,17 +402,25 @@ export async function POST(request: NextRequest) {
                 projectId = existing.id;
                 vercelProjectIdToStore = projectId;
                 uploadFallback = true; // у существующего без деплоя делаем upload
-                logs.push(`✅ Reused existing project: ${projectId}`);
+                pushDeploymentLog(
+                  logs,
+                  `✅ Reused existing project: ${projectId}`,
+                  deploymentId
+                );
               } else {
                 throw err;
               }
             }
           } else {
-            logs.push(`Using existing Vercel project: ${projectId}`);
+            pushDeploymentLog(
+              logs,
+              `Using existing Vercel project: ${projectId}`,
+              deploymentId
+            );
           }
 
           // Configure environment variables
-          logs.push('Configuring Vercel environment variables...');
+          pushDeploymentLog(logs, 'Configuring Vercel environment variables...', deploymentId);
           const envVars = [
             {
               key: 'DATABASE_URL',
@@ -422,7 +519,7 @@ export async function POST(request: NextRequest) {
             await vercelAPI.addEnvironmentVariable(projectId, envVar);
           }
 
-          logs.push(`✅ Vercel environment variables configured`);
+          pushDeploymentLog(logs, `✅ Vercel environment variables configured`, deploymentId);
 
           // Get latest deployment or set expected URL
           const deployments = await vercelAPI.getDeployments(projectId, {
@@ -432,10 +529,19 @@ export async function POST(request: NextRequest) {
 
           if (deployments.length > 0) {
             deploymentUrl = `https://${deployments[0].url}`;
-            logs.push(`✅ Vercel deployment URL: ${deploymentUrl}`);
+            vercelDeploymentIdForStatus = deployments[0].uid;
+            pushDeploymentLog(
+              logs,
+              `✅ Vercel deployment URL: ${deploymentUrl}`,
+              deploymentId
+            );
           } else if (uploadFallback) {
             // Do upload-based deploy (no git link)
-            logs.push('No deployments found; creating upload deployment (no Git link)...');
+            pushDeploymentLog(
+              logs,
+              'No deployments found; creating upload deployment (no Git link)...',
+              deploymentId
+            );
             const uploadResult = await createUploadDeployment({
               vercelToken: vercelTokenToUse,
               vercelTeamId: vercelTeamIdToUse,
@@ -446,25 +552,67 @@ export async function POST(request: NextRequest) {
               repoRoot,
             });
             deploymentUrl = `https://${uploadResult.url}`;
-            logs.push(`✅ Upload deployment created: ${deploymentUrl}`);
+            vercelDeploymentIdForStatus = uploadResult.uid;
+            pushDeploymentLog(
+              logs,
+              `✅ Upload deployment created: ${deploymentUrl}`,
+              deploymentId
+            );
           } else {
-            deploymentUrl = `https://${company.slug}.vercel.app`;
-            logs.push(`✅ Vercel project ready (URL will be available after first deployment)`);
+            // Проект есть, но ещё нет продакшн-деплоя
+            pushDeploymentLog(
+              logs,
+              'Vercel project is ready; first production deployment will be created on push',
+              deploymentId
+            );
           }
-        } else {
-          logs.push('⚠️ Vercel token not configured, skipping Vercel deployment');
         }
       } catch (vercelError) {
         const message = vercelError instanceof Error ? vercelError.message : String(vercelError);
-        logs.push(`❌ Vercel deployment error: ${message}`);
+        pushDeploymentLog(logs, `❌ Vercel deployment error: ${message}`, deploymentId);
+        await setJobStep(deploymentId, 'vercel', 'error', message);
         // Для админки деплой без Vercel не имеет смысла — любая ошибка критична
         throw new Error(`Vercel deployment failed: ${message}`);
+      }
+
+      // Дополнительно ждём READY от Vercel для последнего деплоя (если есть проект)
+      if (projectId && vercelTokenToUse) {
+        pushDeploymentLog(
+          logs,
+          'Waiting for Vercel deployment to reach READY state...',
+          deploymentId
+        );
+        const result = await waitForDeploymentReady({
+          api: vercelAPI,
+          projectId: projectId!,
+          deploymentId: vercelDeploymentIdForStatus,
+        });
+
+        pushDeploymentLog(
+          logs,
+          `Vercel deployment state: ${result.state} (timedOut=${result.timedOut})`,
+          deploymentId
+        );
+
+        if (result.state !== 'READY') {
+          const stateMsg = result.timedOut
+            ? `Deployment did not reach READY before timeout (last state: ${result.state})`
+            : `Deployment finished with state ${result.state}, expected READY`;
+          await setJobStep(deploymentId, 'vercel', 'error', stateMsg);
+          throw new Error(stateMsg);
+        }
+
+        // Если Vercel вернул канонический URL деплоя — используем его
+        if (result.url) {
+          deploymentUrl = `https://${result.url}`;
+        }
       }
 
       // Step 6: Update final deployment status and store demo credentials
       await prisma.company.update({
         where: { id: companyId },
         data: {
+          // На этом этапе деплой прошёл Vercel READY, можно считать инстанс полностью готовым
           deploymentStatus: 'DEPLOYED',
           instanceUrl: deploymentUrl,
           lastDeployedAt: new Date(),
@@ -480,7 +628,7 @@ export async function POST(request: NextRequest) {
         },
       });
 
-      logs.push(`✅ Deployment status updated`);
+      pushDeploymentLog(logs, `✅ Deployment status updated`, deploymentId);
       await setJobStep(deploymentId, 'vercel', 'done');
 
       // Step 6.5: Create deployment mapping and increment counters if using auto accounts
@@ -494,12 +642,16 @@ export async function POST(request: NextRequest) {
           await createDeploymentMapping(companyId, vercelAcc.id, supabaseAcc.id);
           await incrementVercelProjectCount(vercelAcc.id);
           await incrementSupabaseProjectCount(supabaseAcc.id);
-          logs.push(`✅ Deployment mapping created and counters incremented`);
+          pushDeploymentLog(
+            logs,
+            `✅ Deployment mapping created and counters incremented`,
+            deploymentId
+          );
         }
       }
 
       // Step 7: Send welcome email
-      logs.push('Sending welcome email...');
+      pushDeploymentLog(logs, 'Sending welcome email...', deploymentId);
       await setJobStep(deploymentId, 'email', 'running');
       const emailResult = await sendWelcomeEmail({
         adminEmail: company.adminEmail,
@@ -510,14 +662,20 @@ export async function POST(request: NextRequest) {
       });
 
       if (emailResult.success) {
-        logs.push(`✅ Welcome email sent to ${company.adminEmail}`);
+        pushDeploymentLog(
+          logs,
+          `✅ Welcome email sent to ${company.adminEmail}`,
+          deploymentId
+        );
       } else {
-        logs.push(
-          `⚠️ Failed to send welcome email: ${emailResult.error}`
+        pushDeploymentLog(
+          logs,
+          `⚠️ Failed to send welcome email: ${emailResult.error}`,
+          deploymentId
         );
       }
 
-      logs.push(`[${new Date().toISOString()}] Deployment completed successfully!`);
+      pushDeploymentLog(logs, 'Deployment completed successfully!', deploymentId);
       await setJobStep(deploymentId, 'email', 'done');
       await setJobStatus(deploymentId, JobStatus.SUCCESS);
 
@@ -533,7 +691,7 @@ export async function POST(request: NextRequest) {
       });
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
-      logs.push(`❌ Deployment failed: ${message}`);
+      pushDeploymentLog(logs, `❌ Deployment failed: ${message}`, deploymentId);
       await setJobStatus(deploymentId, JobStatus.FAILED);
       await setJobStep(deploymentId, 'email', 'error', message);
 

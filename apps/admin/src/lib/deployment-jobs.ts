@@ -33,6 +33,25 @@ function nowIso() {
   return new Date().toISOString();
 }
 
+/**
+ * Удобный хелпер для логирования шага деплоя.
+ *
+ * 1) Добавляет сообщение в локальный массив logs (для ответа API)
+ * 2) Асинхронно пишет его в DeploymentJob.logs (для realtime UI)
+ */
+export function pushDeploymentLog(
+  logs: string[],
+  message: string,
+  jobId?: string
+) {
+  const line = `[${nowIso()}] ${message}`;
+  logs.push(line);
+  if (jobId) {
+    // fire-and-forget, чтобы не блокировать основной поток
+    void appendDeploymentLog(jobId, line);
+  }
+}
+
 export async function createDeploymentJob(companyId: string) {
   const job = await prisma.deploymentJob.create({
     data: {

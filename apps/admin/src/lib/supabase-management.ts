@@ -163,6 +163,30 @@ export async function waitForProjectReady(
 }
 
 /**
+ * Delete a Supabase project via Management API
+ */
+export async function deleteSupabaseProject(params: {
+  token: string;
+  ref: string;
+}): Promise<void> {
+  const response = await fetch(`https://api.supabase.com/v1/projects/${params.ref}`, {
+    method: 'DELETE',
+    headers: {
+      Authorization: `Bearer ${params.token}`,
+      'Content-Type': 'application/json',
+    },
+  });
+
+  // 404 считаем уже удалённым проектом
+  if (!response.ok && response.status !== 404) {
+    const error = await response.json().catch(() => ({}));
+    throw new Error(
+      `Failed to delete Supabase project: ${response.status} ${JSON.stringify(error)}`
+    );
+  }
+}
+
+/**
  * List organizations for a user
  */
 export async function listOrganizations(

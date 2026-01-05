@@ -69,6 +69,7 @@ model Company {
   payments                 Payment[]
   usage                    Usage[]
   deploymentMapping        DeploymentMapping?
+  deploymentJobs           DeploymentJob[]
 
   @@index([slug])
   @@index([status])
@@ -334,6 +335,30 @@ enum PaymentStatus {
 enum UsagePeriodType {
   MONTHLY
   YEARLY
+}
+
+enum JobStatus {
+  PENDING
+  RUNNING
+  SUCCESS
+  FAILED
+}
+
+model DeploymentJob {
+  id                 String    @id @default(cuid())
+  companyId          String
+  company            Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  status             JobStatus @default(PENDING)
+  currentStep        String
+  steps              Json?
+  logs               Json?
+  vercelProjectId    String?
+  vercelDeploymentId String?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  @@index([companyId])
+  @@index([status])
 }
 
 model VercelAccount {

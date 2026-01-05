@@ -414,6 +414,86 @@ export class VercelAPI {
 }
 
 /**
+ * Ожидает, пока последний продакшн-деплой проекта не станет READY или ERROR/таймаут.
+ */
+export async function waitForDeploymentReady(params: {
+  api: VercelAPI;
+  projectId: string;
+  deploymentId?: string;
+  timeoutMs?: number;
+  pollIntervalMs?: number;
+}): Promise<{
+  state: VercelDeployment['state'];
+  deploymentId?: string;
+  url?: string;
+  readyAt?: number;
+  timedOut: boolean;
+}> {
+  const { api, projectId } = params;
+  const timeoutMs = params.timeoutMs ?? 7 * 60 * 1000; // 7 минут
+  const pollIntervalMs = params.pollIntervalMs ?? 5000; // 5 секунд
+
+  const start = Date.now();
+  let deploymentId = params.deploymentId;
+  let lastState: VercelDeployment['state'] = 'QUEUED';
+  let lastUrl: string | undefined;
+  let lastReadyAt: number | undefined;
+
+  while (Date.now() - start < timeoutMs) {
+    // Если ещё нет deploymentId — пытаемся найти последний продакшн-деплой
+    if (!deploymentId) {
+      const deployments = await api.getDeployments(projectId, {
+        limit: 1,
+        target: 'production',
+      });
+      if (deployments.length === 0) {
+        await new Promise((resolve) => setTimeout(resolve, pollIntervalMs));
+        continue;
+      }
+      deploymentId = deployments[0].uid;
+      lastState = deployments[0].state;
+      lastUrl = deployments[0].url;
+      lastReadyAt = deployments[0].readyAt;
+
+      if (lastState === 'READY' || lastState === 'ERROR' || lastState === 'CANCELED') {
+        return {
+          state: lastState,
+          deploymentId,
+          url: lastUrl,
+          readyAt: lastReadyAt,
+          timedOut: false,
+        };
+      }
+    }
+
+    const status = await api.checkDeploymentStatus(deploymentId);
+    lastState = status.state;
+    lastUrl = status.url;
+    lastReadyAt = status.readyAt;
+
+    if (lastState === 'READY' || lastState === 'ERROR' || lastState === 'CANCELED') {
+      return {
+        state: lastState,
+        deploymentId,
+        url: lastUrl,
+        readyAt: lastReadyAt,
+        timedOut: false,
+      };
+    }
+
+    await new Promise((resolve) => setTimeout(resolve, pollIntervalMs));
+  }
+
+  return {
+    state: lastState,
+    deploymentId,
+    url: lastUrl,
+    readyAt: lastReadyAt,
+    timedOut: true,
+  };
+}
+
+/**
  * Создает экземпляр VercelAPI из переменных окружения
  */
 export function createVercelAPI(): VercelAPI {
