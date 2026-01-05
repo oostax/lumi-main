@@ -134,28 +134,56 @@ export async function setupTenantDatabase(
 export async function validateSupabaseCredentials(
   supabaseUrl: string,
   supabaseDbPassword: string,
-  poolerHostOverride?: string
+  poolerHostOverride?: string,
+  options?: { maxAttempts?: number; delayMs?: number }
 ): Promise<{ valid: boolean; error?: string }> {
-  try {
-    const { Pool } = await import("pg");
-    const ref = projectRefFromUrl(supabaseUrl);
+  const maxAttempts = options?.maxAttempts ?? 20;
+  const delayMs = options?.delayMs ?? 4000;
+
+  const { Pool } = await import("pg");
+  const ref = projectRefFromUrl(supabaseUrl);
+  const host = poolerHost(ref, poolerHostOverride);
+
+  let lastError: string | undefined;
+
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
     const pool = new Pool({
-      host: poolerHost(ref, poolerHostOverride),
+      host,
       port: 5432,
       database: "postgres",
       user: `postgres.${ref}`,
       password: supabaseDbPassword,
       ssl: { rejectUnauthorized: false },
     });
+
     try {
       const client = await pool.connect();
       await client.query("SELECT 1");
       client.release();
-      return { valid: true };
-    } finally {
       await pool.end();
+      return { valid: true };
+    } catch (e) {
+      await pool.end();
+      const message = e instanceof Error ? e.message : String(e);
+      lastError = message;
+
+      // For freshly created projects Supavisor (pooler) can lag behind Postgres
+      // provisioning. In this window the pooler returns errors like
+      // "Tenant or user not found" even though the project is otherwise healthy.
+      // In that case we retry for a while before giving up.
+      const isTenantNotReady = /tenant/i.test(message) && /not found/i.test(message);
+
+      if (!isTenantNotReady || attempt === maxAttempts) {
+        return { valid: false, error: message };
+      }
+
+      // Wait before next attempt
+      await new Promise((resolve) => setTimeout(resolve, delayMs));
     }
-  } catch (e) {
-    return { valid: false, error: e instanceof Error ? e.message : String(e) };
   }
+
+  return {
+    valid: false,
+    error: lastError || "Unknown error while validating Supabase credentials",
+  };
 }
