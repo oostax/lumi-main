@@ -41,24 +41,29 @@ export function OnboardingForm() {
   };
 
   const handleNext = () => {
-    if (currentStep < steps.length - 1) {
-      setCurrentStep(currentStep + 1);
-    }
+    setCurrentStep((prev) =>
+      prev < steps.length - 1 ? prev + 1 : prev
+    );
   };
 
   const handlePrev = () => {
-    if (currentStep > 0) {
-      setCurrentStep(currentStep - 1);
-    }
+    setCurrentStep((prev) => (prev > 0 ? prev - 1 : prev));
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    // Если пользователь нажал Enter на промежуточном шаге,
-    // не создаём компанию, а просто переходим к следующему шагу
+    // На промежуточных шагах НИКОГДА не создаём компанию —
+    // просто переходим дальше, даже если браузер зачем-то зафайрил submit
     if (currentStep < steps.length - 1) {
       handleNext();
+      return;
+    }
+
+    // На шаге настроек не даём создать компанию, пока
+    // явно не выбраны отрасль и тип
+    if (!formData.industry || !formData.companyType) {
+      toast.error("Пожалуйста, выберите отрасль и тип компании");
       return;
     }
 
