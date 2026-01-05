@@ -7,10 +7,22 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { toast } from "sonner";
 import { Loader2, ArrowLeft, CheckCircle2, XCircle, RefreshCw } from "lucide-react";
 
 type DeploymentStatusType = "PENDING" | "DEPLOYING" | "DEPLOYED" | "FAILED" | null;
+
+type DeploymentProgressStatus = "idle" | "running" | "success" | "error";
+
+const deploymentSteps = [
+  { id: "accounts", label: "Выбор аккаунтов Vercel и Supabase" },
+  { id: "supabase-create", label: "Создание проекта Supabase" },
+  { id: "supabase-wait", label: "Ожидание готовности Supabase" },
+  { id: "db-setup", label: "Настройка схемы и подключения" },
+  { id: "vercel", label: "Деплой на Vercel" },
+  { id: "email", label: "Welcome-письмо администратору" },
+] as const;
 
 interface DeploymentData {
   status: DeploymentStatusType;
@@ -36,10 +48,33 @@ export default function DeploymentPage() {
     url: null,
   });
 
+  // Progress dialog state
+  const [showProgress, setShowProgress] = useState(false);
+  const [progressStatus, setProgressStatus] = useState<DeploymentProgressStatus>("idle");
+  const [progressStepIndex, setProgressStepIndex] = useState(0);
+  const [progressError, setProgressError] = useState<string | null>(null);
+  const [progressLogs, setProgressLogs] = useState<string[]>([]);
+
   // Auto accounts mode - no manual input needed
   const [autoAccountsEnabled, setAutoAccountsEnabled] = useState(true);
 
   const isDeployed = deploymentData.status === "DEPLOYED";
+
+  const inferStepIndexFromLogs = (logs: string[]): number => {
+    if (!logs || logs.length === 0) return 0;
+
+    let idx = 0;
+    const has = (substr: string) => logs.some((line) => line.includes(substr));
+
+    if (has("Selected new accounts")) idx = Math.max(idx, 0);
+    if (has("Creating new Supabase project via Management API")) idx = Math.max(idx, 1);
+    if (has("Supabase project is ready") || has("Supabase project is ready:")) idx = Math.max(idx, 2);
+    if (has("Database schema created")) idx = Math.max(idx, 3);
+    if (has("Vercel environment variables configured") || has("Vercel deployment URL")) idx = Math.max(idx, 4);
+    if (has("Welcome email sent")) idx = Math.max(idx, 5);
+
+    return idx;
+  };
 
   const loadDeploymentData = useCallback(async () => {
     try {
@@ -65,6 +100,11 @@ export default function DeploymentPage() {
 
   const handleDeploy = async () => {
     setDeploying(true);
+    setShowProgress(true);
+    setProgressStatus("running");
+    setProgressError(null);
+    setProgressLogs([]);
+    setProgressStepIndex(0);
 
     try {
       const response = await fetch("/api/deploy/orchestrate", {
@@ -76,15 +116,29 @@ export default function DeploymentPage() {
         }),
       });
 
-      if (!response.ok) {
-        const error = await response.json();
-        throw new Error(error.error || "Deployment error");
-      }
+      const resultJson = await response.json();
 
-      const result = await response.json();
-      toast.success("Deployment started!");
+      const logs: string[] = resultJson.logs || [];
+      setProgressLogs(logs);
+      setProgressStepIndex(deploymentSteps.length - 1);
+      setProgressStatus("success");
+
+      toast.success("Deployment completed!");
       await loadDeploymentData();
     } catch (error) {
+      // If backend returned structured error with logs, try to use them
+      if (error instanceof Error && (error as any).responseJson) {
+        const errJson = (error as any).responseJson;
+        const logs: string[] = errJson.logs || [];
+        setProgressLogs(logs);
+        setProgressStepIndex(inferStepIndexFromLogs(logs));
+        setProgressStatus("error");
+        setProgressError(errJson.error || error.message);
+      } else {
+        setProgressStatus("error");
+        setProgressError(error instanceof Error ? error.message : "Unknown error");
+      }
+
       toast.error(error instanceof Error ? error.message : "Error");
     } finally {
       setDeploying(false);
@@ -142,6 +196,8 @@ export default function DeploymentPage() {
       toast.error(error instanceof Error ? error.message : "Ошибка");
     }
   };
+
+  const overallProgress = ((progressStepIndex + 1) / deploymentSteps.length) * 100;
 
   if (loading) {
     return (
@@ -267,6 +323,112 @@ export default function DeploymentPage() {
           </div>
         </Card>
       )}
+
+      {/* Deployment progress dialog */}
+      <Dialog
+        open={showProgress}
+        onOpenChange={(open) => {
+          // Блокируем закрытие диалога, пока идёт активный деплой
+          if (progressStatus === "running" && deploying) return;
+          setShowProgress(open);
+        }}
+      >
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>Прогресс развертывания</DialogTitle>
+          </DialogHeader>
+
+          <div className="space-y-6 mt-2">
+            {/* Progress bar */}
+            <div>
+              <div className="flex justify-between items-center mb-2">
+                <span className="text-sm text-muted-foreground">
+                  Шаг {progressStepIndex + 1} из {deploymentSteps.length}
+                </span>
+                <span className="text-xs text-muted-foreground">
+                  {Math.round(overallProgress)}%
+                </span>
+              </div>
+              <div className="w-full h-2 rounded-full bg-muted overflow-hidden border border-border/40">
+                <div
+                  className="h-full bg-primary/80 transition-all duration-500 ease-out rounded-full"
+                  style={{ width: `${overallProgress}%` }}
+                />
+              </div>
+            </div>
+
+            {/* Steps list */}
+            <div className="space-y-2">
+              {deploymentSteps.map((step, index) => {
+                const isDone = index < progressStepIndex || progressStatus === "success";
+                const isActive = index === progressStepIndex && progressStatus === "running";
+
+                return (
+                  <div
+                    key={step.id}
+                    className="flex items-center justify-between rounded-md border px-3 py-2 text-sm bg-card"
+                  >
+                    <div className="flex items-center gap-2">
+                      {isDone ? (
+                        <CheckCircle2 className="w-4 h-4 text-green-600" />
+                      ) : isActive ? (
+                        <Loader2 className="w-4 h-4 animate-spin text-blue-600" />
+                      ) : (
+                        <div className="w-4 h-4 rounded-full border border-muted-foreground/40" />
+                      )}
+                      <span>{step.label}</span>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Status text */}
+            <div className="text-sm">
+              {progressStatus === "running" && (
+                <p className="text-muted-foreground">
+                  Развертывание выполняется… Это может занять несколько минут, пока Supabase и Vercel
+                  поднимают инфраструктуру.
+                </p>
+              )}
+              {progressStatus === "success" && (
+                <p className="text-green-600">
+                  Развертывание успешно завершено. Приложение готово к использованию.
+                </p>
+              )}
+              {progressStatus === "error" && (
+                <p className="text-red-600">
+                  Ошибка развертывания: {progressError || "неизвестная ошибка"}
+                </p>
+              )}
+            </div>
+
+            {/* Logs */}
+            {progressLogs && progressLogs.length > 0 && (
+              <div className="border rounded-md bg-muted/40 max-h-64 overflow-auto text-xs font-mono p-3 space-y-1">
+                {progressLogs.map((line, idx) => (
+                  <div key={idx} className="whitespace-pre-wrap break-words">
+                    {line}
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {/* Footer */}
+            <div className="flex justify-end gap-2 pt-2">
+              {progressStatus !== "running" && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setShowProgress(false)}
+                >
+                  Закрыть
+                </Button>
+              )}
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

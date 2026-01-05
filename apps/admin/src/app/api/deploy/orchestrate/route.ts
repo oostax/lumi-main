@@ -105,9 +105,12 @@ export async function POST(request: NextRequest) {
           logs.push(`Selected new accounts: Vercel (${vercelAcc.email}), Supabase (${supabaseAcc.email})`);
         }
 
-        // If company doesn't have supabase project yet, create one
+        // If company doesn't have Supabase project yet, create one
         if (!company.supabaseProjectUrl) {
           logs.push('Creating new Supabase project via Management API...');
+
+          // Use clear, predictable naming for Supabase projects to simplify
+          // management in the Supabase dashboard.
           const projectName = `tenant_${company.slug}`;
           const supabaseProjectInfo = await createSupabaseProject({
             token: supabaseAcc.token,
@@ -118,13 +121,28 @@ export async function POST(request: NextRequest) {
 
           logs.push(`✅ Supabase project created: ${supabaseProjectInfo.ref}`);
 
-          // Wait for project to be ready
-          logs.push('Waiting for project to become active...');
+          // Immediately persist project URL and DB password on the company so
+          // that even if subsequent steps fail, we will not accidentally create
+          // a second Supabase project on the next deployment attempt.
+          await prisma.company.update({
+            where: { id: companyId },
+            data: {
+              supabaseProjectUrl: supabaseProjectInfo.projectUrl,
+              supabaseDbPassword: supabaseProjectInfo.dbPassword,
+            },
+          });
+
+          // Wait for project to be ready (ACTIVE_HEALTHY) before touching DB
+          logs.push('Waiting for Supabase project to become active...');
           await waitForProjectReady(supabaseAcc.token, supabaseProjectInfo.ref);
-          logs.push(`✅ Project is ready: ${supabaseProjectInfo.projectUrl}`);
+          logs.push(`✅ Supabase project is ready: ${supabaseProjectInfo.projectUrl}`);
 
           supabaseProjectUrl = supabaseProjectInfo.projectUrl;
           supabaseDbPassword = supabaseProjectInfo.dbPassword;
+        } else {
+          logs.push(`Using existing Supabase project: ${company.supabaseProjectUrl}`);
+          supabaseProjectUrl = company.supabaseProjectUrl;
+          supabaseDbPassword = company.supabaseDbPassword || supabaseDbPassword;
         }
       } else {
         // Manual mode requires credentials
