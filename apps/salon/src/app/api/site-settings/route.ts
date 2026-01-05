@@ -31,7 +31,8 @@ export async function GET(request: NextRequest) {
 
       if (!settings) {
         console.log("[SITE_SETTINGS_GET] Settings not found, creating default settings");
-        // Создаем настройки по умолчанию
+        // Создаем настройки по умолчанию (без жёсткой привязки к индустрии —
+        // индустрию определяем по переменным окружения ниже)
         settings = await db.siteSettings.create({
           data: {
             id: 'default',
@@ -39,7 +40,7 @@ export async function GET(request: NextRequest) {
               projectName: "Lumi Salon",
               headerTitle: "Lumi Salon",
               subTitle: "Beauty & Style",
-              baseTheme: "light"
+              baseTheme: "light",
             }
           }
         });
@@ -48,8 +49,43 @@ export async function GET(request: NextRequest) {
       return settings;
     }, { ttl: CACHE_TTL });
 
+    // Привязываем индустрию и шаблон лендинга к COMPANY_INDUSTRY из окружения.
+    // Это гарантирует, что витрина будет соответствовать отрасли компании,
+    // даже если в БД нет явно записанных полей industry/landingTemplate.
+    const rawIndustry = (process.env.COMPANY_INDUSTRY || 'GENERAL').toUpperCase();
+    const industry = [
+      'GENERAL',
+      'BEAUTY',
+      'MEDICINE',
+      'FITNESS',
+      'EDUCATION',
+      'SERVICES',
+    ].includes(rawIndustry)
+      ? rawIndustry
+      : 'GENERAL';
+
+    const baseData: any = settings.data || {};
+
+    const defaultTemplateByIndustry: Record<string, string> = {
+      BEAUTY: 'beauty_default',
+      MEDICINE: 'medicine_default',
+      FITNESS: 'fitness_default',
+      EDUCATION: 'education_default',
+      SERVICES: 'services_default',
+      GENERAL: 'default',
+    };
+
+    const mergedData = {
+      ...baseData,
+      // если в БД уже записана индустрия — не трогаем, иначе берём из окружения
+      industry: baseData.industry || industry,
+      companyType: baseData.companyType || 'SOLO',
+      landingTemplate:
+        baseData.landingTemplate || defaultTemplateByIndustry[industry] || 'default',
+    };
+
     return new NextResponse(
-      JSON.stringify(settings.data || {}),
+      JSON.stringify(mergedData),
       {
         status: 200,
         headers: {
