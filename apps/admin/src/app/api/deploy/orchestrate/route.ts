@@ -212,9 +212,19 @@ export async function POST(request: NextRequest) {
       // Step 5: Deploy to Vercel (обязательно)
       logs.push('Deploying to Vercel...');
 
-      // Vercel токен и teamId: либо из формы, либо сохранённые у компании
-      const vercelTokenToUse = vercelToken || company.vercelToken || undefined;
-      const vercelTeamIdToUse = vercelTeamId || company.vercelTeamId || undefined;
+      // Vercel токен и teamId:
+      // 1) Явно переданные из мастера развертывания
+      // 2) Сохранённые на компании (предыдущее развертывание)
+      // 3) При авто‑аккаунтах — из выбранного VercelAccount
+      const vercelTokenToUse =
+        vercelToken ||
+        company.vercelToken ||
+        (useAutoAccounts && vercelAcc ? vercelAcc.token : undefined);
+
+      const vercelTeamIdToUse =
+        vercelTeamId ||
+        company.vercelTeamId ||
+        (useAutoAccounts && vercelAcc ? vercelAcc.teamId || undefined : undefined);
 
       if (!vercelTokenToUse) {
         throw new Error('Vercel token is required for deployment. Заполните Vercel Access Token в мастере развертывания.');
@@ -453,8 +463,8 @@ export async function POST(request: NextRequest) {
           demoAdminPassword: encryptedDemoPassword,
           demoAdminCreatedAt: new Date(),
           // сохраняем персонифицированные Vercel креды компании
-          vercelToken: vercelToken || company.vercelToken,
-          vercelTeamId: vercelTeamId || company.vercelTeamId,
+          vercelToken: vercelTokenToUse || company.vercelToken,
+          vercelTeamId: vercelTeamIdToUse || company.vercelTeamId,
           vercelProjectId: vercelProjectIdToStore,
           vercelDeploymentUrl: deploymentUrl,
         },
