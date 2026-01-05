@@ -11,7 +11,7 @@ import { getAvailableVercelAccount, getAvailableSupabaseAccount, incrementVercel
 import { generateSlug } from '@/lib/slug-utils';
 import { generateDemoAdminCredentials } from '@/lib/credentials';
 import { createSupabaseProject, waitForProjectReady } from '@/lib/supabase-management';
-import { createDeploymentJob, setJobStatus, setJobStep, appendDeploymentLog, pushDeploymentLog } from '@/lib/deployment-jobs';
+import { createDeploymentJob, setJobStatus, setJobStep, appendDeploymentLog, pushDeploymentLog, setJobVercelInfo } from '@/lib/deployment-jobs';
 import { JobStatus } from '@/generated/client';
 
 const VERCEL_TOKEN = process.env.VERCEL_TOKEN;
@@ -102,6 +102,8 @@ export async function POST(request: NextRequest) {
             `Using existing deployment mapping: Vercel (${vercelAcc.email}), Supabase (${supabaseAcc.email})`,
             deploymentId
           );
+          // Аккаунты успешно выбраны
+          await setJobStep(deploymentId, 'accounts', 'done');
         } else {
           vercelAcc = await getAvailableVercelAccount();
           supabaseAcc = await getAvailableSupabaseAccount();
@@ -122,6 +124,8 @@ export async function POST(request: NextRequest) {
             `Selected new accounts: Vercel (${vercelAcc.email}), Supabase (${supabaseAcc.email})`,
             deploymentId
           );
+          // Аккаунты успешно выбраны
+          await setJobStep(deploymentId, 'accounts', 'done');
         }
 
         // If company doesn't have Supabase project yet, create one
@@ -567,35 +571,25 @@ export async function POST(request: NextRequest) {
             );
           }
 
-          // Дополнительно ждём READY от Vercel для последнего деплоя (если есть проект)
-          pushDeploymentLog(
-            logs,
-            'Waiting for Vercel deployment to reach READY state...',
-            deploymentId
-          );
-          const result = await waitForDeploymentReady({
-            api: vercelAPI,
+          // Сохраняем связь джобы с Vercel-проектом/деплоем для последующего
+          // асинхронного трекинга через /api/deploy/status
+          await setJobVercelInfo(deploymentId, {
             projectId: projectId!,
             deploymentId: vercelDeploymentIdForStatus,
           });
 
-          pushDeploymentLog(
-            logs,
-            `Vercel deployment state: ${result.state} (timedOut=${result.timedOut})`,
-            deploymentId
-          );
-
-          if (result.state !== 'READY') {
-            const stateMsg = result.timedOut
-              ? `Deployment did not reach READY before timeout (last state: ${result.state})`
-              : `Deployment finished with state ${result.state}, expected READY`;
-            await setJobStep(deploymentId, 'vercel', 'error', stateMsg);
-            throw new Error(stateMsg);
-          }
-
-          // Если Vercel вернул канонический URL деплоя — используем его
-          if (result.url) {
-            deploymentUrl = `https://${result.url}`;
+          if (vercelDeploymentIdForStatus) {
+            pushDeploymentLog(
+              logs,
+              `📦 Vercel deployment queued (projectId=${projectId}, deploymentId=${vercelDeploymentIdForStatus}). Build may take several minutes; progress will be tracked automatically.`,
+              deploymentId
+            );
+          } else {
+            pushDeploymentLog(
+              logs,
+              'ℹ️ Vercel project configured. Waiting for first production deployment to be created on push.',
+              deploymentId
+            );
           }
         }
       } catch (vercelError) {
@@ -606,12 +600,15 @@ export async function POST(request: NextRequest) {
         throw new Error(`Vercel deployment failed: ${message}`);
       }
 
-      // Step 6: Update final deployment status and store demo credentials
+      // Step 6: Update company with deployment metadata and store demo credentials
       await prisma.company.update({
         where: { id: companyId },
         data: {
-          // На этом этапе деплой прошёл Vercel READY, можно считать инстанс полностью готовым
-          deploymentStatus: 'DEPLOYED',
+          // На этом этапе все шаги кроме фактического Vercel READY выполнены;
+          // сам деплой может ещё собираться. Считаем компанию DEPLOYING,
+          // статус будет обновлён в /api/deploy/status, когда Vercel
+          // вернёт READY.
+          deploymentStatus: 'DEPLOYING',
           instanceUrl: deploymentUrl,
           lastDeployedAt: new Date(),
           // Store encrypted demo admin credentials
@@ -626,8 +623,8 @@ export async function POST(request: NextRequest) {
         },
       });
 
-      pushDeploymentLog(logs, `✅ Deployment status updated`, deploymentId);
-      await setJobStep(deploymentId, 'vercel', 'done');
+      pushDeploymentLog(logs, `✅ Company deployment metadata updated (status=DEPLOYING)`, deploymentId);
+      // Шаг Vercel остаётся в статусе running до финализации в /api/deploy/status
 
       // Step 6.5: Create deployment mapping and increment counters if using auto accounts
       if (useAutoAccounts && vercelAcc && supabaseAcc) {
@@ -673,9 +670,10 @@ export async function POST(request: NextRequest) {
         );
       }
 
-      pushDeploymentLog(logs, 'Deployment completed successfully!', deploymentId);
+      pushDeploymentLog(logs, 'Deployment orchestration finished. Waiting for Vercel build to complete...', deploymentId);
       await setJobStep(deploymentId, 'email', 'done');
-      await setJobStatus(deploymentId, JobStatus.SUCCESS);
+      // Job остаётся RUNNING, пока Vercel не станет READY; это произойдёт
+      // асинхронно в /api/deploy/status.
 
       return NextResponse.json({
         success: true,

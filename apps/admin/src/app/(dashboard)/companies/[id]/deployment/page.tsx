@@ -179,12 +179,16 @@ export default function DeploymentPage() {
         const job = data.job as any;
         if (!job) return;
 
-        // Логи
+        // Всегда обновляем логи, если они есть в джобе
+        let logsFromJob: string[] = [];
         if (Array.isArray(job.logs)) {
-          setProgressLogs(job.logs as string[]);
+          logsFromJob = job.logs as string[];
+          setProgressLogs(logsFromJob);
         }
 
-        // Статус шагов
+        // 1) Пытаемся вычислить текущий шаг на основе DeploymentJob.steps —
+        // это основной источник правды для прогресса.
+        let idxFromSteps: number | null = null;
         if (Array.isArray(job.steps)) {
           const steps = job.steps as { id: string; status: string }[];
           const order = deploymentSteps.map((s) => s.id);
@@ -198,8 +202,22 @@ export default function DeploymentPage() {
             }
           }
           if (idx === -1) idx = 0;
-          setProgressStepIndex(Math.max(0, Math.min(idx, deploymentSteps.length - 1)));
+          idxFromSteps = Math.max(0, Math.min(idx, deploymentSteps.length - 1));
         }
+
+        // 2) Логи остаются дополнительным эвристическим источником
+        let idxFromLogs: number | null = null;
+        if (logsFromJob.length > 0) {
+          idxFromLogs = inferStepIndexFromLogs(logsFromJob);
+        }
+
+        // 3) Берём максимально продвинутый индекс из двух источников
+        const finalIdx =
+          idxFromSteps !== null && idxFromLogs !== null
+            ? Math.max(idxFromSteps, idxFromLogs)
+            : idxFromSteps ?? idxFromLogs ?? 0;
+
+        setProgressStepIndex(finalIdx);
 
         // Общий статус job
         if (job.status === 'RUNNING') {

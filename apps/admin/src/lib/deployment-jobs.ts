@@ -29,7 +29,7 @@ export const DEPLOYMENT_STEPS: DeploymentStepState[] = [
   { id: 'email', label: 'Welcome-письмо администратору', status: 'pending' },
 ];
 
-function nowIso() {
+export function nowIso() {
   return new Date().toISOString();
 }
 
@@ -88,6 +88,24 @@ export async function setJobStatus(jobId: string, status: JobStatus) {
     where: { id: jobId },
     data: { status },
   });
+}
+
+export async function setJobVercelInfo(
+  jobId: string,
+  params: { projectId?: string | null; deploymentId?: string | null }
+) {
+  const { projectId, deploymentId } = params;
+  try {
+    await prisma.deploymentJob.update({
+      where: { id: jobId },
+      data: {
+        vercelProjectId: projectId ?? null,
+        vercelDeploymentId: deploymentId ?? null,
+      },
+    });
+  } catch (e) {
+    console.error('Failed to set Vercel info on DeploymentJob', e);
+  }
 }
 
 export async function setJobStep(

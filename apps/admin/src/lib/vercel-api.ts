@@ -35,6 +35,13 @@ export interface VercelEnvVar {
   createdAt?: number;
 }
 
+const DEFAULT_VERCEL_DEPLOY_WAIT_TIMEOUT_MS = (() => {
+  const raw = process.env.VERCEL_DEPLOY_WAIT_TIMEOUT_MS;
+  if (!raw) return 4 * 60 * 1000; // 4 минуты по умолчанию
+  const parsed = Number.parseInt(raw, 10);
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : 4 * 60 * 1000;
+})();
+
 export class VercelAPI {
   private token: string;
   private teamId?: string;
@@ -431,8 +438,10 @@ export async function waitForDeploymentReady(params: {
 }> {
   const { api, projectId } = params;
   // Важно держаться ниже 300 секунд лимита Vercel для API-роутов,
-  // поэтому по умолчанию ждём не более ~4 минут.
-  const timeoutMs = params.timeoutMs ?? 4 * 60 * 1000; // 4 минуты
+  // поэтому по умолчанию ждём не более ~4 минут. При необходимости
+  // таймаут можно переопределить через переменную окружения
+  // VERCEL_DEPLOY_WAIT_TIMEOUT_MS или параметр функции.
+  const timeoutMs = params.timeoutMs ?? DEFAULT_VERCEL_DEPLOY_WAIT_TIMEOUT_MS;
   const pollIntervalMs = params.pollIntervalMs ?? 5000; // 5 секунд
 
   const start = Date.now();
