@@ -116,30 +116,37 @@ export default function DeploymentPage() {
         }),
       });
 
-      const resultJson = await response.json();
+      const resultJson = await response.json().catch(() => ({}));
+      const logs: string[] = (resultJson as any).logs || [];
+      if (logs.length > 0) {
+        setProgressLogs(logs);
+        setProgressStepIndex(inferStepIndexFromLogs(logs));
+      }
 
-      const logs: string[] = resultJson.logs || [];
-      setProgressLogs(logs);
+      // Treat non-2xx responses or explicit success === false as failure
+      if (!response.ok || (resultJson as any).success === false) {
+        const errorMessage =
+          (resultJson as any).error ||
+          (resultJson as any).message ||
+          "Ошибка развертывания";
+
+        setProgressStatus("error");
+        setProgressError(errorMessage);
+        toast.error(errorMessage);
+        await loadDeploymentData();
+        return;
+      }
+
+      // Success path
       setProgressStepIndex(deploymentSteps.length - 1);
       setProgressStatus("success");
-
       toast.success("Deployment completed!");
       await loadDeploymentData();
     } catch (error) {
-      // If backend returned structured error with logs, try to use them
-      if (error instanceof Error && (error as any).responseJson) {
-        const errJson = (error as any).responseJson;
-        const logs: string[] = errJson.logs || [];
-        setProgressLogs(logs);
-        setProgressStepIndex(inferStepIndexFromLogs(logs));
-        setProgressStatus("error");
-        setProgressError(errJson.error || error.message);
-      } else {
-        setProgressStatus("error");
-        setProgressError(error instanceof Error ? error.message : "Unknown error");
-      }
-
-      toast.error(error instanceof Error ? error.message : "Error");
+      const message = error instanceof Error ? error.message : "Unknown error";
+      setProgressStatus("error");
+      setProgressError(message);
+      toast.error(message);
     } finally {
       setDeploying(false);
     }
