@@ -54,6 +54,14 @@ export function OnboardingForm() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    // Если пользователь нажал Enter на промежуточном шаге,
+    // не создаём компанию, а просто переходим к следующему шагу
+    if (currentStep < steps.length - 1) {
+      handleNext();
+      return;
+    }
+
     setLoading(true);
 
     try {
