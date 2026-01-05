@@ -37,7 +37,9 @@ export async function GET(request: NextRequest) {
 
     // --- Vercel polling & finalization ---
     try {
-      if (job.status === JobStatus.RUNNING && job.vercelDeploymentId) {
+      // Используем строковый статус из БД, чтобы не завязываться
+      // на конкретную реализацию enum JobStatus в сгенерированном клиенте.
+      if (job.status === 'RUNNING' && job.vercelDeploymentId) {
         const company = await prisma.company.findUnique({ where: { id: job.companyId } });
 
         if (company?.vercelToken) {
