@@ -42,10 +42,16 @@ function poolerHost(projectRef: string, customPoolerHost?: string): string {
   if (customPoolerHost) {
     return customPoolerHost;
   }
-  // Otherwise, try to construct from region pattern
-  // Default to a generic pooler endpoint if we can't determine region
-  // In practice, users should provide the pooler host from their Supabase dashboard
-  return `${projectRef}.pooler.supabase.com`;
+
+  // Supabase session pooler host pattern (IPv4) is
+  //   aws-0-<region>.pooler.supabase.com
+  // See Supabase docs for "Session connection string (IPv4)".
+  // We should NOT use the project ref as a subdomain here — that leads to
+  // hosts like <ref>.pooler.supabase.com which do not resolve (ENOTFOUND).
+
+  const region = process.env.SUPABASE_REGION || "eu-central-1";
+
+  return `aws-0-${region}.pooler.supabase.com`;
 }
 
 export async function setupTenantDatabase(
