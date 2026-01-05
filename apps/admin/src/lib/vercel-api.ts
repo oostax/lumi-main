@@ -430,7 +430,9 @@ export async function waitForDeploymentReady(params: {
   timedOut: boolean;
 }> {
   const { api, projectId } = params;
-  const timeoutMs = params.timeoutMs ?? 7 * 60 * 1000; // 7 минут
+  // Важно держаться ниже 300 секунд лимита Vercel для API-роутов,
+  // поэтому по умолчанию ждём не более ~4 минут.
+  const timeoutMs = params.timeoutMs ?? 4 * 60 * 1000; // 4 минуты
   const pollIntervalMs = params.pollIntervalMs ?? 5000; // 5 секунд
 
   const start = Date.now();

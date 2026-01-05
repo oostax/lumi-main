@@ -160,14 +160,20 @@ export default function DeploymentPage() {
 
   // Poll deployment job status for realtime progress
   useEffect(() => {
-    if (!deploymentJobId) return;
+    // Стартуем polling, когда открыт диалог прогресса
+    if (!showProgress) return;
+    // Если нет ни deploymentJobId, ни companyId — опрашивать нечего
+    if (!deploymentJobId && !companyId) return;
 
     let isCancelled = false;
     let intervalId: NodeJS.Timeout | null = null;
 
     const fetchStatus = async () => {
       try {
-        const res = await fetch(`/api/deploy/status?deploymentId=${deploymentJobId}`);
+        const query = deploymentJobId
+          ? `deploymentId=${deploymentJobId}`
+          : `companyId=${companyId}`;
+        const res = await fetch(`/api/deploy/status?${query}`);
         if (!res.ok) return;
         const data = await res.json();
         const job = data.job as any;
@@ -230,7 +236,7 @@ export default function DeploymentPage() {
       if (intervalId) clearInterval(intervalId);
       isCancelled = true;
     };
-  }, [deploymentJobId, loadDeploymentData]);
+  }, [deploymentJobId, companyId, showProgress, loadDeploymentData]);
 
   const handleRedeploy = async () => {
     if (!window.confirm("Переразвернуть приложение?")) return;
