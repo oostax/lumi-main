@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { VercelAPI } from '@/lib/vercel-api';
 import { JobStatus } from '@/generated/client';
-import { setJobStatus, setJobStep, appendDeploymentLog, nowIso } from '@/lib/deployment-jobs';
+import { setJobStatus, setJobStep, appendDeploymentLog, nowIso, setJobVercelInfo } from '@/lib/deployment-jobs';
 
 export async function GET(request: NextRequest) {
   try {
@@ -39,12 +39,56 @@ export async function GET(request: NextRequest) {
     try {
       // Используем строковый статус из БД, чтобы не завязываться
       // на конкретную реализацию enum JobStatus в сгенерированном клиенте.
-      if (job.status === 'RUNNING' && job.vercelDeploymentId) {
+      if (job.status === 'RUNNING' && (job.vercelDeploymentId || job.vercelProjectId)) {
         const company = await prisma.company.findUnique({ where: { id: job.companyId } });
 
         if (company?.vercelToken) {
           const vercelApi = new VercelAPI(company.vercelToken, company.vercelTeamId || undefined);
-          const status = await vercelApi.checkDeploymentStatus(job.vercelDeploymentId);
+
+          // 1) Если у нас ещё нет конкретного deploymentId (например, проект связан с Git
+          //    и в момент оркестрации ещё не было ни одного продакшн-деплоя), пытаемся
+          //    найти последний продакшн-деплой по projectId.
+          let deploymentId: string | null = (job as any).vercelDeploymentId || null;
+          let status: { state: string; url?: string; readyAt?: number } | null = null;
+
+          if (!deploymentId && (job as any).vercelProjectId) {
+            const deployments = await vercelApi.getDeployments((job as any).vercelProjectId, {
+              limit: 1,
+              target: 'production',
+            });
+
+            if (deployments.length === 0) {
+              // Проект уже есть, но ещё ни одного продакшн-деплоя — просто логируем.
+              const line = `[${nowIso()}] Vercel: no production deployments yet for project ${(job as any).vercelProjectId}`;
+              await appendDeploymentLog(job.id, line);
+              return NextResponse.json({ success: true, job });
+            }
+
+            const latest = deployments[0];
+            deploymentId = latest.uid;
+            status = {
+              state: latest.state,
+              url: latest.url,
+              readyAt: latest.readyAt,
+            };
+
+            // Сохраняем найденный deploymentId, чтобы дальше опрашивать его напрямую.
+            await setJobVercelInfo(job.id, {
+              projectId: (job as any).vercelProjectId,
+              deploymentId,
+            });
+          }
+
+          if (!deploymentId) {
+            // Ни projectId, ни deploymentId — опрашивать нечего.
+            return NextResponse.json({ success: true, job });
+          }
+
+          // 2) Если статус ещё не получили через getDeployments, берём через checkDeploymentStatus
+          if (!status) {
+            const s = await vercelApi.checkDeploymentStatus(deploymentId);
+            status = { state: s.state, url: s.url, readyAt: s.readyAt };
+          }
 
           const line = `[${nowIso()}] Vercel deployment state: ${status.state}${
             status.url ? ` (url=https://${status.url})` : ''
