@@ -566,6 +566,37 @@ export async function POST(request: NextRequest) {
               deploymentId
             );
           }
+
+          // Дополнительно ждём READY от Vercel для последнего деплоя (если есть проект)
+          pushDeploymentLog(
+            logs,
+            'Waiting for Vercel deployment to reach READY state...',
+            deploymentId
+          );
+          const result = await waitForDeploymentReady({
+            api: vercelAPI,
+            projectId: projectId!,
+            deploymentId: vercelDeploymentIdForStatus,
+          });
+
+          pushDeploymentLog(
+            logs,
+            `Vercel deployment state: ${result.state} (timedOut=${result.timedOut})`,
+            deploymentId
+          );
+
+          if (result.state !== 'READY') {
+            const stateMsg = result.timedOut
+              ? `Deployment did not reach READY before timeout (last state: ${result.state})`
+              : `Deployment finished with state ${result.state}, expected READY`;
+            await setJobStep(deploymentId, 'vercel', 'error', stateMsg);
+            throw new Error(stateMsg);
+          }
+
+          // Если Vercel вернул канонический URL деплоя — используем его
+          if (result.url) {
+            deploymentUrl = `https://${result.url}`;
+          }
         }
       } catch (vercelError) {
         const message = vercelError instanceof Error ? vercelError.message : String(vercelError);
@@ -573,39 +604,6 @@ export async function POST(request: NextRequest) {
         await setJobStep(deploymentId, 'vercel', 'error', message);
         // Для админки деплой без Vercel не имеет смысла — любая ошибка критична
         throw new Error(`Vercel deployment failed: ${message}`);
-      }
-
-      // Дополнительно ждём READY от Vercel для последнего деплоя (если есть проект)
-      if (projectId && vercelTokenToUse) {
-        pushDeploymentLog(
-          logs,
-          'Waiting for Vercel deployment to reach READY state...',
-          deploymentId
-        );
-        const result = await waitForDeploymentReady({
-          api: vercelAPI,
-          projectId: projectId!,
-          deploymentId: vercelDeploymentIdForStatus,
-        });
-
-        pushDeploymentLog(
-          logs,
-          `Vercel deployment state: ${result.state} (timedOut=${result.timedOut})`,
-          deploymentId
-        );
-
-        if (result.state !== 'READY') {
-          const stateMsg = result.timedOut
-            ? `Deployment did not reach READY before timeout (last state: ${result.state})`
-            : `Deployment finished with state ${result.state}, expected READY`;
-          await setJobStep(deploymentId, 'vercel', 'error', stateMsg);
-          throw new Error(stateMsg);
-        }
-
-        // Если Vercel вернул канонический URL деплоя — используем его
-        if (result.url) {
-          deploymentUrl = `https://${result.url}`;
-        }
       }
 
       // Step 6: Update final deployment status and store demo credentials
