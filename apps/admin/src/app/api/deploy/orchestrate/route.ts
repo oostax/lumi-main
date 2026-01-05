@@ -11,6 +11,8 @@ import { getAvailableVercelAccount, getAvailableSupabaseAccount, incrementVercel
 import { generateSlug } from '@/lib/slug-utils';
 import { generateDemoAdminCredentials } from '@/lib/credentials';
 import { createSupabaseProject, waitForProjectReady } from '@/lib/supabase-management';
+import { createDeploymentJob, setJobStatus, setJobStep, appendDeploymentLog } from '@/lib/deployment-jobs';
+import { JobStatus } from '@/generated/client';
 
 const VERCEL_TOKEN = process.env.VERCEL_TOKEN;
 const VERCEL_TEAM_ID = process.env.VERCEL_TEAM_ID;
@@ -68,9 +70,17 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Start deployment
-    const deploymentId = `deploy_${Date.now()}`;
+    // Start deployment job
+    const job = await createDeploymentJob(companyId);
+    const deploymentId = job.id;
     const logs: string[] = [];
+
+    await setJobStatus(deploymentId, JobStatus.RUNNING);
+    await setJobStep(deploymentId, 'accounts', 'running');
+    await appendDeploymentLog(
+      deploymentId,
+      `[${new Date().toISOString()}] Starting deployment for ${company.name}`
+    );
 
     try {
       logs.push(`[${new Date().toISOString()}] Starting deployment for ${company.name}`);
@@ -471,6 +481,7 @@ export async function POST(request: NextRequest) {
       });
 
       logs.push(`✅ Deployment status updated`);
+      await setJobStep(deploymentId, 'vercel', 'done');
 
       // Step 6.5: Create deployment mapping and increment counters if using auto accounts
       if (useAutoAccounts && vercelAcc && supabaseAcc) {
@@ -489,6 +500,7 @@ export async function POST(request: NextRequest) {
 
       // Step 7: Send welcome email
       logs.push('Sending welcome email...');
+      await setJobStep(deploymentId, 'email', 'running');
       const emailResult = await sendWelcomeEmail({
         adminEmail: company.adminEmail,
         adminName: company.adminName,
@@ -506,6 +518,8 @@ export async function POST(request: NextRequest) {
       }
 
       logs.push(`[${new Date().toISOString()}] Deployment completed successfully!`);
+      await setJobStep(deploymentId, 'email', 'done');
+      await setJobStatus(deploymentId, JobStatus.SUCCESS);
 
       return NextResponse.json({
         success: true,
@@ -518,7 +532,10 @@ export async function POST(request: NextRequest) {
         logs,
       });
     } catch (error) {
-      logs.push(`❌ Deployment failed: ${error instanceof Error ? error.message : String(error)}`);
+      const message = error instanceof Error ? error.message : String(error);
+      logs.push(`❌ Deployment failed: ${message}`);
+      await setJobStatus(deploymentId, JobStatus.FAILED);
+      await setJobStep(deploymentId, 'email', 'error', message);
 
       // Update status to FAILED
       await prisma.company.update({
