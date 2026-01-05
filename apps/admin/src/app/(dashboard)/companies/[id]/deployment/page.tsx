@@ -36,13 +36,8 @@ export default function DeploymentPage() {
     url: null,
   });
 
-  const [formData, setFormData] = useState({
-    supabaseProjectUrl: "",
-    supabaseDbPassword: "",
-    supabasePoolerHost: "",
-    vercelToken: "",
-    vercelTeamId: "",
-  });
+  // Auto accounts mode - no manual input needed
+  const [autoAccountsEnabled, setAutoAccountsEnabled] = useState(true);
 
   const isDeployed = deploymentData.status === "DEPLOYED";
 
@@ -68,8 +63,7 @@ export default function DeploymentPage() {
     loadDeploymentData();
   }, [loadDeploymentData]);
 
-  const handleDeploy = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleDeploy = async () => {
     setDeploying(true);
 
     try {
@@ -78,31 +72,20 @@ export default function DeploymentPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           companyId,
-          supabaseProjectUrl: formData.supabaseProjectUrl,
-          supabaseDbPassword: formData.supabaseDbPassword,
-          supabasePoolerHost: formData.supabasePoolerHost || undefined,
-          vercelToken: formData.vercelToken,
-          vercelTeamId: formData.vercelTeamId || undefined,
+          useAutoAccounts: true,
         }),
       });
 
       if (!response.ok) {
         const error = await response.json();
-        throw new Error(error.error || "Ошибка деплоя");
+        throw new Error(error.error || "Deployment error");
       }
 
       const result = await response.json();
-      toast.success("Развертывание начато!");
-      setFormData({
-        supabaseProjectUrl: "",
-        supabaseDbPassword: "",
-        supabasePoolerHost: "",
-        vercelToken: "",
-        vercelTeamId: "",
-      });
+      toast.success("Deployment started!");
       await loadDeploymentData();
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Ошибка");
+      toast.error(error instanceof Error ? error.message : "Error");
     } finally {
       setDeploying(false);
     }
@@ -221,90 +204,26 @@ export default function DeploymentPage() {
         )}
       </Card>
 
-      {/* Deployment Form - Show only if not deployed */}
+      {/* Deployment Button */}
       {!isDeployed ? (
-        <Card className="p-6 border">
-          <h3 className="font-semibold text-lg mb-6">Данные для развертывания</h3>
-          <form onSubmit={handleDeploy} className="space-y-6">
-            {/* Supabase Section */}
-            <div className="space-y-4">
-              <h4 className="font-medium text-sm text-muted-foreground uppercase tracking-wider">Supabase</h4>
-
-              <div>
-                <Label className="text-sm font-medium">Project URL *</Label>
-                <Input
-                  placeholder="https://xxxxx.supabase.co"
-                  value={formData.supabaseProjectUrl}
-                  onChange={(e) => setFormData({ ...formData, supabaseProjectUrl: e.target.value })}
-                  className="mt-2"
-                  required
-                />
-              </div>
-
-              <div>
-                <Label className="text-sm font-medium">DB Password *</Label>
-                <Input
-                  type="password"
-                  placeholder="Database password"
-                  value={formData.supabaseDbPassword}
-                  onChange={(e) => setFormData({ ...formData, supabaseDbPassword: e.target.value })}
-                  className="mt-2"
-                  required
-                />
-              </div>
-
-              <div>
-                <Label className="text-sm font-medium">Pooler Host (опционально)</Label>
-                <Input
-                  placeholder="aws-0-us-west-1.pooler.supabase.com"
-                  value={formData.supabasePoolerHost}
-                  onChange={(e) => setFormData({ ...formData, supabasePoolerHost: e.target.value })}
-                  className="mt-2"
-                />
-              </div>
-            </div>
-
-            {/* Vercel Section */}
-            <div className="space-y-4 pt-4 border-t">
-              <h4 className="font-medium text-sm text-muted-foreground uppercase tracking-wider">Vercel</h4>
-
-              <div>
-                <Label className="text-sm font-medium">Access Token *</Label>
-                <Input
-                  type="password"
-                  placeholder="vercel_xxxxxx"
-                  value={formData.vercelToken}
-                  onChange={(e) => setFormData({ ...formData, vercelToken: e.target.value })}
-                  className="mt-2"
-                  required
-                />
-              </div>
-
-              <div>
-                <Label className="text-sm font-medium">Team ID (опционально)</Label>
-                <Input
-                  placeholder="team_xxxxx"
-                  value={formData.vercelTeamId}
-                  onChange={(e) => setFormData({ ...formData, vercelTeamId: e.target.value })}
-                  className="mt-2"
-                />
-              </div>
-            </div>
-
-            {/* Actions */}
-            <div className="flex gap-3 pt-6 border-t">
-              <Button type="submit" disabled={deploying} className="flex-1">
-                {deploying ? (
-                  <>
-                    <Loader2 className="w-4 h-4 animate-spin mr-2" />
-                    Развертывание...
-                  </>
-                ) : (
-                  "Развернуть приложение"
-                )}
-              </Button>
-            </div>
-          </form>
+        <Card className="p-6 border space-y-4">
+          <div>
+            <h3 className="font-semibold text-lg mb-2">Deploy Application</h3>
+            <p className="text-sm text-muted-foreground">
+              Make sure you have added Vercel and Supabase accounts in the <strong>Accounts</strong> section. 
+              Each account can host up to 3 projects.
+            </p>
+          </div>
+          <Button onClick={handleDeploy} disabled={deploying} className="w-full" size="lg">
+            {deploying ? (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin mr-2" />
+                Deploying...
+              </>
+            ) : (
+              "Deploy with Auto-Accounts"
+            )}
+          </Button>
         </Card>
       ) : (
         /* Deployed State - Show redeploy and delete buttons */

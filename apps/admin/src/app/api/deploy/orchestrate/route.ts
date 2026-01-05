@@ -10,6 +10,7 @@ import { Octokit } from '@octokit/rest';
 import { getAvailableVercelAccount, getAvailableSupabaseAccount, incrementVercelProjectCount, incrementSupabaseProjectCount, createDeploymentMapping } from '@/lib/accounts';
 import { generateSlug } from '@/lib/slug-utils';
 import { generateDemoAdminCredentials } from '@/lib/credentials';
+import { createSupabaseProject, waitForProjectReady } from '@/lib/supabase-management';
 
 const VERCEL_TOKEN = process.env.VERCEL_TOKEN;
 const VERCEL_TEAM_ID = process.env.VERCEL_TEAM_ID;
@@ -31,35 +32,13 @@ export async function POST(request: NextRequest) {
     }
 
     const body = await request.json();
-    const { companyId, supabaseProjectUrl, supabaseDbPassword, supabasePoolerHost, vercelToken, vercelTeamId, useAutoAccounts } = body;
+    const { companyId, supabaseProjectUrl: manualSupabaseUrl, supabaseDbPassword: manualDbPassword, supabasePoolerHost, vercelToken, vercelTeamId, useAutoAccounts = true } = body;
 
     if (!companyId) {
       return NextResponse.json(
         { error: 'Company ID is required' },
         { status: 400 }
       );
-    }
-
-    // Check if using auto accounts or manual credentials
-    if (useAutoAccounts) {
-      // Find available accounts
-      const vercelAcc = await getAvailableVercelAccount();
-      const supabaseAcc = await getAvailableSupabaseAccount();
-      
-      if (!vercelAcc || !supabaseAcc) {
-        return NextResponse.json(
-          { error: 'No available Vercel or Supabase accounts. Please add more accounts in the admin panel.' },
-          { status: 400 }
-        );
-      }
-    } else {
-      // Manual mode requires credentials
-      if (!supabaseProjectUrl || !supabaseDbPassword) {
-        return NextResponse.json(
-          { error: 'Supabase Project URL and DB password are required' },
-          { status: 400 }
-        );
-      }
     }
 
     if (!ENCRYPTION_SECRET_KEY) {
@@ -95,6 +74,67 @@ export async function POST(request: NextRequest) {
 
     try {
       logs.push(`[${new Date().toISOString()}] Starting deployment for ${company.name}`);
+
+      // Check if using auto accounts or manual credentials
+      let vercelAcc: any = null;
+      let supabaseAcc: any = null;
+      let supabaseProjectUrl = manualSupabaseUrl;
+      let supabaseDbPassword = manualDbPassword;
+
+      if (useAutoAccounts) {
+        // Find available accounts
+        const mapping = await prisma.deploymentMapping.findUnique({
+          where: { companyId },
+          include: { vercelAccount: true, supabaseAccount: true },
+        });
+
+        if (mapping && mapping.vercelAccount && mapping.supabaseAccount) {
+          vercelAcc = mapping.vercelAccount;
+          supabaseAcc = mapping.supabaseAccount;
+          logs.push(`Using existing deployment mapping: Vercel (${vercelAcc.email}), Supabase (${supabaseAcc.email})`);
+        } else {
+          vercelAcc = await getAvailableVercelAccount();
+          supabaseAcc = await getAvailableSupabaseAccount();
+
+          if (!vercelAcc || !supabaseAcc) {
+            return NextResponse.json(
+              { error: 'No available Vercel or Supabase accounts. Please add more accounts in the admin panel.' },
+              { status: 400 }
+            );
+          }
+          logs.push(`Selected new accounts: Vercel (${vercelAcc.email}), Supabase (${supabaseAcc.email})`);
+        }
+
+        // If company doesn't have supabase project yet, create one
+        if (!company.supabaseProjectUrl) {
+          logs.push('Creating new Supabase project via Management API...');
+          const projectName = `tenant_${company.slug}`;
+          const supabaseProjectInfo = await createSupabaseProject({
+            token: supabaseAcc.token,
+            organizationId: supabaseAcc.organizationId,
+            name: projectName,
+            region: process.env.SUPABASE_REGION || 'eu-central-1',
+          });
+
+          logs.push(`✅ Supabase project created: ${supabaseProjectInfo.ref}`);
+
+          // Wait for project to be ready
+          logs.push('Waiting for project to become active...');
+          await waitForProjectReady(supabaseAcc.token, supabaseProjectInfo.ref);
+          logs.push(`✅ Project is ready: ${supabaseProjectInfo.projectUrl}`);
+
+          supabaseProjectUrl = supabaseProjectInfo.projectUrl;
+          supabaseDbPassword = supabaseProjectInfo.dbPassword;
+        }
+      } else {
+        // Manual mode requires credentials
+        if (!manualSupabaseUrl || !manualDbPassword) {
+          return NextResponse.json(
+            { error: 'Supabase Project URL and DB password are required' },
+            { status: 400 }
+          );
+        }
+      }
 
       // Step 1: Validate Supabase credentials
       logs.push('Validating Supabase credentials...');
@@ -403,6 +443,21 @@ export async function POST(request: NextRequest) {
       });
 
       logs.push(`✅ Deployment status updated`);
+
+      // Step 6.5: Create deployment mapping and increment counters if using auto accounts
+      if (useAutoAccounts && vercelAcc && supabaseAcc) {
+        const existingMapping = await prisma.deploymentMapping.findUnique({
+          where: { companyId },
+        });
+        
+        if (!existingMapping) {
+          // New mapping - create it and increment counters
+          await createDeploymentMapping(companyId, vercelAcc.id, supabaseAcc.id);
+          await incrementVercelProjectCount(vercelAcc.id);
+          await incrementSupabaseProjectCount(supabaseAcc.id);
+          logs.push(`✅ Deployment mapping created and counters incremented`);
+        }
+      }
 
       // Step 7: Send welcome email
       logs.push('Sending welcome email...');

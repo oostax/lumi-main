@@ -13,7 +13,6 @@ import { formatDateTime } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { prisma } from "@/lib/prisma";
 import { CompanyActions } from "./CompanyActions";
-import { DeploymentStatusMonitor } from "@/components/deployment-status-monitor";
 
 async function getCompany(id: string) {
   try {
@@ -232,7 +231,29 @@ export default async function CompanyDetailsPage({
               <CardTitle className="text-lg">Развертывание</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4 pt-0">
-              <DeploymentStatusMonitor companyId={company.id} pollingInterval={5000} />
+              <div className="p-3 bg-muted rounded-lg text-sm">
+                {company.deploymentStatus === "DEPLOYED" ? (
+                  <div className="space-y-1">
+                    <div className="font-medium text-green-600">Приложение развернуто</div>
+                    {company.instanceUrl && (
+                      <a
+                        href={company.instanceUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="text-xs text-primary hover:underline break-all"
+                      >
+                        {company.instanceUrl}
+                      </a>
+                    )}
+                  </div>
+                ) : company.deploymentStatus === "DEPLOYING" ? (
+                  <div className="font-medium text-blue-600">Развертывание в процессе…</div>
+                ) : company.deploymentStatus === "FAILED" ? (
+                  <div className="font-medium text-red-600">Ошибка развертывания</div>
+                ) : (
+                  <div className="text-muted-foreground">Приложение еще не развернуто</div>
+                )}
+              </div>
               <Link href={`/companies/${company.id}/deployment`} className="block">
                 <Button className="w-full">Управлять</Button>
               </Link>
