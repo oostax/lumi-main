@@ -407,13 +407,22 @@ export class VercelAPI {
    * Проверяет статус деплоя
    */
   async checkDeploymentStatus(deploymentId: string): Promise<{
-    state: VercelDeployment['state'];
+    state: VercelDeployment['state'] | string;
     url?: string;
     readyAt?: number;
   }> {
-    const deployment = await this.getDeployment(deploymentId);
+    const deployment: any = await this.getDeployment(deploymentId);
+    // Vercel v13 deployments API в некоторых ответах использует поле
+    // `readyState` вместо `state`. Поддерживаем оба варианта.
+    const state: string =
+      typeof deployment.readyState === 'string'
+        ? deployment.readyState
+        : typeof deployment.state === 'string'
+          ? deployment.state
+          : 'UNKNOWN';
+
     return {
-      state: deployment.state,
+      state,
       url: deployment.url,
       readyAt: deployment.readyAt,
     };
@@ -435,7 +444,7 @@ export async function waitForDeploymentReady(params: {
   url?: string;
   readyAt?: number;
   timedOut: boolean;
-}> {
+  }> {
   const { api, projectId } = params;
   // Важно держаться ниже 300 секунд лимита Vercel для API-роутов,
   // поэтому по умолчанию ждём не более ~4 минут. При необходимости
@@ -446,7 +455,7 @@ export async function waitForDeploymentReady(params: {
 
   const start = Date.now();
   let deploymentId = params.deploymentId;
-  let lastState: VercelDeployment['state'] = 'QUEUED';
+  let lastState: VercelDeployment['state'] | string = 'QUEUED';
   let lastUrl: string | undefined;
   let lastReadyAt: number | undefined;
 
@@ -478,7 +487,7 @@ export async function waitForDeploymentReady(params: {
     }
 
     const status = await api.checkDeploymentStatus(deploymentId);
-    lastState = status.state;
+    lastState = status.state as any;
     lastUrl = status.url;
     lastReadyAt = status.readyAt;
 
@@ -496,7 +505,7 @@ export async function waitForDeploymentReady(params: {
   }
 
   return {
-    state: lastState,
+    state: lastState as any,
     deploymentId,
     url: lastUrl,
     readyAt: lastReadyAt,
