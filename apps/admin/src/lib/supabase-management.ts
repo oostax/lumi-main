@@ -119,8 +119,17 @@ export async function listOrganizations(
     throw new Error(`Failed to list organizations: ${response.status}`);
   }
 
-  const data = (await response.json()) as { organizations: SupabaseOrganization[] };
-  return data.organizations || [];
+  const data = (await response.json()) as any;
+
+  // New Management API returns an array of organizations, older examples used { organizations: [...] }
+  if (Array.isArray(data)) {
+    return data as SupabaseOrganization[];
+  }
+  if (data && Array.isArray(data.organizations)) {
+    return data.organizations as SupabaseOrganization[];
+  }
+
+  return [];
 }
 
 /**
