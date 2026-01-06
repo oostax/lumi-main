@@ -34,11 +34,13 @@ NEXTAUTH_URL="http://localhost:3001"
 
 # Vercel API
 VERCEL_TOKEN="your-vercel-token"
-VERCEL_TEAM_ID="your-team-id"
+VERCEL_TEAM_ID="your-team-id"  # опционально, если используете Vercel Team
 
-# Database Provider (Neon/Supabase)
-DB_PROVIDER="neon"
-NEON_API_KEY="your-neon-api-key"
+# Supabase (PostgreSQL for admin + tenants)
+SUPABASE_URL="https://xxxxx.supabase.co"
+SUPABASE_ANON_KEY="public-anon-key"
+SUPABASE_SERVICE_KEY="service-role-key"
+SUPABASE_REGION="eu-central-1"
 ```
 
 ### 3. Настройка базы данных
@@ -158,11 +160,11 @@ model Company {
 
 Когда создается новая компания, система автоматически:
 
-1. **Создает базу данных** (через Neon или Supabase API)
-2. **Применяет миграции** к новой БД
-3. **Создает проект на Vercel** с переменными окружения
-4. **Деплоит salon_app** на subdomain {slug}.salonapp.ru
-5. **Создает admin пользователя** с временным паролем
+1. **Создает отдельный Supabase-проект и schema_<>** через Supabase Management API
+2. **Применяет Prisma schema** к tenant-БД (через `prisma db push` во время билда салонного приложения)
+3. **Создает проект на Vercel** с нужными переменными окружения
+4. **Деплоит salon_app** на домен вида {slug}.vercel.app
+5. **Создает demo admin-доступы** для входа в салон
 6. **Отправляет email** админу компании с доступами
 
 ## 📊 Статусы

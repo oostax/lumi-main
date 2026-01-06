@@ -1,4 +1,4 @@
-# Setup Guide - GitHub, Vercel, Neon
+# Setup Guide - GitHub, Vercel, Supabase
 
 Полная пошаговая инструкция для развертывания Lumi SaaS.
 
@@ -6,12 +6,12 @@
 
 ```
 GitHub (oostax/lumi-main)
-  ├─ apps/admin (Vercel деплой)
-  └─ apps/salon (Vercel деплой x N тенантов)
+  ├─ apps/admin  (Vercel деплой, общая админка)
+  └─ apps/salon  (Vercel деплой x N тенантов)
 
-Databases (Neon)
-  ├─ lumi_admin (Shared, для админки)
-  └─ tenant_* (Per-tenant, для каждого салона)
+Databases (Supabase → PostgreSQL)
+  ├─ lumi-admin project   (общая БД админки)
+  └─ tenant-* projects    (отдельный Supabase-проект и schema_<> для каждой компании)
 ```
 
 ## Шаг 1: GitHub Setup (5 мин)
@@ -193,16 +193,18 @@ pnpm dev
 ### Admin (.env)
 
 ```env
-# DATABASE
-DATABASE_URL=postgresql://username:password@host:5432/lumi_admin
+# DATABASE (Supabase project for admin panel)
+DATABASE_URL=postgresql://username:password@host:5432/postgres
 
 # AUTH
 NEXTAUTH_SECRET=<generate-with-openssl>
 NEXTAUTH_URL=http://localhost:3001
 
-# NEON (for creating tenant databases)
-NEON_API_KEY=neon_xxxxx
-NEON_PROJECT_ID=project-id
+# SUPABASE (for creating tenant projects)
+SUPABASE_URL=https://xxxxx.supabase.co
+SUPABASE_ANON_KEY=eyJxxxxx
+SUPABASE_SERVICE_KEY=eyJxxxxx
+SUPABASE_REGION=eu-central-1
 
 # VERCEL (for deploying salons)
 VERCEL_TOKEN=vercel_xxxxx
@@ -261,7 +263,7 @@ pnpm db:seed                # Seed data
 ### "DATABASE_URL not set"
 ```bash
 # Убедиться что .env файл существует в apps/admin и apps/salon
-# Убедиться что DATABASE_URL скопирована из Neon
+# Убедиться что DATABASE_URL скопирована из Supabase (Connection string → URI)
 ```
 
 ### "Port 3000 already in use"
@@ -290,10 +292,10 @@ pnpm install
 ## Next Steps
 
 1. ✅ GitHub репозиторий создан и запушен
-2. ✅ Neon databases созданы
+2. ✅ Supabase проекты созданы (админка + первый tenant)
 3. ✅ Vercel проекты созданы
 4. ⏭ Создать первого заказчика через админку
-5. ⏭ Развернуть его салон на отдельный Vercel проект
+5. ⏭ Развернуть его салон/клинику на отдельный Vercel проект
 6. ⏭ Тестирование и обратная связь
 
 ## Support

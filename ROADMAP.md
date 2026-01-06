@@ -5,7 +5,7 @@
 ### Admin Panel Foundation
 - [x] Базовая структура админки (Next.js, Prisma, NextAuth)
 - [x] Управление компаниями (CRUD)
-- [x] Система деплоя на Neon + Vercel
+- [x] Система деплоя на Supabase + Vercel
 - [ ] Кастомная админка для первого заказчика
 - [ ] Email отправка (приветственные письма)
 - [ ] Базовый dashboard
@@ -21,7 +21,7 @@
 - [ ] GitHub репозиторий настроен
 - [ ] Vercel деплой админки (prod)
 - [ ] Vercel деплой первого салона (demo)
-- [ ] Neon databases для admin + первого тенанта
+- [ ] Supabase проекты/БД для admin + первого тенанта
 - [ ] Branch protection + CI/CD
 - [ ] GitHub Actions для тестов (опционально)
 
@@ -177,7 +177,7 @@ Backend:
 - Prisma ORM
 
 Database:
-- PostgreSQL (Neon)
+- PostgreSQL (Supabase)
 - Redis (optional, for caching)
 
 Deployment:
@@ -186,7 +186,7 @@ Deployment:
 - GitHub Actions (CI/CD optional)
 
 External Services:
-- Neon (databases)
+- Supabase (PostgreSQL + Management API)
 - Vercel (hosting)
 - SMTP (email)
 - Telegram Bot API (notifications)
