@@ -173,6 +173,46 @@ export class VercelAPI {
   }
 
   /**
+   * Получает production URL проекта из его конфигурации
+   * Пытается извлечь productionUrl из targets или из последнего deployment
+   */
+  async getProjectProductionUrl(projectId: string): Promise<string | undefined> {
+    try {
+      const project = await this.getProject(projectId);
+      
+      // Проверяем наличие productionUrl в объекте проекта
+      if ((project as any).productionUrl) {
+        return (project as any).productionUrl;
+      }
+      
+      // Если есть targets, проверяем первый target с productionUrl
+      if ((project as any).targets && Array.isArray((project as any).targets)) {
+        const targetWithUrl = (project as any).targets.find(
+          (t: any) => t.productionUrl
+        );
+        if (targetWithUrl) {
+          return targetWithUrl.productionUrl;
+        }
+      }
+      
+      // Fallback: получаем последний production deployment
+      const deployments = await this.getDeployments(projectId, {
+        limit: 1,
+        target: 'production',
+      });
+      
+      if (deployments.length > 0) {
+        return deployments[0].url;
+      }
+      
+      return undefined;
+    } catch (err) {
+      console.error('Failed to get project production URL:', err);
+      return undefined;
+    }
+  }
+
+  /**
    * Добавляет переменную окружения в проект
    */
   async addEnvironmentVariable(

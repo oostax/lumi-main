@@ -446,6 +446,19 @@ export async function POST(request: NextRequest) {
               } else if (existingProject.name) {
                 projectMainHost = `${existingProject.name}.vercel.app`;
               }
+              
+              // Fallback: try to get production URL from project if alias is not available
+              if (!projectMainHost) {
+                const productionUrl = await vercelAPI.getProjectProductionUrl(projectId);
+                if (productionUrl) {
+                  projectMainHost = productionUrl;
+                  pushDeploymentLog(
+                    logs,
+                    `✅ Resolved project production URL: ${projectMainHost}`,
+                    deploymentId
+                  );
+                }
+              }
             } catch (projectInfoError) {
               pushDeploymentLog(
                 logs,

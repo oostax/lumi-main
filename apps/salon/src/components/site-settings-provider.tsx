@@ -99,8 +99,17 @@ export function SiteSettingsProvider({
 }: {
   children: React.ReactNode
 }) {
-  // Инициализируем с дефолтными значениями сразу
-  const [settings, setSettings] = useState<SiteSettings>(defaultSettings)
+  // Инициализируем с дефолтными значениями, с приоритетом для COMPANY_INDUSTRY env
+  const getInitialSettings = (): SiteSettings => {
+    const settings = { ...defaultSettings };
+    // Проверяем если COMPANY_INDUSTRY был инъецирован в window (из layout.tsx)
+    if (typeof window !== 'undefined' && (window as any).__COMPANY_INDUSTRY__) {
+      settings.industry = (window as any).__COMPANY_INDUSTRY__;
+    }
+    return settings;
+  };
+  
+  const [settings, setSettings] = useState<SiteSettings>(getInitialSettings())
   const [isLoaded, setIsLoaded] = useState(true) // Начинаем с значения true для избежания задержек
   const [error, setError] = useState<Error | null>(null)
   
@@ -170,6 +179,11 @@ export function SiteSettingsProvider({
           ...data,
           ...financialSettings // Приоритет данных организации из финансовых настроек
         };
+        
+        // Проверяем если COMPANY_INDUSTRY был установлен из environment (он имеет приоритет)
+        if (typeof window !== 'undefined' && (window as any).__COMPANY_INDUSTRY__) {
+          mergedSettings.industry = (window as any).__COMPANY_INDUSTRY__;
+        }
         
         // Обновляем состояние
         setSettings(mergedSettings);

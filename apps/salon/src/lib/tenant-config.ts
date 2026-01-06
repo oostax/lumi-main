@@ -92,9 +92,23 @@ export function deriveTenantConfigFromSiteSettings(
 
 /**
  * Возвращает конфигурацию тенанта, объединяя дефолты и данные настроек сайта.
+ * От полагается, что COMPANY_INDUSTRY env (если установлен) имеет приоритет над API данными.
  */
 export function getTenantConfig(settings: SiteSettings | null): TenantConfig {
-  return deriveTenantConfigFromSiteSettings(settings);
+  const cfg = deriveTenantConfigFromSiteSettings(settings);
+  
+  // Поверяем если COMPANY_INDUSTRY был инъецирован ис окружения (layout.tsx)
+  if (typeof window !== 'undefined') {
+    const envIndustry = (window as any).__COMPANY_INDUSTRY__;
+    if (envIndustry) {
+      const rawIndustry = envIndustry.toUpperCase();
+      if (["GENERAL", "BEAUTY", "MEDICINE", "FITNESS", "EDUCATION", "SERVICES"].includes(rawIndustry)) {
+        cfg.industry = rawIndustry as TenantIndustry;
+      }
+    }
+  }
+  
+  return cfg;
 }
 
 /**
