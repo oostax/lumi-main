@@ -96,7 +96,12 @@ export async function GET(request: NextRequest) {
           await appendDeploymentLog(job.id, line);
 
           if (status.state === 'READY') {
-            const deploymentUrl = status.url ? `https://${status.url}` : company.vercelDeploymentUrl;
+            // Предпочитаем уже сохранённый человекочитаемый URL (alias проекта)
+            // и только если его нет — используем фактический deployment URL.
+            const deploymentUrl =
+              company.instanceUrl ||
+              company.vercelDeploymentUrl ||
+              (status.url ? `https://${status.url}` : undefined);
 
             await prisma.company.update({
               where: { id: company.id },

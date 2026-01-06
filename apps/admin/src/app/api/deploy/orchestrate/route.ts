@@ -300,7 +300,9 @@ export async function POST(request: NextRequest) {
         throw new Error('Vercel token is required for deployment. Заполните Vercel Access Token в мастере развертывания.');
       }
 
-      // Если есть токен Vercel — по умолчанию считаем, что URL будет на Vercel
+      // Человекочитаемый URL инстанса, который будем показывать в админке и письмах.
+      // По умолчанию ориентируемся на slug компании, но позже постараемся заменить
+      // его на основной домен проекта с Vercel (alias), если он есть.
       let deploymentUrl = `https://${company.slug}.vercel.app`;
 
       let vercelProjectIdToStore = company.vercelProjectId;
@@ -324,6 +326,8 @@ export async function POST(request: NextRequest) {
           const repoBranch = process.env.SALON_REPO_BRANCH || 'main';
           const repoRoot = process.env.SALON_REPO_ROOT ?? 'apps/salon'; // monorepo root for salon
           let uploadFallback = false;
+          // Основной домен проекта на Vercel (alias или <projectName>.vercel.app)
+          let projectMainHost: string | null = null;
 
           if (!projectId) {
             pushDeploymentLog(
@@ -363,6 +367,12 @@ export async function POST(request: NextRequest) {
               const project = await vercelAPI.createProject(projectConfig);
               projectId = project.id;
               vercelProjectIdToStore = projectId;
+              // Основной домен проекта: alias[0] или <name>.vercel.app
+              if (Array.isArray((project as any).alias) && (project as any).alias.length > 0) {
+                projectMainHost = (project as any).alias[0] as string;
+              } else if (project.name) {
+                projectMainHost = `${project.name}.vercel.app`;
+              }
               pushDeploymentLog(
                 logs,
                 `✅ Vercel project created: ${projectId}`,
@@ -386,6 +396,11 @@ export async function POST(request: NextRequest) {
                 projectId = fallbackProject.id;
                 vercelProjectIdToStore = projectId;
                 uploadFallback = true;
+                if (Array.isArray((fallbackProject as any).alias) && (fallbackProject as any).alias.length > 0) {
+                  projectMainHost = (fallbackProject as any).alias[0] as string;
+                } else if (fallbackProject.name) {
+                  projectMainHost = `${fallbackProject.name}.vercel.app`;
+                }
                 pushDeploymentLog(
                   logs,
                   `✅ Project created without git link: ${projectId}`,
@@ -421,6 +436,35 @@ export async function POST(request: NextRequest) {
               `Using existing Vercel project: ${projectId}`,
               deploymentId
             );
+            try {
+              const existingProject = await vercelAPI.getProject(projectId);
+              if (
+                Array.isArray(existingProject.alias) &&
+                existingProject.alias.length > 0
+              ) {
+                projectMainHost = existingProject.alias[0];
+              } else if (existingProject.name) {
+                projectMainHost = `${existingProject.name}.vercel.app`;
+              }
+            } catch (projectInfoError) {
+              pushDeploymentLog(
+                logs,
+                `⚠️ Failed to resolve primary Vercel domain, falling back to deployment URL: ${
+                  projectInfoError instanceof Error
+                    ? projectInfoError.message
+                    : String(projectInfoError)
+                }`,
+                deploymentId
+              );
+            }
+          }
+
+          // Если нам удалось вычислить основной домен проекта — используем его
+          // как человекочитаемый URL инстанса (а не одноразовый deployment URL).
+          if (projectMainHost) {
+            deploymentUrl = projectMainHost.startsWith('http')
+              ? projectMainHost
+              : `https://${projectMainHost}`;
           }
 
           // Configure environment variables
@@ -532,8 +576,12 @@ export async function POST(request: NextRequest) {
           });
 
           if (deployments.length > 0) {
-            deploymentUrl = `https://${deployments[0].url}`;
+            const latestDeploymentHost = deployments[0].url;
             vercelDeploymentIdForStatus = deployments[0].uid;
+            // Если мы ещё не знаем основной домен проекта, используем URL последнего деплоя.
+            if (!projectMainHost) {
+              deploymentUrl = `https://${latestDeploymentHost}`;
+            }
             pushDeploymentLog(
               logs,
               `✅ Vercel deployment URL: ${deploymentUrl}`,
@@ -541,11 +589,6 @@ export async function POST(request: NextRequest) {
             );
           } else if (uploadFallback) {
             // Do upload-based deploy (no git link)
-            pushDeploymentLog(
-              logs,
-              'No deployments found; creating upload deployment (no Git link)...',
-              deploymentId
-            );
             const uploadResult = await createUploadDeployment({
               vercelToken: vercelTokenToUse,
               vercelTeamId: vercelTeamIdToUse,
@@ -555,8 +598,10 @@ export async function POST(request: NextRequest) {
               repoBranch,
               repoRoot,
             });
-            deploymentUrl = `https://${uploadResult.url}`;
             vercelDeploymentIdForStatus = uploadResult.uid;
+            if (!projectMainHost) {
+              deploymentUrl = `https://${uploadResult.url}`;
+            }
             pushDeploymentLog(
               logs,
               `✅ Upload deployment created: ${deploymentUrl}`,
