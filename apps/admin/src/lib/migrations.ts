@@ -29,8 +29,9 @@ export async function executeMigrations(
       DATABASE_URL: databaseUrl,
     };
 
-    // Run prisma migrate deploy
-    const migrationProcess = spawn('npx', ['prisma', 'migrate', 'deploy', '--schema', schemaPath], {
+    // Run prisma migrate deploy using local node_modules to avoid npm registry issues
+    const prismaBinary = path.join(process.cwd(), 'node_modules', '.bin', 'prisma');
+    const migrationProcess = spawn('node', [prismaBinary, 'migrate', 'deploy', '--schema', schemaPath], {
       env,
       cwd: process.cwd(),
     });
@@ -90,7 +91,8 @@ export async function generatePrismaClient(
   const logs: string[] = [];
 
   return new Promise((resolve) => {
-    const generateProcess = spawn('npx', ['prisma', 'generate', '--schema', schemaPath], {
+    const prismaBinary = path.join(process.cwd(), 'node_modules', '.bin', 'prisma');
+    const generateProcess = spawn('node', [prismaBinary, 'generate', '--schema', schemaPath], {
       env: process.env,
       cwd: process.cwd(),
     });
