@@ -21,6 +21,7 @@ import { authLogger as logger } from "@/lib/logger";
 import { useSiteSettings } from "@/components/site-settings-provider";
 import { EditModeToggle } from "./inline-editor";
 import { getTenantConfig, isModuleEnabled } from "@/lib/tenant-config";
+import { getIndustryConfig } from "@/lib/industry-config";
 
 // Константа для проверки флага выхода из localStorage
 const LOGOUT_TIMESTAMP_KEY = "telegram_logout_timestamp";
@@ -47,6 +48,7 @@ export function Header() {
   const { settings } = useSiteSettings();
   const tenantConfig = getTenantConfig(settings);
   const inventoryEnabled = isModuleEnabled(tenantConfig, "inventory");
+  const industryConfig = getIndustryConfig(tenantConfig.industry);
 
   // Функция для проверки статуса выхода
   function checkLogoutStatus(): boolean {
@@ -164,14 +166,14 @@ export function Header() {
                       className="text-base font-medium transition-colors hover:text-primary"
                       onClick={handleNavigate}
                     >
-                      Главная
+                      {industryConfig.terminology.client === 'пациент' ? 'Главная' : 'Главная'}
                     </NavLink>
                     <NavLink 
                       href="/services" 
                       className="text-base font-medium transition-colors hover:text-primary"
                       onClick={handleNavigate}
                     >
-                      Услуги
+                      {industryConfig.terminology.services.charAt(0).toUpperCase() + industryConfig.terminology.services.slice(1)}
                     </NavLink>
                     {inventoryEnabled && (
                       <NavLink 
@@ -187,14 +189,14 @@ export function Header() {
                       className="text-base font-medium transition-colors hover:text-primary"
                       onClick={handleNavigate}
                     >
-                      Мастера
+                      {industryConfig.terminology.specialists.charAt(0).toUpperCase() + industryConfig.terminology.specialists.slice(1)}
                     </NavLink>
                     <NavLink 
                       href="/salons" 
                       className="text-base font-medium transition-colors hover:text-primary"
                       onClick={handleNavigate}
                     >
-                      Салоны
+                      {industryConfig.terminology.locations.charAt(0).toUpperCase() + industryConfig.terminology.locations.slice(1)}
                     </NavLink>
                   </nav>
                 </SheetContent>
@@ -207,7 +209,7 @@ export function Header() {
               Главная
             </NavLink>
             <NavLink href="/services" className="text-sm font-medium transition-colors hover:text-primary">
-              Услуги
+              {industryConfig.terminology.services.charAt(0).toUpperCase() + industryConfig.terminology.services.slice(1)}
             </NavLink>
             {inventoryEnabled && (
               <NavLink href="/dashboard/inventory" className="text-sm font-medium transition-colors hover:text-primary">
@@ -215,10 +217,10 @@ export function Header() {
               </NavLink>
             )}
             <NavLink href="/stylists" className="text-sm font-medium transition-colors hover:text-primary">
-              Мастера
+              {industryConfig.terminology.specialists.charAt(0).toUpperCase() + industryConfig.terminology.specialists.slice(1)}
             </NavLink>
             <NavLink href="/salons" className="text-sm font-medium transition-colors hover:text-primary">
-              Салоны
+              {industryConfig.terminology.locations.charAt(0).toUpperCase() + industryConfig.terminology.locations.slice(1)}
             </NavLink>
           </nav>
         </div>

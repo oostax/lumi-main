@@ -34,6 +34,7 @@ import { useTheme } from "next-themes";
 import { HowItWorks } from "@/components/how-it-works";
 import { AuroraBackground } from "@/components/ui/aurora-background";
 import { getTenantConfig } from "@/lib/tenant-config";
+import { getIndustryConfig } from "@/lib/industry-config";
 
 // Интерфейс для категорий услуг
 interface ServiceCategory {
@@ -215,6 +216,9 @@ function MedicineLanding({
   subtitle: string;
   templateKey: string;
 }) {
+  const medicineConfig = getIndustryConfig("MEDICINE");
+  const terminology = medicineConfig.terminology;
+  
   return (
     <main className="flex-1 relative bg-slate-950 text-slate-50">
       <section className="relative overflow-hidden py-20 md:py-28">
@@ -228,7 +232,7 @@ function MedicineLanding({
           minSize={0.5}
           maxSize={1.5}
         />
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(56,189,248,0.15),transparent_60%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(56,189,248,0.15),transparent_60%)]"></div>
 
         <div className="relative z-10 max-w-6xl mx-auto px-4 md:px-8 grid md:grid-cols-[3fr,2fr] gap-12 items-center">
           <div className="space-y-8">
@@ -246,16 +250,16 @@ function MedicineLanding({
               <GlowCard className="bg-slate-900/60 border-cyan-500/30">
                 <p className="text-xs text-slate-400">Среднее время записи</p>
                 <p className="mt-2 text-2xl font-semibold text-cyan-300">30 сек</p>
-                <p className="mt-1 text-xs text-slate-500">из любой точки: сайт, Telegram, колл‑центр</p>
+                <p className="mt-1 text-xs text-slate-500">из любой точки: сайт, Telegram, колл-центр</p>
               </GlowCard>
               <GlowCard className="bg-slate-900/60 border-emerald-500/30">
                 <p className="text-xs text-slate-400">Контроль расписания</p>
                 <p className="mt-2 text-2xl font-semibold text-emerald-300">100%</p>
-                <p className="mt-1 text-xs text-slate-500">занятость врачей, кабинетов и оборудования</p>
+                <p className="mt-1 text-xs text-slate-500">занятость специалистов, кабинетов и оборудования</p>
               </GlowCard>
               <GlowCard className="bg-slate-900/60 border-indigo-500/30">
                 <p className="text-xs text-slate-400">Безопасность данных</p>
-                <p className="mt-2 text-2xl font-semibold text-indigo-300">HIPAA‑ready</p>
+                <p className="mt-2 text-2xl font-semibold text-indigo-300">HIPAA-ready</p>
                 <p className="mt-1 text-xs text-slate-500">логирование действий и гибкие роли доступа</p>
               </GlowCard>
             </div>
@@ -267,7 +271,7 @@ function MedicineLanding({
                 asChild
               >
                 <LinkWithLoading href="/booking">
-                  <CalendarIcon className="mr-2 h-5 w-5" /> Записать пациента
+                  <CalendarIcon className="mr-2 h-5 w-5" /> Записать {terminology.client}
                 </LinkWithLoading>
               </Button>
               <Button
@@ -277,7 +281,7 @@ function MedicineLanding({
                 asChild
               >
                 <LinkWithLoading href="/dashboard">
-                  <CreditCardIcon className="mr-2 h-5 w-5" /> Смотреть загрузку врачей
+                  <CreditCardIcon className="mr-2 h-5 w-5" /> Смотреть загрузку {terminology.specialists}
                 </LinkWithLoading>
               </Button>
             </div>
@@ -286,13 +290,13 @@ function MedicineLanding({
           <div className="space-y-4">
             <BentoGrid className="grid-cols-1 md:grid-cols-2 gap-4">
               <GlowCard className="col-span-1 bg-slate-900/70 border-slate-800">
-                <p className="text-xs text-slate-400 mb-2">Маршрут пациента</p>
+                <p className="text-xs text-slate-400 mb-2">Маршрут {terminology.client}а</p>
                 <p className="text-sm text-slate-300">
-                  От онлайн‑записи до повторного приёма: напоминания, статусы, анкеты и согласия в единой системе.
+                  От онлайн-записи до повторного приёма: напоминания, статусы, анкеты и согласия в единой системе.
                 </p>
               </GlowCard>
               <GlowCard className="col-span-1 bg-slate-900/70 border-slate-800">
-                <p className="text-xs text-slate-400 mb-2">Отделения и направления</p>
+                <p className="text-xs text-slate-400 mb-2">{terminology.locations.charAt(0).toUpperCase() + terminology.locations.slice(1)} и направления</p>
                 <p className="text-sm text-slate-300">
                   Хирургия, стоматология, диагностика, телемедицина — единая CRM на любую структуру клиники.
                 </p>
@@ -300,7 +304,7 @@ function MedicineLanding({
               <GlowCard className="col-span-2 bg-slate-900/80 border-slate-800">
                 <p className="text-xs text-slate-400 mb-2">Ключевые показатели</p>
                 <p className="text-sm text-slate-300">
-                  Загрузка врачей, выручка по направлениям, повторные визиты, NPS пациентов — всё доступно в один клик.
+                  Загрузка {terminology.specialists}, выручка по направлениям, повторные приёмы, NPS {terminology.clients} — всё доступно в один клик.
                 </p>
               </GlowCard>
             </BentoGrid>
