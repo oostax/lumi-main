@@ -25,15 +25,15 @@ export async function executeMigrations(
   
   try {
     // Create a connection pool to verify database is accessible
+    // Note: pg will parse sslmode from connectionString, but we explicitly
+    // configure SSL to allow self-signed certificates
     const pool = new Pool({
       connectionString: databaseUrl,
       // Set timeout to 30 seconds to avoid hanging
       connectionTimeoutMillis: 30000,
       statement_timeout: 30000,
-      // Allow self-signed certificates (Supabase uses them)
-      ssl: {
-        rejectUnauthorized: false,
-      },
+      // Allow self-signed certificates (Supabase uses them in pooler)
+      ssl: { rejectUnauthorized: false } as any,
     });
 
     try {
