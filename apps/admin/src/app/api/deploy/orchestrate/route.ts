@@ -12,6 +12,7 @@ import { generateSlug } from '@/lib/slug-utils';
 import { generateDemoAdminCredentials } from '@/lib/credentials';
 import { createSupabaseProject, waitForProjectReady } from '@/lib/supabase-management';
 import { createDeploymentJob, setJobStatus, setJobStep, appendDeploymentLog, pushDeploymentLog, setJobVercelInfo } from '@/lib/deployment-jobs';
+import { executeMigrations } from '@/lib/migrations';
 import { JobStatus } from '@/generated/client';
 
 const VERCEL_TOKEN = process.env.VERCEL_TOKEN;
@@ -246,17 +247,34 @@ export async function POST(request: NextRequest) {
         },
       });
 
-      // Step 3: Skip migrations - they will run on Vercel during salon build
+      // Step 3: Execute Prisma migrations on tenant database
+      await setJobStep(deploymentId, 'migrations', 'running');
       pushDeploymentLog(
         logs,
-        '⚠️ Skipping migrations - will be executed by Vercel during first deployment',
+        'Running Prisma migrations on tenant database...',
         deploymentId
       );
+      
+      const migrationResult = await executeMigrations(
+        databaseSetup.connectionString,
+        'apps/salon/prisma/schema.prisma'
+      );
+      
+      if (!migrationResult.success) {
+        throw new Error(`Failed to execute migrations: ${migrationResult.error}`);
+      }
+      
       pushDeploymentLog(
         logs,
-        'ℹ️ Salon app will run `prisma db push` or `prisma migrate deploy` in build step',
+        `✅ Prisma migrations executed successfully`,
         deploymentId
       );
+      
+      migrationResult.logs.forEach(log => {
+        pushDeploymentLog(logs, `  ${log}`, deploymentId);
+      });
+      
+      await setJobStep(deploymentId, 'migrations', 'done');
 
       // Step 4: Generate demo admin credentials for the tenant
       pushDeploymentLog(logs, 'Generating demo admin credentials...', deploymentId);
