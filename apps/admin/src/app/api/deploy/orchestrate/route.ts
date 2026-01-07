@@ -234,21 +234,8 @@ export async function POST(request: NextRequest) {
         `✅ Database schema created: ${databaseSetup.databaseName}`,
         deploymentId
       );
-      await setJobStep(deploymentId, 'db-setup', 'done');
-
-      // Update company with database info and credentials
-      await prisma.company.update({
-        where: { id: companyId },
-        data: {
-          databaseUrl: databaseSetup.connectionString,
-          supabaseProjectUrl: supabaseProjectUrl,
-          supabaseDbPassword: supabaseDbPassword,
-          deploymentStatus: 'DEPLOYING',
-        },
-      });
 
       // Step 3: Execute Prisma migrations on tenant database
-      await setJobStep(deploymentId, 'migrations', 'running');
       pushDeploymentLog(
         logs,
         'Running Prisma migrations on tenant database...',
@@ -274,7 +261,18 @@ export async function POST(request: NextRequest) {
         pushDeploymentLog(logs, `  ${log}`, deploymentId);
       });
       
-      await setJobStep(deploymentId, 'migrations', 'done');
+      await setJobStep(deploymentId, 'db-setup', 'done');
+
+      // Update company with database info and credentials
+      await prisma.company.update({
+        where: { id: companyId },
+        data: {
+          databaseUrl: databaseSetup.connectionString,
+          supabaseProjectUrl: supabaseProjectUrl,
+          supabaseDbPassword: supabaseDbPassword,
+          deploymentStatus: 'DEPLOYING',
+        },
+      });
 
       // Step 4: Generate demo admin credentials for the tenant
       pushDeploymentLog(logs, 'Generating demo admin credentials...', deploymentId);
@@ -318,13 +316,14 @@ export async function POST(request: NextRequest) {
         throw new Error('Vercel token is required for deployment. Заполните Vercel Access Token в мастере развертывания.');
       }
 
-      // Человекочитаемый URL инстанса, который будем показывать в админке и письмах.
-      // По умолчанию ориентируемся на slug компании, но позже постараемся заменить
-      // его на основной домен проекта с Vercel (alias), если он есть.
-      let deploymentUrl = `https://${company.slug}.vercel.app`;
-
       let vercelProjectIdToStore = company.vercelProjectId;
       let vercelDeploymentIdForStatus: string | undefined;
+      // Основной домен проекта на Vercel (alias или actual deployment host)
+      // Будет вычислен в процессе создания/получения проекта
+      let projectMainHost: string | null = null;
+      // Человекочитаемый URL инстанса, который будем показывать в админке и письмах.
+      // Инициализируем дефолтным, но потом заменим на реальный из Vercel
+      let deploymentUrl = `https://${company.slug}.vercel.app`;
       
       try {
         if (vercelTokenToUse) {
@@ -344,8 +343,6 @@ export async function POST(request: NextRequest) {
           const repoBranch = process.env.SALON_REPO_BRANCH || 'main';
           const repoRoot = process.env.SALON_REPO_ROOT ?? 'apps/salon'; // monorepo root for salon
           let uploadFallback = false;
-          // Основной домен проекта на Vercel (alias или <projectName>.vercel.app)
-          let projectMainHost: string | null = null;
 
           if (!projectId) {
             pushDeploymentLog(
@@ -515,13 +512,13 @@ export async function POST(request: NextRequest) {
             },
             {
               key: 'NEXTAUTH_URL',
-              value: `https://${company.slug}.vercel.app`,
+              value: deploymentUrl,
               type: 'encrypted' as const,
               target: ['production'] as const,
             },
             {
               key: 'NEXT_PUBLIC_APP_URL',
-              value: `https://${company.slug}.vercel.app`,
+              value: deploymentUrl,
               type: 'plain' as const,
               target: ['production', 'preview', 'development'] as const,
             },
