@@ -30,6 +30,10 @@ export async function executeMigrations(
       // Set timeout to 30 seconds to avoid hanging
       connectionTimeoutMillis: 30000,
       statement_timeout: 30000,
+      // Allow self-signed certificates (Supabase uses them)
+      ssl: {
+        rejectUnauthorized: false,
+      },
     });
 
     try {
