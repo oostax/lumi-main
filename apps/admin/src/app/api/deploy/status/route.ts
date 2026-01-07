@@ -96,12 +96,15 @@ export async function GET(request: NextRequest) {
           await appendDeploymentLog(job.id, line);
 
           if (status.state === 'READY') {
-            // Предпочитаем уже сохранённый человекочитаемый URL (alias проекта)
-            // и только если его нет — используем фактический deployment URL.
-            const deploymentUrl =
-              company.instanceUrl ||
-              company.vercelDeploymentUrl ||
-              (status.url ? `https://${status.url}` : undefined);
+            // Предпочитаем фактический URL последнего деплоя от Vercel.
+            // Если Vercel вернул url — используем его, игнорируя старые значения в БД.
+            // Это гарантирует, что мы всегда показываем реальный рабочий домен
+            // (например, salon-test-delta.vercel.app), а не устаревший slug-based URL.
+            const deploymentUrl = status.url
+              ? status.url.startsWith('http')
+                ? status.url
+                : `https://${status.url}`
+              : company.instanceUrl || company.vercelDeploymentUrl || undefined;
 
             await prisma.company.update({
               where: { id: company.id },

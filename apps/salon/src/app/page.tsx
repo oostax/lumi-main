@@ -206,7 +206,8 @@ function GenericLanding({
   );
 }
 
-// Шаблон для клиник / медицины: строгий, с акцентом на доверие и безопасность
+// Шаблон для клиник / медицины: титульная страница самой клиники
+// НЕ про CRM и платформу, а про конкретную медицинскую организацию
 function MedicineLanding({
   title,
   subtitle,
@@ -218,6 +219,8 @@ function MedicineLanding({
 }) {
   const medicineConfig = getIndustryConfig("MEDICINE");
   const terminology = medicineConfig.terminology;
+  const { settings } = useSiteSettings();
+  const clinicName = settings.projectName || title || "Ваша клиника";
   
   return (
     <main className="flex-1 relative bg-slate-950 text-slate-50">
@@ -237,30 +240,74 @@ function MedicineLanding({
         <div className="relative z-10 max-w-6xl mx-auto px-4 md:px-8 grid md:grid-cols-[3fr,2fr] gap-12 items-center">
           <div className="space-y-8">
             <span className="inline-flex items-center rounded-full border border-cyan-500/40 bg-cyan-500/10 px-4 py-1 text-xs font-medium uppercase tracking-wide text-cyan-200">
-              Премиальная платформа для клиник
+              <EditableContent component="site-settings" field="medicineBadgeText" fieldType="text">
+                {settings.medicineBadgeText || settings.badgeText || `${clinicName}: современная клиника`}
+              </EditableContent>
             </span>
             <h1 className="text-4xl md:text-5xl lg:text-6xl font-semibold tracking-tight text-slate-50">
-              {title}
+              <EditableContent component="site-settings" field="medicineHeaderTitle" fieldType="text">
+                {settings.medicineHeaderTitle || title || clinicName}
+              </EditableContent>
             </h1>
             <p className="text-base md:text-lg text-slate-300 max-w-xl">
-              {subtitle}
+              <EditableContent component="site-settings" field="medicineSubTitle" fieldType="description">
+                {settings.medicineSubTitle ||
+                  subtitle ||
+                  `Приём ${terminology.specialists}, диагностика и забота о ${terminology.clients} в одном месте.`}
+              </EditableContent>
             </p>
 
             <div className="grid sm:grid-cols-3 gap-4">
               <GlowCard className="bg-slate-900/60 border-cyan-500/30">
-                <p className="text-xs text-slate-400">Среднее время записи</p>
-                <p className="mt-2 text-2xl font-semibold text-cyan-300">30 сек</p>
-                <p className="mt-1 text-xs text-slate-500">из любой точки: сайт, Telegram, колл-центр</p>
+                <p className="text-xs text-slate-400">
+                  <EditableContent component="site-settings" field="medicineMetric1Label" fieldType="text">
+                    Команда врачей
+                  </EditableContent>
+                </p>
+                <p className="mt-2 text-2xl font-semibold text-cyan-300">
+                  <EditableContent component="site-settings" field="medicineMetric1Value" fieldType="text">
+                    20+
+                  </EditableContent>
+                </p>
+                <p className="mt-1 text-xs text-slate-500">
+                  <EditableContent component="site-settings" field="medicineMetric1Description" fieldType="description">
+                    опытных {terminology.specialists} основных направлений
+                  </EditableContent>
+                </p>
               </GlowCard>
               <GlowCard className="bg-slate-900/60 border-emerald-500/30">
-                <p className="text-xs text-slate-400">Контроль расписания</p>
-                <p className="mt-2 text-2xl font-semibold text-emerald-300">100%</p>
-                <p className="mt-1 text-xs text-slate-500">занятость специалистов, кабинетов и оборудования</p>
+                <p className="text-xs text-slate-400">
+                  <EditableContent component="site-settings" field="medicineMetric2Label" fieldType="text">
+                    Направления и услуги
+                  </EditableContent>
+                </p>
+                <p className="mt-2 text-2xl font-semibold text-emerald-300">
+                  <EditableContent component="site-settings" field="medicineMetric2Value" fieldType="text">
+                    50+
+                  </EditableContent>
+                </p>
+                <p className="mt-1 text-xs text-slate-500">
+                  <EditableContent component="site-settings" field="medicineMetric2Description" fieldType="description">
+                    диагностика, терапия, косметология и профилактика
+                  </EditableContent>
+                </p>
               </GlowCard>
               <GlowCard className="bg-slate-900/60 border-indigo-500/30">
-                <p className="text-xs text-slate-400">Безопасность данных</p>
-                <p className="mt-2 text-2xl font-semibold text-indigo-300">HIPAA-ready</p>
-                <p className="mt-1 text-xs text-slate-500">логирование действий и гибкие роли доступа</p>
+                <p className="text-xs text-slate-400">
+                  <EditableContent component="site-settings" field="medicineMetric3Label" fieldType="text">
+                    Забота о пациентах
+                  </EditableContent>
+                </p>
+                <p className="mt-2 text-2xl font-semibold text-indigo-300">
+                  <EditableContent component="site-settings" field="medicineMetric3Value" fieldType="text">
+                    24/7
+                  </EditableContent>
+                </p>
+                <p className="mt-1 text-xs text-slate-500">
+                  <EditableContent component="site-settings" field="medicineMetric3Description" fieldType="description">
+                    онлайн-запись, напоминания и индивидуальное сопровождение
+                  </EditableContent>
+                </p>
               </GlowCard>
             </div>
 
@@ -271,7 +318,7 @@ function MedicineLanding({
                 asChild
               >
                 <LinkWithLoading href="/booking">
-                  <CalendarIcon className="mr-2 h-5 w-5" /> Записать {terminology.client}
+                  <CalendarIcon className="mr-2 h-5 w-5" /> Записать {terminology.client}а
                 </LinkWithLoading>
               </Button>
               <Button
@@ -281,7 +328,7 @@ function MedicineLanding({
                 asChild
               >
                 <LinkWithLoading href="/dashboard">
-                  <CreditCardIcon className="mr-2 h-5 w-5" /> Смотреть загрузку {terminology.specialists}
+                  <CreditCardIcon className="mr-2 h-5 w-5" /> Смотреть расписание {terminology.specialists}
                 </LinkWithLoading>
               </Button>
             </div>
@@ -290,21 +337,42 @@ function MedicineLanding({
           <div className="space-y-4">
             <BentoGrid className="grid-cols-1 md:grid-cols-2 gap-4">
               <GlowCard className="col-span-1 bg-slate-900/70 border-slate-800">
-                <p className="text-xs text-slate-400 mb-2">Маршрут {terminology.client}а</p>
+                <p className="text-xs text-slate-400 mb-2">
+                  <EditableContent component="site-settings" field="medicineInfo1Title" fieldType="text">
+                    Маршрут {terminology.client}а
+                  </EditableContent>
+                </p>
                 <p className="text-sm text-slate-300">
-                  От онлайн-записи до повторного приёма: напоминания, статусы, анкеты и согласия в единой системе.
+                  <EditableContent component="site-settings" field="medicineInfo1Description" fieldType="description">
+                    От первого звонка до повторного приёма: напоминания, результаты анализов и рекомендации
+                    хранятся в единой карте {terminology.client}а.
+                  </EditableContent>
                 </p>
               </GlowCard>
               <GlowCard className="col-span-1 bg-slate-900/70 border-slate-800">
-                <p className="text-xs text-slate-400 mb-2">{terminology.locations.charAt(0).toUpperCase() + terminology.locations.slice(1)} и направления</p>
+                <p className="text-xs text-slate-400 mb-2">
+                  <EditableContent component="site-settings" field="medicineInfo2Title" fieldType="text">
+                    {terminology.locations.charAt(0).toUpperCase() + terminology.locations.slice(1)} и направления
+                  </EditableContent>
+                </p>
                 <p className="text-sm text-slate-300">
-                  Хирургия, стоматология, диагностика, телемедицина — единая CRM на любую структуру клиники.
+                  <EditableContent component="site-settings" field="medicineInfo2Description" fieldType="description">
+                    Стационар, дневной стационар, амбулаторный приём и онлайн-консультации — всё, что нужно
+                    вашей клинике.
+                  </EditableContent>
                 </p>
               </GlowCard>
               <GlowCard className="col-span-2 bg-slate-900/80 border-slate-800">
-                <p className="text-xs text-slate-400 mb-2">Ключевые показатели</p>
+                <p className="text-xs text-slate-400 mb-2">
+                  <EditableContent component="site-settings" field="medicineInfo3Title" fieldType="text">
+                    О клинике {clinicName}
+                  </EditableContent>
+                </p>
                 <p className="text-sm text-slate-300">
-                  Загрузка {terminology.specialists}, выручка по направлениям, повторные приёмы, NPS {terminology.clients} — всё доступно в один клик.
+                  <EditableContent component="site-settings" field="medicineInfo3Description" fieldType="description">
+                    Уютные кабинеты, современное оборудование и внимательное отношение к каждому {terminology.client}у.
+                    Мы соблюдаем все стандарты безопасности и конфиденциальности медицинских данных.
+                  </EditableContent>
                 </p>
               </GlowCard>
             </BentoGrid>
