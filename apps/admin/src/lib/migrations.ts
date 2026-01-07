@@ -1,8 +1,10 @@
 /**
  * Execute Prisma migrations for tenant databases
+ * Note: Migrations are actually applied by the salon app during deployment,
+ * not by this function. This function just verifies database connectivity.
  */
 
-import { PrismaClient } from '@prisma/client';
+import { Pool } from 'pg';
 
 interface MigrationResult {
   success: boolean;
@@ -12,8 +14,8 @@ interface MigrationResult {
 }
 
 /**
- * Executes Prisma migrations for a tenant database
- * Uses prisma db push which works on Vercel without needing to spawn external processes
+ * Verifies database connectivity for a tenant database.
+ * Actual migrations are applied by salon app build script: prisma db push
  */
 export async function executeMigrations(
   databaseUrl: string,
@@ -22,41 +24,42 @@ export async function executeMigrations(
   const logs: string[] = [];
   
   try {
-    // Create a Prisma client for the tenant database
-    const tenantPrisma = new PrismaClient({
-      datasources: {
-        db: {
-          url: databaseUrl,
-        },
-      },
+    // Create a connection pool to verify database is accessible
+    const pool = new Pool({
+      connectionString: databaseUrl,
+      // Set timeout to 30 seconds to avoid hanging
+      connectionTimeoutMillis: 30000,
+      statement_timeout: 30000,
     });
 
     try {
-      // Try to execute a simple query to verify connection
-      await tenantPrisma.$queryRaw`SELECT 1`;
-      logs.push('✓ Database connection verified');
+      // Test connection with simple query
+      const client = await pool.connect();
+      try {
+        await client.query('SELECT 1');
+        logs.push('✓ Database connection verified');
+      } finally {
+        client.release();
+      }
 
-      // Note: prisma db push is not available via PrismaClient API
-      // Instead, we rely on the salon app to run migrations on first deployment
-      // The salon build script runs: prisma db push --accept-data-loss
-      // This ensures migrations are applied when the app starts
+      // Migrations are applied by salon app, not here
       logs.push('✓ Migrations will be applied by salon app during first deployment');
-      logs.push('✓ Database schema is ready for migrations');
+      logs.push('✓ Database schema is ready for deployment');
 
       return {
         success: true,
-        message: 'Database prepared for migrations',
+        message: 'Database prepared for deployment',
         logs,
       };
     } finally {
-      await tenantPrisma.$disconnect();
+      await pool.end();
     }
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error);
     logs.push(`ERROR: ${errorMessage}`);
     return {
       success: false,
-      message: 'Failed to prepare database for migrations',
+      message: 'Failed to verify database connectivity',
       logs,
       error: errorMessage,
     };
