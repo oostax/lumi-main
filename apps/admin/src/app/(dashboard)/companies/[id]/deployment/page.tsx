@@ -160,8 +160,8 @@ export default function DeploymentPage() {
 
   // Poll deployment job status for realtime progress
   useEffect(() => {
-    // Стартуем polling, когда открыт диалог прогресса
-    if (!showProgress) return;
+    // Продолжаем polling до завершения, даже если диалог закрыт
+    // if (!showProgress) return;
     // Если нет ни deploymentJobId, ни companyId — опрашивать нечего
     if (!deploymentJobId && !companyId) return;
 
@@ -254,7 +254,7 @@ export default function DeploymentPage() {
       if (intervalId) clearInterval(intervalId);
       isCancelled = true;
     };
-  }, [deploymentJobId, companyId, showProgress, loadDeploymentData]);
+  }, [deploymentJobId, companyId, loadDeploymentData]);
 
   const handleRedeploy = async () => {
     if (!window.confirm("Переразвернуть приложение?")) return;
