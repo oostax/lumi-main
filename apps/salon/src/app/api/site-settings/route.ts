@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { auth } from '@/lib/auth';
 import { CacheProvider } from '@/lib/cache-provider';
-import { db, getPrismaForTenant } from "@/lib/db";
+import { db, withTenantSchema } from "@/lib/db";
 import { serverCache } from "@/lib/server-cache";
 import { logger } from '@/lib/production-logger';
 import { getTenantSlug } from '@/lib/tenant';
@@ -30,25 +30,23 @@ export async function GET(request: NextRequest) {
     // Используем tenant-specific cache key
     const cacheKey = tenantSlug ? `${CACHE_KEY}_${tenantSlug}` : CACHE_KEY;
 
-    // Получаем Prisma клиент для tenant
-    const tenantPrisma = getPrismaForTenant(tenantSlug);
-
-    // Проверяем кэш
+    // Используем withTenantSchema для переключения search_path
     const settings = await serverCache.get(cacheKey, async () => {
       logger.info(`[SITE_SETTINGS_GET] Cache miss for tenant: ${tenantSlug || 'default'}, fetching from database`);
       
-      // Функция для получения данных, если их нет в кэше
-      let settings = await tenantPrisma.siteSettings.findUnique({
-        where: {
-          id: 'default'
-        }
-      });
+      return await withTenantSchema(tenantSlug, async (prisma) => {
+        // Функция для получения данных, если их нет в кэше
+        let settings = await prisma.siteSettings.findUnique({
+          where: {
+            id: 'default'
+          }
+        });
 
       if (!settings) {
         logger.info(`[SITE_SETTINGS_GET] Settings not found for tenant: ${tenantSlug || 'default'}, creating default settings`);
         // Создаем настройки по умолчанию (без жёсткой привязки к индустрии —
         // индустрию определяем по переменным окружения ниже)
-        settings = await tenantPrisma.siteSettings.create({
+        settings = await prisma.siteSettings.create({
           data: {
             id: 'default',
             data: {
@@ -59,9 +57,10 @@ export async function GET(request: NextRequest) {
             }
           }
         });
-      }
+        }
 
-      return settings;
+        return settings;
+      });
     }, { ttl: CACHE_TTL });
 
     // Привязываем индустрию и шаблон лендинга к COMPANY_INDUSTRY из окружения.
