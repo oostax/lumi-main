@@ -23,45 +23,20 @@ if (process.env.NODE_ENV !== "production") globalThis.tenantPrismaClients = tena
 export function getPrismaForTenant(tenantSlug: string | null): PrismaClient {
   // If no tenant, return default client
   if (!tenantSlug) {
+    console.log('[DB] No tenant specified, using default client');
     return db;
   }
 
   // Check if we already have a client for this tenant
   if (tenantClients.has(tenantSlug)) {
+    console.log(`[DB] Reusing cached Prisma client for tenant: ${tenantSlug}`);
     return tenantClients.get(tenantSlug)!;
   }
 
-  // Create a new client for this tenant with search_path set
-  const schemaName = `tenant_${tenantSlug}`;
-  
-  // Create base client
-  const baseClient = new PrismaClient({
-    datasources: {
-      db: {
-        url: process.env.DATABASE_URL,
-      },
-    },
-  });
-
-  // Extend client to automatically set search_path before each query
-  const tenantClient = baseClient.$extends({
-    query: {
-      $allModels: {
-        async $allOperations({ operation, model, args, query }) {
-          // Set search_path before each operation
-          await baseClient.$executeRawUnsafe(`SET search_path TO "${schemaName}"`);
-          return query(args);
-        },
-      },
-    },
-  }) as unknown as PrismaClient;
-
-  // Cache the client
-  tenantClients.set(tenantSlug, tenantClient);
-
-  console.log(`[DB] Created Prisma client for tenant: ${tenantSlug} (schema: ${schemaName})`);
-
-  return tenantClient;
+  // For now, return default client and set search_path manually in queries
+  // This is simpler and more reliable than Prisma extensions
+  console.log(`[DB] Using default client for tenant: ${tenantSlug} (will set search_path per query)`);
+  return db;
 }
 
 /**
@@ -72,13 +47,21 @@ export async function withTenantSchema<T>(
   tenantSlug: string | null,
   callback: (prisma: PrismaClient) => Promise<T>
 ): Promise<T> {
-  const client = getPrismaForTenant(tenantSlug);
+  const client = db; // Always use default client
   
   if (tenantSlug) {
     const schemaName = `tenant_${tenantSlug}`;
-    // Ensure search_path is set
+    console.log(`[DB] Setting search_path to: ${schemaName}`);
+    // Set search_path for this connection
     await client.$executeRawUnsafe(`SET search_path TO "${schemaName}"`);
   }
   
-  return callback(client);
+  try {
+    return await callback(client);
+  } finally {
+    // Reset search_path to default after query
+    if (tenantSlug) {
+      await client.$executeRawUnsafe(`SET search_path TO "public"`);
+    }
+  }
 } 
