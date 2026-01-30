@@ -139,10 +139,10 @@ export async function createDemo(input: CreateDemoInput): Promise<Company> {
       where: { id: company.id },
       data: {
         vercelProjectId: SHARED_PROJECT_ID,
-        vercelDeploymentId: deployment.id,
+        vercelDeploymentId: latestDeployment.uid,
         instanceUrl: deploymentUrl,
-        deploymentStage: deployment.readyState === 'READY' ? 'DEMO_ACTIVE' : 'DEMO_DEPLOYING',
-        deploymentStatus: deployment.readyState === 'READY' ? 'DEPLOYED' : 'DEPLOYING',
+        deploymentStage: 'DEMO_ACTIVE',
+        deploymentStatus: 'DEPLOYED',
         deploymentTarget: 'VERCEL',
       },
     });
