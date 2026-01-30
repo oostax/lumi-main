@@ -69,18 +69,21 @@ export async function middleware(request: NextRequest) {
   }
 
   // Add tenant information to headers for API routes and pages
-  if (tenantSlug) {
-    response.headers.set('x-tenant-slug', tenantSlug);
+  // Only set header if tenantSlug is valid (not a domain name)
+  const validTenantSlug = tenantSlug && !tenantSlug.includes('.') && tenantSlug !== hostname ? tenantSlug : null;
+  
+  if (validTenantSlug) {
+    response.headers.set('x-tenant-slug', validTenantSlug);
     response.headers.set('x-tenant-resolution-strategy', strategy || 'unknown');
     
     // Log tenant resolution in development
     if (process.env.NODE_ENV === 'development') {
-      console.log(`[Tenant] Resolved: ${tenantSlug} via ${strategy} from ${hostname}`);
+      console.log(`[Tenant] Resolved: ${validTenantSlug} via ${strategy} from ${hostname}`);
     }
   } else if (!path.startsWith('/_next') && !path.startsWith('/api/health')) {
     // No tenant found for non-system routes - this might be an error
     if (process.env.NODE_ENV === 'development') {
-      console.warn(`[Tenant] No tenant resolved for: ${hostname}${path}`);
+      console.warn(`[Tenant] No tenant resolved for: ${hostname}${path} (tenantSlug=${tenantSlug})`);
     }
   }
   
@@ -138,8 +141,8 @@ export async function middleware(request: NextRequest) {
     
     // Preserve tenant headers in redirect
     const redirectResponse = NextResponse.redirect(url);
-    if (tenantSlug) {
-      redirectResponse.headers.set('x-tenant-slug', tenantSlug);
+    if (validTenantSlug) {
+      redirectResponse.headers.set('x-tenant-slug', validTenantSlug);
     }
     return redirectResponse;
   }
@@ -164,8 +167,8 @@ export async function middleware(request: NextRequest) {
       });
       
       // Add tenant headers to response
-      if (tenantSlug) {
-        response.headers.set('x-tenant-slug', tenantSlug);
+      if (validTenantSlug) {
+        response.headers.set('x-tenant-slug', validTenantSlug);
       }
       
       // Token is valid, proceed with tenant headers
