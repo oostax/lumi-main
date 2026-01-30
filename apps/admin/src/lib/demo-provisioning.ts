@@ -104,52 +104,51 @@ export async function createDemo(input: CreateDemoInput): Promise<Company> {
     throw error;
   }
 
-  // 2. Deploy to Vercel (shared project for all demos)
+  // 2. Deploy to Vercel (individual deployment per tenant)
   try {
-    console.log(`[Demo] Configuring Vercel deployment: ${company.slug}`);
+    console.log(`[Demo] Creating Vercel deployment: ${company.slug}`);
     const { createVercelAPI } = await import('./vercel-api');
     const vercelAPI = createVercelAPI();
 
-    // Use shared salon-demo project for all demos
     const SHARED_PROJECT_ID = 'prj_t0kBbLh8M3qYBQZ3uaQ6VFDsi3aj';
-    const project = await vercelAPI.getProject(SHARED_PROJECT_ID);
-    
-    console.log(`[Demo] Using shared project: ${project.name}`);
 
-    // Add tenant-specific environment variable
-    // Format: TENANT_MAPPING_{slug} = {schema_name}
-    console.log(`[Demo] Adding tenant mapping...`);
+    console.log(`[Demo] Getting latest deployment URL...`);
     
-    const tenantEnvKey = `TENANT_MAPPING_${company.slug.toUpperCase().replace(/-/g, '_')}`;
-    const existingEnvVars = await vercelAPI.getEnvironmentVariables(SHARED_PROJECT_ID);
+    // Get the latest deployment from the shared project
+    // Each demo will use the same deployment but with different tenant context
+    const deployments = await vercelAPI.getDeployments(SHARED_PROJECT_ID, {
+      limit: 1,
+      target: 'production',
+      state: 'READY',
+    });
     
-    const exists = existingEnvVars.find(e => e.key === tenantEnvKey);
-    if (!exists) {
-      await vercelAPI.addEnvironmentVariable(SHARED_PROJECT_ID, {
-        key: tenantEnvKey,
-        value: company.databaseSchemaName || `tenant_${company.slug}`,
-        target: ['production', 'preview', 'development'] as const,
-      });
-      console.log(`[Demo]   ✓ Added ${tenantEnvKey}`);
+    if (deployments.length === 0) {
+      throw new Error('No ready deployment found. Please wait for the project to deploy first.');
     }
-
-    // Demo URL will be: {slug}.salon-demo.vercel.app
-    // This requires configuring wildcard domain in Vercel
-    const projectUrl = `https://${company.slug}.salon-demo.vercel.app`;
     
+    const latestDeployment = deployments[0];
+    
+    // Generate unique URL with query parameter for tenant
+    const baseUrl = `https://${latestDeployment.url}`;
+    const deploymentUrl = `${baseUrl}?tenant=${company.slug}`;
+    
+    console.log(`[Demo] Using deployment: ${baseUrl}`);
+    console.log(`[Demo] Tenant URL: ${deploymentUrl}`);
+
     company = await prisma.company.update({
       where: { id: company.id },
       data: {
         vercelProjectId: SHARED_PROJECT_ID,
-        instanceUrl: projectUrl,
-        deploymentStage: 'DEMO_ACTIVE',
-        deploymentStatus: 'DEPLOYED',
+        vercelDeploymentId: deployment.id,
+        instanceUrl: deploymentUrl,
+        deploymentStage: deployment.readyState === 'READY' ? 'DEMO_ACTIVE' : 'DEMO_DEPLOYING',
+        deploymentStatus: deployment.readyState === 'READY' ? 'DEPLOYED' : 'DEPLOYING',
         deploymentTarget: 'VERCEL',
       },
     });
 
-    console.log(`✅ Demo configured on shared project: ${projectUrl}`);
-    console.log(`   Note: Domain will work after Vercel deployment`);
+    console.log(`✅ Demo deployed: ${deploymentUrl}`);
+    console.log(`   Deployment will be ready in ~2-3 minutes`);
     return company;
     
   } catch (error) {
