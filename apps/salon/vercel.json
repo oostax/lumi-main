@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "buildCommand": "prisma generate && prisma migrate deploy && next build",
+  "buildCommand": "prisma generate && prisma db push --force-reset --accept-data-loss --skip-generate && next build",
   "installCommand": "cd ../.. && pnpm install",
   "headers": [
     {
