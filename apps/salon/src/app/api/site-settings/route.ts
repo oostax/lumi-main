@@ -57,9 +57,9 @@ export async function GET(request: NextRequest) {
             }
           }
         });
-        }
+      }
 
-        return settings;
+      return settings;
       });
     }, { ttl: CACHE_TTL });
 
