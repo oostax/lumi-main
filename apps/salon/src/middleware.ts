@@ -23,13 +23,29 @@ export async function middleware(request: NextRequest) {
   const path = request.nextUrl.pathname;
   
   // === TENANT RESOLUTION ===
-  // Resolve tenant from request (subdomain, custom domain, or header)
-  const hostname = request.headers.get('host') || '';
-  const { tenantSlug, strategy } = tenantResolver.resolve({
-    hostname,
-    headers: Object.fromEntries(request.headers),
-    pathname: path,
-  });
+  // First check query parameter, then resolve from subdomain/domain/header
+  const url = request.nextUrl;
+  const tenantFromQuery = url.searchParams.get('tenant');
+  
+  let tenantSlug: string;
+  let strategy: string;
+  
+  if (tenantFromQuery) {
+    tenantSlug = tenantFromQuery;
+    strategy = 'query';
+    if (process.env.NODE_ENV === 'development') {
+      console.log(`[Tenant] Resolved from query parameter: ${tenantSlug}`);
+    }
+  } else {
+    const hostname = request.headers.get('host') || '';
+    const resolved = tenantResolver.resolve({
+      hostname,
+      headers: Object.fromEntries(request.headers),
+      pathname: path,
+    });
+    tenantSlug = resolved.tenantSlug;
+    strategy = resolved.strategy || 'unknown';
+  }
 
   // Create response (will be modified)
   let response = NextResponse.next();
