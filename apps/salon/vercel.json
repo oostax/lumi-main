@@ -1,7 +1,6 @@
 {
   "version": 2,
   "buildCommand": "prisma generate && next build",
-  "ignoreCommand": "npx -y turbo-ignore",
   "installCommand": "cd ../.. && pnpm install",
   "headers": [
     {
