@@ -119,7 +119,6 @@ export async function createDemo(input: CreateDemoInput): Promise<Company> {
     const deployments = await vercelAPI.getDeployments(SHARED_PROJECT_ID, {
       limit: 1,
       target: 'production',
-      state: 'READY',
     });
     
     if (deployments.length === 0) {
