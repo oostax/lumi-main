@@ -58,7 +58,8 @@ export async function middleware(request: NextRequest) {
   let response = NextResponse.next();
   
   // Set tenant cookie for persistence (expires in 24 hours)
-  if (tenantSlug) {
+  // Only set cookie if tenantSlug is a valid slug (not a full domain)
+  if (tenantSlug && !tenantSlug.includes('.') && tenantSlug !== hostname) {
     response.cookies.set('x-tenant-slug', tenantSlug, {
       maxAge: 60 * 60 * 24, // 24 hours
       httpOnly: true,
