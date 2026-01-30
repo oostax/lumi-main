@@ -20,12 +20,10 @@ export const revalidate = 300; // 5 минут
 // Получение настроек сайта
 export async function GET(request: NextRequest) {
   try {
-    // Получаем tenant из headers (установлен middleware) или query parameter
-    const tenantSlugFromHeader = request.headers.get('x-tenant-slug');
-    const tenantSlugFromQuery = request.nextUrl.searchParams.get('tenant');
-    const tenantSlug = tenantSlugFromQuery || tenantSlugFromHeader;
+    // Получаем tenant из environment variables (set per deployment branch)
+    const tenantSlug = process.env.TENANT_SLUG || null;
 
-    logger.info(`[SITE_SETTINGS_GET] Request for tenant: ${tenantSlug || 'default'}`);
+    logger.info(`[SITE_SETTINGS_GET] Request for tenant: ${tenantSlug || 'default'} (from env)`);
 
     // Используем tenant-specific cache key
     const cacheKey = tenantSlug ? `${CACHE_KEY}_${tenantSlug}` : CACHE_KEY;
