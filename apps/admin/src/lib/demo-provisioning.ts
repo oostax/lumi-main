@@ -79,7 +79,8 @@ export async function createDemo(input: CreateDemoInput): Promise<Company> {
       company.id,
       company.slug,
       company.databaseStrategy,
-      company.name
+      company.name,
+      company.industry
     );
 
     // Update company with provisioning results

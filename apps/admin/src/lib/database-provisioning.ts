@@ -451,7 +451,8 @@ function getSalonSchemaSQL(): string {
  */
 export async function seedTenantDemoData(
   schemaName: string,
-  companyName: string
+  companyName: string,
+  industry?: string
 ): Promise<void> {
   try {
     console.log(`[DB Provisioning] Seeding demo data for schema: ${schemaName}`);
@@ -464,13 +465,16 @@ export async function seedTenantDemoData(
     const escapedName = companyName.replace(/'/g, "''");
     const tenantSlug = schemaName.replace('tenant_', '');
     
+    // Generate industry-specific content
+    const industryContent = getIndustryContent(industry || 'BEAUTY');
+    
     // 1. Insert site settings
     await adminPrisma.$executeRawUnsafe(`
       INSERT INTO "SiteSettings" (id, "siteName", "siteDescription", "createdAt", "updatedAt")
       VALUES (
         gen_random_uuid()::text,
         '${escapedName}',
-        'Welcome to ${escapedName} - Your premier beauty destination',
+        '${industryContent.description.replace(/'/g, "''")}',
         NOW(),
         NOW()
       )
@@ -507,54 +511,39 @@ export async function seedTenantDemoData(
       )
     `);
 
-    // 4. Insert service categories
+    // 4. Insert service categories (industry-specific)
+    const categories = industryContent.categories;
+    const categoryInserts = categories.map((cat, idx) => 
+      `(gen_random_uuid()::text, '${cat.name.replace(/'/g, "''")}', '${cat.description.replace(/'/g, "''")}', '${cat.icon}', ${idx + 1}, true, NOW(), NOW())`
+    ).join(',\n        ');
+    
     await adminPrisma.$executeRawUnsafe(`
       INSERT INTO "ServiceCategory" (id, name, description, icon, "displayOrder", "isActive", "createdAt", "updatedAt")
       VALUES
-        (gen_random_uuid()::text, 'Haircuts', 'Professional haircut services', '✂️', 1, true, NOW(), NOW()),
-        (gen_random_uuid()::text, 'Coloring', 'Hair coloring and highlights', '🎨', 2, true, NOW(), NOW()),
-        (gen_random_uuid()::text, 'Styling', 'Hair styling and treatments', '💇', 3, true, NOW(), NOW()),
-        (gen_random_uuid()::text, 'Nails', 'Manicure and pedicure services', '💅', 4, true, NOW(), NOW())
+        ${categoryInserts}
     `);
 
-    // 5. Insert sample services
+    // 5. Insert sample services (industry-specific)
+    const services = industryContent.services;
+    const serviceInserts = services.map((service, idx) => {
+      const category = categories[service.categoryIndex];
+      return `
+      SELECT
+        gen_random_uuid()::text,
+        '${service.name.replace(/'/g, "''")}',
+        '${service.description.replace(/'/g, "''")}',
+        ${service.price},
+        ${service.duration},
+        (SELECT id FROM "ServiceCategory" WHERE name = '${category.name.replace(/'/g, "''")}' LIMIT 1),
+        true,
+        ${idx + 1},
+        NOW(),
+        NOW()`;
+    }).join('\n      UNION ALL\n');
+    
     await adminPrisma.$executeRawUnsafe(`
       INSERT INTO "Service" (id, name, description, price, duration, "categoryId", "isActive", "displayOrder", "createdAt", "updatedAt")
-      SELECT
-        gen_random_uuid()::text,
-        'Basic Haircut',
-        'Classic haircut with styling',
-        2500.00,
-        30,
-        (SELECT id FROM "ServiceCategory" WHERE name = 'Haircuts' LIMIT 1),
-        true,
-        1,
-        NOW(),
-        NOW()
-      UNION ALL
-      SELECT
-        gen_random_uuid()::text,
-        'Full Color',
-        'Complete hair coloring service',
-        7500.00,
-        120,
-        (SELECT id FROM "ServiceCategory" WHERE name = 'Coloring' LIMIT 1),
-        true,
-        1,
-        NOW(),
-        NOW()
-      UNION ALL
-      SELECT
-        gen_random_uuid()::text,
-        'Manicure',
-        'Classic manicure with polish',
-        1500.00,
-        45,
-        (SELECT id FROM "ServiceCategory" WHERE name = 'Nails' LIMIT 1),
-        true,
-        1,
-        NOW(),
-        NOW()
+      ${serviceInserts}
     `);
     
     console.log(`[DB Provisioning] ✓ Demo data seeded for schema: ${schemaName}`);
@@ -573,7 +562,8 @@ export async function provisionTenantDatabase(
   companyId: string,
   slug: string,
   strategy: TenantStrategy,
-  companyName: string
+  companyName: string,
+  industry?: string
 ): Promise<{
   databaseUrl?: string;
   schemaName?: string;
@@ -596,7 +586,7 @@ export async function provisionTenantDatabase(
         
         await createTenantSchema(schemaName);
         await runTenantMigrations(schemaName);
-        await seedTenantDemoData(schemaName, companyName);
+        await seedTenantDemoData(schemaName, companyName, industry);
         
         logger.info(`✓ Tenant ${slug} provisioned with SCHEMA strategy: ${schemaName}`);
         return { schemaName };
@@ -667,5 +657,63 @@ export async function cleanupTenantDatabase(
   } catch (error) {
     logger.error(`Failed to cleanup database for tenant ${slug}:`, error);
     throw error;
+  }
+}
+
+/**
+ * Get industry-specific content for demo data
+ */
+function getIndustryContent(industry: string) {
+  switch (industry) {
+    case 'BEAUTY':
+      return {
+        description: 'Welcome to our Beauty Salon - Your premier beauty destination',
+        categories: [
+          { name: 'Haircuts', description: 'Professional haircut services', icon: '✂️' },
+          { name: 'Coloring', description: 'Hair coloring and highlights', icon: '🎨' },
+          { name: 'Styling', description: 'Hair styling and treatments', icon: '💇' },
+          { name: 'Nails', description: 'Manicure and pedicure services', icon: '💅' },
+        ],
+        services: [
+          { name: 'Basic Haircut', description: 'Classic haircut with styling', price: 2500, duration: 30, categoryIndex: 0 },
+          { name: 'Full Color', description: 'Complete hair coloring service', price: 7500, duration: 120, categoryIndex: 1 },
+          { name: 'Manicure', description: 'Classic manicure with polish', price: 1500, duration: 45, categoryIndex: 3 },
+        ],
+      };
+    
+    case 'FITNESS':
+      return {
+        description: 'Welcome to our Fitness Club - Your path to health and strength',
+        categories: [
+          { name: 'Personal Training', description: 'Individual training sessions', icon: '💪' },
+          { name: 'Group Classes', description: 'Group fitness classes', icon: '🏃' },
+          { name: 'Yoga & Pilates', description: 'Mind-body wellness', icon: '🧘' },
+          { name: 'Massage', description: 'Sports and recovery massage', icon: '💆' },
+        ],
+        services: [
+          { name: 'Personal Training Session', description: '1-on-1 training with certified coach', price: 3000, duration: 60, categoryIndex: 0 },
+          { name: 'Group Fitness Class', description: 'High-energy group workout', price: 800, duration: 45, categoryIndex: 1 },
+          { name: 'Yoga Session', description: 'Relaxing yoga practice', price: 1000, duration: 60, categoryIndex: 2 },
+        ],
+      };
+    
+    case 'MEDICINE':
+      return {
+        description: 'Welcome to our Medical Clinic - Professional healthcare services',
+        categories: [
+          { name: 'Consultation', description: 'Doctor consultations', icon: '🩺' },
+          { name: 'Diagnostics', description: 'Medical tests and diagnostics', icon: '🔬' },
+          { name: 'Therapy', description: 'Treatment procedures', icon: '💉' },
+          { name: 'Prevention', description: 'Preventive care', icon: '🛡️' },
+        ],
+        services: [
+          { name: 'General Practitioner', description: 'Consultation with GP', price: 2000, duration: 30, categoryIndex: 0 },
+          { name: 'Blood Test', description: 'Complete blood count', price: 1500, duration: 15, categoryIndex: 1 },
+          { name: 'Physical Therapy', description: 'Therapeutic massage session', price: 2500, duration: 45, categoryIndex: 2 },
+        ],
+      };
+    
+    default:
+      return getIndustryContent('BEAUTY');
   }
 }
