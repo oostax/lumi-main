@@ -23,12 +23,13 @@ export async function middleware(request: NextRequest) {
   const path = request.nextUrl.pathname;
   
   // === TENANT RESOLUTION ===
-  // First check query parameter, then resolve from subdomain/domain/header
+  // First check query parameter, then cookie, then resolve from subdomain/domain/header
   const url = request.nextUrl;
   const tenantFromQuery = url.searchParams.get('tenant');
+  const tenantFromCookie = request.cookies.get('x-tenant-slug')?.value;
   const hostname = request.headers.get('host') || '';
   
-  let tenantSlug: string;
+  let tenantSlug: string | undefined;
   let strategy: string;
   
   if (tenantFromQuery) {
@@ -36,6 +37,12 @@ export async function middleware(request: NextRequest) {
     strategy = 'query';
     if (process.env.NODE_ENV === 'development') {
       console.log(`[Tenant] Resolved from query parameter: ${tenantSlug}`);
+    }
+  } else if (tenantFromCookie) {
+    tenantSlug = tenantFromCookie;
+    strategy = 'cookie';
+    if (process.env.NODE_ENV === 'development') {
+      console.log(`[Tenant] Resolved from cookie: ${tenantSlug}`);
     }
   } else {
     const resolved = tenantResolver.resolve({
@@ -49,6 +56,16 @@ export async function middleware(request: NextRequest) {
 
   // Create response (will be modified)
   let response = NextResponse.next();
+  
+  // Set tenant cookie for persistence (expires in 24 hours)
+  if (tenantSlug) {
+    response.cookies.set('x-tenant-slug', tenantSlug, {
+      maxAge: 60 * 60 * 24, // 24 hours
+      httpOnly: true,
+      sameSite: 'lax',
+      path: '/',
+    });
+  }
 
   // Add tenant information to headers for API routes and pages
   if (tenantSlug) {

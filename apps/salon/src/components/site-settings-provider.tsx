@@ -158,6 +158,13 @@ export function SiteSettingsProvider({
 }: {
   children: React.ReactNode
 }) {
+  // Извлекаем tenant из URL
+  const getTenantFromURL = (): string | null => {
+    if (typeof window === 'undefined') return null;
+    const params = new URLSearchParams(window.location.search);
+    return params.get('tenant');
+  };
+
   // Инициализируем с дефолтными значениями, с приоритетом для COMPANY_INDUSTRY env
   const getInitialSettings = (): SiteSettings => {
     // Получаем industry из window или используем BEAUTY по умолчанию
@@ -169,16 +176,27 @@ export function SiteSettingsProvider({
     return getDefaultSettings(industry);
   };
   
+  const [tenantSlug, setTenantSlug] = useState<string | null>(null);
   const [settings, setSettings] = useState<SiteSettings>(getInitialSettings())
   const [isLoaded, setIsLoaded] = useState(true) // Начинаем с значения true для избежания задержек
   const [error, setError] = useState<Error | null>(null)
   
+  // Извлекаем tenant при монтировании
+  useEffect(() => {
+    const tenant = getTenantFromURL();
+    setTenantSlug(tenant);
+    console.log('[SiteSettingsProvider] Detected tenant from URL:', tenant || 'default');
+  }, []);
+  
   // Константа для определения срока актуальности кэша (5 минут)
   const CACHE_TTL = 5 * 60 * 1000;
   
-  // Ключи для хранения в localStorage
-  const CACHE_STORAGE_KEY = 'site-settings-cache';
-  const CACHE_TIMESTAMP_KEY = 'site-settings-timestamp';
+  // Ключи для хранения в localStorage (tenant-specific)
+  const getCacheKey = (key: string) => {
+    return tenantSlug ? `${key}_${tenantSlug}` : key;
+  };
+  const CACHE_STORAGE_KEY = getCacheKey('site-settings-cache');
+  const CACHE_TIMESTAMP_KEY = getCacheKey('site-settings-timestamp');
   
   // Функция для загрузки настроек с сервера с учетом кэширования
   const loadSettings = async (forceRefresh = false) => {
@@ -204,7 +222,14 @@ export function SiteSettingsProvider({
       setIsLoaded(false);
       
       // Загружаем основные настройки сайта
-      const siteSettingsResponse = await fetch('/api/site-settings', {
+      // Добавляем tenant в URL если он есть
+      const url = tenantSlug 
+        ? `/api/site-settings?tenant=${encodeURIComponent(tenantSlug)}`
+        : '/api/site-settings';
+      
+      console.log('[SiteSettingsProvider] Fetching settings from:', url);
+      
+      const siteSettingsResponse = await fetch(url, {
         cache: forceRefresh ? 'no-cache' : 'default', // Используем HTTP-кэш браузера когда возможно
         next: { revalidate: 300 } // Допустить ревалидацию раз в 5 минут
       });
@@ -278,10 +303,18 @@ export function SiteSettingsProvider({
     return loadSettings(true);
   };
 
-  // Загружаем настройки при монтировании компонента
+  // Загружаем настройки при монтировании компонента и при изменении tenant
   useEffect(() => {
-    // Пробуем загрузить настройки с учетом кэширования
-    loadSettings();
+    // Ждем пока tenantSlug будет определен (может быть null для default tenant)
+    if (tenantSlug !== null) {
+      console.log('[SiteSettingsProvider] Loading settings for tenant:', tenantSlug || 'default');
+      // Пробуем загрузить настройки с учетом кэширования
+      loadSettings();
+    }
+  }, [tenantSlug]); // Перезагружаем при смене tenant
+
+  // Отдельный useEffect для event listeners (не зависит от tenant)
+  useEffect(() => {
     
     // Обработчик события изменения настроек
     const handleSettingsChange = (event: CustomEvent) => {
@@ -357,7 +390,7 @@ export function SiteSettingsProvider({
         window.removeEventListener('visibilitychange', handleVisibilityChange);
       }
     };
-  }, []);
+  }, [tenantSlug, CACHE_STORAGE_KEY, CACHE_TIMESTAMP_KEY]); // Добавляем зависимости
 
   return (
     <SiteSettingsContext.Provider value={{ settings, isLoaded, error, refreshSettings }}>

@@ -1,8 +1,9 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { CacheProvider } from "@/lib/cache-provider";
 import { serverCache } from "@/lib/server-cache";
 import { logger } from '@/lib/production-logger';
+import { getPrismaForTenant } from "@/lib/db";
 
 
 // Ключ для кэширования публичных услуг
@@ -34,29 +35,40 @@ function parseBigInt(data: unknown): any {
 }
 
 // Публичный маршрут для получения услуг без аутентификации
-export async function GET(request: Request) {
+export async function GET(request: NextRequest) {
   logger.info("Public services API endpoint called");
   
   try {
+    // Получаем tenant из headers или query parameter
+    const tenantSlugFromHeader = request.headers.get('x-tenant-slug');
+    const tenantSlugFromQuery = request.nextUrl.searchParams.get('tenant');
+    const tenantSlug = tenantSlugFromQuery || tenantSlugFromHeader;
+
+    logger.info(`[PUBLIC_SERVICES_GET] Request for tenant: ${tenantSlug || 'default'}`);
+
+    // Получаем Prisma клиент для tenant
+    const tenantPrisma = getPrismaForTenant(tenantSlug);
+
     // Проверяем, нужно ли принудительно обновить кэш
-    const { searchParams } = new URL(request.url);
-    const forceRefresh = searchParams.get('refresh') === 'true';
+    const forceRefresh = request.nextUrl.searchParams.get('refresh') === 'true';
+    
+    // Используем tenant-specific cache key
+    const cacheKey = tenantSlug ? `${PUBLIC_SERVICES_CACHE_KEY}_${tenantSlug}` : PUBLIC_SERVICES_CACHE_KEY;
     
     // Если требуется принудительное обновление, инвалидируем кэш
     if (forceRefresh) {
-      logger.info('[PUBLIC_SERVICES_GET] Force refreshing cache');
-      serverCache.invalidate(PUBLIC_SERVICES_CACHE_KEY);
-      CacheProvider.invalidate.services();
+      logger.info(`[PUBLIC_SERVICES_GET] Force refreshing cache for tenant: ${tenantSlug || 'default'}`);
+      serverCache.invalidate(cacheKey);
     }
     
     // Используем serverCache для кэширования
     const servicesWithCategories = await serverCache.get(
-      PUBLIC_SERVICES_CACHE_KEY,
+      cacheKey,
       async () => {
-        logger.info("Cache miss for public services, fetching from database...");
+        logger.info(`Cache miss for public services (tenant: ${tenantSlug || 'default'}), fetching from database...`);
         
-        // Загружаем услуги через обычный Prisma запрос (без проверки аутентификации)
-        const services = await prisma.service.findMany({
+        // Загружаем услуги через tenant-specific Prisma запрос (без проверки аутентификации)
+        const services = await tenantPrisma.service.findMany({
           orderBy: {
             categoryId: 'asc',
           },
@@ -78,7 +90,7 @@ export async function GET(request: Request) {
         });
         
         // Загружаем категории
-        const categories = await prisma.serviceCategory.findMany({
+        const categories = await tenantPrisma.serviceCategory.findMany({
           orderBy: {
             name: 'asc',
           },

@@ -2,9 +2,10 @@ import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { auth } from '@/lib/auth';
 import { CacheProvider } from '@/lib/cache-provider';
-import { db } from "@/lib/db";
+import { db, getPrismaForTenant } from "@/lib/db";
 import { serverCache } from "@/lib/server-cache";
 import { logger } from '@/lib/production-logger';
+import { getTenantSlug } from '@/lib/tenant';
 
 
 // Тип для настроек сайта
@@ -19,21 +20,35 @@ export const revalidate = 300; // 5 минут
 // Получение настроек сайта
 export async function GET(request: NextRequest) {
   try {
+    // Получаем tenant из headers (установлен middleware) или query parameter
+    const tenantSlugFromHeader = request.headers.get('x-tenant-slug');
+    const tenantSlugFromQuery = request.nextUrl.searchParams.get('tenant');
+    const tenantSlug = tenantSlugFromQuery || tenantSlugFromHeader;
+
+    logger.info(`[SITE_SETTINGS_GET] Request for tenant: ${tenantSlug || 'default'}`);
+
+    // Используем tenant-specific cache key
+    const cacheKey = tenantSlug ? `${CACHE_KEY}_${tenantSlug}` : CACHE_KEY;
+
+    // Получаем Prisma клиент для tenant
+    const tenantPrisma = getPrismaForTenant(tenantSlug);
+
     // Проверяем кэш
-    const settings = await serverCache.get(CACHE_KEY, async () => {
-      logger.info("[SITE_SETTINGS_GET] Cache miss, fetching from database");
+    const settings = await serverCache.get(cacheKey, async () => {
+      logger.info(`[SITE_SETTINGS_GET] Cache miss for tenant: ${tenantSlug || 'default'}, fetching from database`);
+      
       // Функция для получения данных, если их нет в кэше
-      let settings = await db.siteSettings.findUnique({
+      let settings = await tenantPrisma.siteSettings.findUnique({
         where: {
           id: 'default'
         }
       });
 
       if (!settings) {
-        logger.info("[SITE_SETTINGS_GET] Settings not found, creating default settings");
+        logger.info(`[SITE_SETTINGS_GET] Settings not found for tenant: ${tenantSlug || 'default'}, creating default settings`);
         // Создаем настройки по умолчанию (без жёсткой привязки к индустрии —
         // индустрию определяем по переменным окружения ниже)
-        settings = await db.siteSettings.create({
+        settings = await tenantPrisma.siteSettings.create({
           data: {
             id: 'default',
             data: {
@@ -104,7 +119,7 @@ export async function GET(request: NextRequest) {
 }
 
 // POST: Добавляем метод POST (аналогичный PUT) для обновления настроек
-export async function POST(request: Request) {
+export async function POST(request: NextRequest) {
   try {
     const session = await auth();
 
@@ -112,6 +127,14 @@ export async function POST(request: Request) {
     if (!session || !session.user) {
       return new NextResponse("Unauthorized", { status: 401 });
     }
+
+    // Получаем tenant из headers или query parameter
+    const tenantSlugFromHeader = request.headers.get('x-tenant-slug');
+    const tenantSlugFromQuery = request.nextUrl.searchParams.get('tenant');
+    const tenantSlug = tenantSlugFromQuery || tenantSlugFromHeader;
+
+    // Получаем Prisma клиент для tenant
+    const tenantPrisma = getPrismaForTenant(tenantSlug);
 
     // Получаем данные из запроса
     const body = await request.json();
@@ -199,10 +222,10 @@ export async function POST(request: Request) {
       Object.entries(settingsData).filter(([_, v]) => v !== undefined)
     );
 
-    logger.info("[SITE_SETTINGS_POST] Updating settings with:", filteredData);
+    logger.info(`[SITE_SETTINGS_POST] Updating settings for tenant: ${tenantSlug || 'default'} with:`, filteredData);
 
     // Сначала получаем текущие настройки
-    const currentSettings = await prisma.siteSettings.findUnique({
+    const currentSettings = await tenantPrisma.siteSettings.findUnique({
       where: {
         id: 'default'
       }
@@ -224,7 +247,7 @@ export async function POST(request: Request) {
     }
 
     // Обновляем настройки в базе с объединенными данными
-    const updatedSettings = await prisma.siteSettings.upsert({
+    const updatedSettings = await tenantPrisma.siteSettings.upsert({
       where: {
         id: 'default'
       },
@@ -238,8 +261,9 @@ export async function POST(request: Request) {
       }
     });
 
-    // Инвалидируем кэш настроек сайта
-    await serverCache.invalidate(CACHE_KEY);
+    // Инвалидируем кэш настроек сайта (tenant-specific)
+    const cacheKey = tenantSlug ? `${CACHE_KEY}_${tenantSlug}` : CACHE_KEY;
+    await serverCache.invalidate(cacheKey);
 
     // Явно устанавливаем кодировку UTF-8 для корректного отображения кириллицы
     return new NextResponse(
@@ -264,13 +288,21 @@ export async function POST(request: Request) {
 }
 
 // PUT: Обновление настроек сайта
-export async function PUT(request: Request) {
+export async function PUT(request: NextRequest) {
   try {
     const session = await auth();
 
     if (!session || !session.user || session.user.role !== "ADMIN") {
       return new NextResponse("Unauthorized", { status: 401 });
     }
+
+    // Получаем tenant из headers или query parameter
+    const tenantSlugFromHeader = request.headers.get('x-tenant-slug');
+    const tenantSlugFromQuery = request.nextUrl.searchParams.get('tenant');
+    const tenantSlug = tenantSlugFromQuery || tenantSlugFromHeader;
+
+    // Получаем Prisma клиент для tenant
+    const tenantPrisma = getPrismaForTenant(tenantSlug);
 
     // Получаем данные из запроса
     const body = await request.json();
@@ -356,10 +388,10 @@ export async function PUT(request: Request) {
       Object.entries(settingsData).filter(([_, v]) => v !== undefined)
     );
 
-    logger.info("[SITE_SETTINGS_PUT] Updating settings with:", filteredData);
+    logger.info(`[SITE_SETTINGS_PUT] Updating settings for tenant: ${tenantSlug || 'default'} with:`, filteredData);
 
     // Обновляем настройки в базе
-    const updatedSettings = await prisma.siteSettings.upsert({
+    const updatedSettings = await tenantPrisma.siteSettings.upsert({
       where: {
         id: 'default'
       },
@@ -375,21 +407,22 @@ export async function PUT(request: Request) {
 
     // Если передано новое изображение салона, обновляем его в таблице salon
     if (salonImage !== undefined) {
-      await prisma.salon.updateMany({
+      await tenantPrisma.salon.updateMany({
         data: {
           image: salonImage
         }
       });
     }
 
-    // Инвалидируем кэш настроек сайта
-    CacheProvider.invalidate.settings();
+    // Инвалидируем кэш настроек сайта (tenant-specific)
+    const cacheKey = tenantSlug ? `${CACHE_KEY}_${tenantSlug}` : CACHE_KEY;
+    await serverCache.invalidate(cacheKey);
 
     // Получаем обновленные настройки
-    const settings = await CacheProvider.getSiteSettings(true);
+    const settings = updatedSettings.data || {};
 
     // Получаем изображение салона для ответа
-    const salon = await prisma.salon.findFirst({
+    const salon = await tenantPrisma.salon.findFirst({
       select: {
         image: true
       }
@@ -411,10 +444,18 @@ export async function PUT(request: Request) {
 
 export async function PATCH(request: NextRequest) {
   try {
+    // Получаем tenant из headers или query parameter
+    const tenantSlugFromHeader = request.headers.get('x-tenant-slug');
+    const tenantSlugFromQuery = request.nextUrl.searchParams.get('tenant');
+    const tenantSlug = tenantSlugFromQuery || tenantSlugFromHeader;
+
+    // Получаем Prisma клиент для tenant
+    const tenantPrisma = getPrismaForTenant(tenantSlug);
+
     const body = await request.json();
 
     // Обновляем настройки сайта
-    const updatedSettings = await db.siteSettings.update({
+    const updatedSettings = await tenantPrisma.siteSettings.update({
       where: {
         id: body.id || 'default'
       },
@@ -423,8 +464,9 @@ export async function PATCH(request: NextRequest) {
       }
     });
 
-    // Инвалидируем кэш
-    serverCache.invalidate(CACHE_KEY);
+    // Инвалидируем кэш (tenant-specific)
+    const cacheKey = tenantSlug ? `${CACHE_KEY}_${tenantSlug}` : CACHE_KEY;
+    await serverCache.invalidate(cacheKey);
 
     // Явно устанавливаем кодировку UTF-8 для корректного отображения кириллицы
     return new NextResponse(

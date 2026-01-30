@@ -1,14 +1,60 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { CacheProvider } from "@/lib/cache-provider";
 import { logger } from '@/lib/production-logger';
+import { getPrismaForTenant } from "@/lib/db";
+import { serverCache } from "@/lib/server-cache";
 
 
-export async function GET() {
+export async function GET(request: NextRequest) {
   try {
-    logger.info("API: Запрос на получение публичной информации о сотрудниках");
+    // Получаем tenant из headers или query parameter
+    const tenantSlugFromHeader = request.headers.get('x-tenant-slug');
+    const tenantSlugFromQuery = request.nextUrl.searchParams.get('tenant');
+    const tenantSlug = tenantSlugFromQuery || tenantSlugFromHeader;
+
+    logger.info(`API: Запрос на получение публичной информации о сотрудниках (tenant: ${tenantSlug || 'default'})`);
     
-    // Используем кэшированные данные для сотрудников
-    const employees = await CacheProvider.getAllEmployees();
+    // Получаем Prisma клиент для tenant
+    const tenantPrisma = getPrismaForTenant(tenantSlug);
+
+    // Используем tenant-specific cache key
+    const cacheKey = tenantSlug ? `employees_public_${tenantSlug}` : 'employees_public';
+
+    // Получаем данные с кэшированием
+    const employees = await serverCache.get(cacheKey, async () => {
+      return await tenantPrisma.employee.findMany({
+        where: { isActive: true },
+        include: {
+          user: {
+            select: {
+              name: true,
+              email: true,
+              phone: true,
+            }
+          },
+          employeeServices: {
+            include: {
+              service: {
+                select: {
+                  name: true,
+                }
+              }
+            }
+          },
+          employeeSalons: {
+            include: {
+              salon: {
+                select: {
+                  id: true,
+                  name: true,
+                  address: true,
+                }
+              }
+            }
+          }
+        }
+      });
+    }, { ttl: 60 * 5 }); // Кэшируем на 5 минут
     
     logger.info(`API: Найдено сотрудников: ${employees?.length || 0}`);
 
@@ -27,21 +73,24 @@ export async function GET() {
         // Фильтруем null и undefined значения
         const specializations = services.filter(Boolean);
         
+        // Получаем первый салон из списка
+        const primarySalon = emp.employeeSalons?.[0]?.salon;
+        
         return {
           id: emp.id,
-          name: emp.name,
-          position: emp.position || 'Специалист',
-          experience: 1, // Значение по умолчанию, если поле отсутствует
+          name: emp.user?.name || 'Специалист',
+          position: emp.specialization || 'Специалист',
+          experience: emp.experience || 1,
           rating: typeof emp.rating === 'number' ? emp.rating.toFixed(1) : "5.0",
-          reviewCount: emp.reviewCount || 0,
+          reviewCount: emp.reviewsCount || 0,
           specializations: specializations.length > 0 ? specializations : ['Общие услуги'],
-          image: emp.image,
-          available: true, // Значение по умолчанию, если поле отсутствует
+          image: emp.photoUrl,
+          available: emp.isActive,
           bio: emp.bio || '',
-          salon: emp.primarySalon ? {
-            id: emp.primarySalon.id,
-            name: emp.primarySalon.name,
-            address: emp.primarySalon.address
+          salon: primarySalon ? {
+            id: primarySalon.id,
+            name: primarySalon.name,
+            address: primarySalon.address
           } : null
         };
       } catch (empError) {

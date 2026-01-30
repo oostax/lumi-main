@@ -26,6 +26,30 @@ export function getTenantSlug(request?: NextRequest): string | null {
 }
 
 /**
+ * Get tenant slug from URL query parameter (client-side)
+ * Useful for client components
+ */
+export function getTenantSlugFromURL(): string | null {
+  if (typeof window === 'undefined') return null;
+  
+  const params = new URLSearchParams(window.location.search);
+  return params.get('tenant');
+}
+
+/**
+ * Get tenant slug from either server headers or client URL
+ * Works in both server and client components
+ */
+export function getTenantSlugUniversal(request?: NextRequest): string | null {
+  // Try server-side first
+  const serverSlug = getTenantSlug(request);
+  if (serverSlug) return serverSlug;
+  
+  // Fallback to client-side
+  return getTenantSlugFromURL();
+}
+
+/**
  * Get tenant resolution strategy from headers
  */
 export function getTenantStrategy(request?: NextRequest): string | null {
