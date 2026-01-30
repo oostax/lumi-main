@@ -176,7 +176,7 @@ export function getCursorPaginationParams(params: PaginationParams) {
 export function buildSearchFilter<T extends string>(
   searchTerm: string | undefined,
   fields: T[]
-): Record<string, any> | undefined {
+): Record<string, unknown> | undefined {
   if (!searchTerm || searchTerm.trim().length === 0) {
     return undefined;
   }
@@ -263,7 +263,7 @@ export async function batchQuery<T, R>(
 /**
  * Кэширование результатов запросов на уровне приложения
  */
-const queryCache = new Map<string, { data: any; timestamp: number }>();
+const queryCache = new Map<string, { data: unknown; timestamp: number }>();
 const CACHE_TTL = 5 * 60 * 1000; // 5 минут
 
 export async function cachedQuery<T>(

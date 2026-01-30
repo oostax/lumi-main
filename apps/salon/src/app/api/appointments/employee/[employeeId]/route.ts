@@ -1,7 +1,8 @@
-import { createApiRoute, ApiHandler } from "@/lib/api-route";
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { logger } from '@/lib/production-logger';
+
 
 export async function GET(
   request: NextRequest,
@@ -82,7 +83,7 @@ export async function GET(
 
     return NextResponse.json(appointments);
   } catch (error) {
-    console.error("Ошибка при получении записей:", error);
+    logger.error("Ошибка при получении записей:", error);
     return NextResponse.json(
       { error: "Внутренняя ошибка сервера" },
       { status: 500 }

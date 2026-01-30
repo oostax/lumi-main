@@ -15,7 +15,7 @@ const sensitiveFields = {
 };
 
 // Вспомогательный метод для дешифрования полей в объекте
-function decryptObject(obj: Record<string, any>, fields: string[]) {
+function decryptObject(obj: Record<string, unknown>, fields: string[]) {
   if (!obj) return;
   
   fields.forEach(field => {
@@ -74,7 +74,7 @@ const prismaClientSingleton = () => {
                 decryptObject(item, fieldsToEncrypt);
               }
             } else if (typeof result === 'object') {
-              decryptObject(result as Record<string, any>, fieldsToEncrypt);
+              decryptObject(result as Record<string, unknown>, fieldsToEncrypt);
             }
           }
 

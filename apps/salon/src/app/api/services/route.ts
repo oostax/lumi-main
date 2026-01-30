@@ -1,4 +1,3 @@
-// @ts-nocheck - отключаем проверку типов для этого файла
 import { NextRequest } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
@@ -56,7 +55,7 @@ function parseBigInt(data: unknown): any {
   if (Array.isArray(data)) {
     return data.map(item => parseBigInt(item));
   } else if (data && typeof data === 'object') {
-    const result: Record<string, any> = { ...data as object };
+    const result: Record<string, unknown> = { ...data as object };
     for (const key in result) {
       if (typeof result[key] === 'bigint') {
         result[key] = Number(result[key]);
@@ -72,7 +71,7 @@ function parseBigInt(data: unknown): any {
 /**
  * GET обработчик для получения услуг
  */
-const getServices = async (req: NextRequest, params: Record<string, any>) => {
+const getServices = async (req: NextRequest, params: Record<string, unknown>) => {
   // Получаем параметры запроса
   const { salonId, categoryId, refresh, limit, offset } = params;
   const forceRefresh = refresh === "true";

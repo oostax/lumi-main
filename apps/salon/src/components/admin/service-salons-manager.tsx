@@ -8,7 +8,6 @@ import { Badge } from "@/components/ui/badge";
 import { 
   IconTrash, 
   IconPlus, 
-  IconBuilding, 
   IconEdit, 
   IconCurrencyRubel,
   IconClock,
@@ -34,7 +33,6 @@ import {
 import {
   Form,
   FormControl,
-  FormDescription,
   FormField,
   FormItem,
   FormLabel,

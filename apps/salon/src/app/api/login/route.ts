@@ -1,11 +1,8 @@
-// @ts-nocheck - отключаем проверку типов для этого файла
-import { createApiRoute, ApiHandler } from "@/lib/api-route";
 import { NextRequest, NextResponse } from "next/server";
-import { cookies } from "next/headers";
 import { prisma } from "@/lib/prisma";
 import { compare } from "bcryptjs";
-import { auth } from "@/lib/auth";
-import { v4 as uuidv4 } from 'uuid';
+import { logger } from '@/lib/production-logger';
+
 
 export async function POST(req: NextRequest) {
   try {
@@ -17,7 +14,7 @@ export async function POST(req: NextRequest) {
       // Вход через Telegram
       // Убеждаемся что telegramId это строка
       const telegramIdStr = String(telegramId);
-      console.log(`Login with telegramId: ${telegramIdStr} (type: ${typeof telegramIdStr})`);
+      logger.info(`Login with telegramId: ${telegramIdStr} (type: ${typeof telegramIdStr})`);
 
       // Создание возможных вариантов telegramId для поиска
       const telegramIdVariants = [
@@ -82,7 +79,7 @@ export async function POST(req: NextRequest) {
       );
     }
   } catch (error) {
-    console.error("Login error:", error);
+    logger.error("Login error:", error);
     return NextResponse.json(
       { error: "Ошибка при авторизации" },
       { status: 500 }

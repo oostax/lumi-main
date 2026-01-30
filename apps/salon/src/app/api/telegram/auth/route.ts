@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { hash } from "bcryptjs";
-import { Prisma, User, UserRole } from "@/generated/client";
+import { User, UserRole } from "@/generated/client";
 import { isEncrypted, decrypt } from "@/lib/encryption";
 import { rateLimiters } from "@/lib/rate-limiter";
+import { logger } from '@/lib/production-logger';
+
 
 interface UserWithEmployee extends User {
   employee: {
@@ -16,7 +17,7 @@ interface UserWithEmployee extends User {
 }
 
 async function handlePost(req: NextRequest) {
-  console.log("Telegram auth API called");
+  logger.info("Telegram auth API called");
 
   try {
     // Проверяем, является ли это запросом на связывание сотрудника
@@ -26,7 +27,7 @@ async function handlePost(req: NextRequest) {
 
     // Если это запрос на связывание сотрудника с существующим пользователем
     if (urlTelegramId && linkEmployee) {
-      console.log(`POST request to link employee for telegramId: ${urlTelegramId}`);
+      logger.info(`POST request to link employee for telegramId: ${urlTelegramId}`);
 
       // Находим пользователя
       const user = await prisma.user.findFirst({
@@ -85,14 +86,14 @@ async function handlePost(req: NextRequest) {
 
       // Если нашли сотрудника, связываем его с пользователем
       if (employee) {
-        console.log(`Found matching employee record with id: ${employee.id}`);
+        logger.info(`Found matching employee record with id: ${employee.id}`);
 
         await prisma.employee.update({
           where: { id: employee.id },
           data: { userId: user.id }
         });
 
-        console.log(`Linked employee with user: ${user.id}`);
+        logger.info(`Linked employee with user: ${user.id}`);
 
         const updatedUser = await prisma.user.findUnique({
           where: { id: user.id },
@@ -119,14 +120,14 @@ async function handlePost(req: NextRequest) {
         });
 
         if (availableEmployee) {
-          console.log(`Found available employee with id: ${availableEmployee.id}`);
+          logger.info(`Found available employee with id: ${availableEmployee.id}`);
 
           await prisma.employee.update({
             where: { id: availableEmployee.id },
             data: { userId: user.id }
           });
 
-          console.log(`Linked available employee with user: ${user.id}`);
+          logger.info(`Linked available employee with user: ${user.id}`);
 
           const updatedUser = await prisma.user.findUnique({
             where: { id: user.id },
@@ -171,7 +172,7 @@ async function handlePost(req: NextRequest) {
               }
             });
 
-            console.log(`Created new employee record with id: ${newEmployee.id}`);
+            logger.info(`Created new employee record with id: ${newEmployee.id}`);
 
             return NextResponse.json({
               success: true,
@@ -187,7 +188,7 @@ async function handlePost(req: NextRequest) {
               }
             });
           } catch (error) {
-            console.error("Error creating employee record:", error);
+            logger.error("Error creating employee record:", error);
             return NextResponse.json(
               { error: "Ошибка при создании сотрудника", details: String(error) },
               { status: 500 }
@@ -199,12 +200,12 @@ async function handlePost(req: NextRequest) {
 
     // Обычный POST запрос для авторизации
     const body = await req.json();
-    console.log("Request body:", JSON.stringify(body));
+    logger.info("Request body:", JSON.stringify(body));
 
     const { telegramId, firstName, lastName, username, phone } = body;
 
     if (!telegramId) {
-      console.log("Error: Telegram ID обязателен");
+      logger.info("Error: Telegram ID обязателен");
       return NextResponse.json(
         { error: "Telegram ID обязателен" },
         { status: 400 }
@@ -213,7 +214,7 @@ async function handlePost(req: NextRequest) {
 
     // Преобразовываем telegramId к строке, если это необходимо
     const telegramIdStr = String(telegramId);
-    console.log(`Looking for user with telegramId: ${telegramIdStr} (type: ${typeof telegramIdStr})`);
+    logger.info(`Looking for user with telegramId: ${telegramIdStr} (type: ${typeof telegramIdStr})`);
 
     // Проверяем, существует ли пользователь с таким telegramId
     let user = await prisma.user.findFirst({
@@ -224,18 +225,18 @@ async function handlePost(req: NextRequest) {
     }) as UserWithEmployee | null;
 
     if (user) {
-      console.log(`User found: ${user.id}, ${user.name}, role: ${user.role}`);
+      logger.info(`User found: ${user.id}, ${user.name}, role: ${user.role}`);
 
       // Проверяем, является ли пользователь сотрудником (role=EMPLOYEE), но запись в таблице employee отсутствует
       // Это может быть, если админ добавил сотрудника, но пользователь еще не авторизовался
       if (user.role === "EMPLOYEE" && !user.employee) {
-        console.log("Employee role detected but no employee record found");
+        logger.info("Employee role detected but no employee record found");
 
         // Find employee record by phone or email
         let employee = null;
 
         if (user.phone) {
-          console.log(`Searching for employee with phone ${user.phone}`);
+          logger.info(`Searching for employee with phone ${user.phone}`);
           employee = await prisma.employee.findFirst({
             where: {
               phone: user.phone,
@@ -246,7 +247,7 @@ async function handlePost(req: NextRequest) {
 
         // If no match by phone, try by email
         if (!employee && user.email) {
-          console.log(`Searching for employee with email ${user.email}`);
+          logger.info(`Searching for employee with email ${user.email}`);
           employee = await prisma.employee.findFirst({
             where: {
               email: user.email,
@@ -256,7 +257,7 @@ async function handlePost(req: NextRequest) {
         }
 
         if (employee) {
-          console.log(`Found matching employee record with id: ${employee.id}`);
+          logger.info(`Found matching employee record with id: ${employee.id}`);
 
           // Link employee with user
           await prisma.employee.update({
@@ -264,9 +265,9 @@ async function handlePost(req: NextRequest) {
             data: { userId: user.id }
           });
 
-          console.log(`Linked employee with user: ${user.id}`);
+          logger.info(`Linked employee with user: ${user.id}`);
         } else {
-          console.log("No matching employee record found for linking");
+          logger.info("No matching employee record found for linking");
 
           // Try to find any available unlinked employee record
           const availableEmployee = await prisma.employee.findFirst({
@@ -276,7 +277,7 @@ async function handlePost(req: NextRequest) {
           });
 
           if (availableEmployee) {
-            console.log(`Found available unlinked employee: ${availableEmployee.id}`);
+            logger.info(`Found available unlinked employee: ${availableEmployee.id}`);
 
             // Update user contact info if needed
             if (!user.phone && availableEmployee.phone) {
@@ -284,7 +285,7 @@ async function handlePost(req: NextRequest) {
                 where: { id: user.id },
                 data: { phone: availableEmployee.phone }
               });
-              console.log(`Updated user phone to match employee: ${availableEmployee.phone}`);
+              logger.info(`Updated user phone to match employee: ${availableEmployee.phone}`);
             }
 
             if (!user.email && availableEmployee.email) {
@@ -292,7 +293,7 @@ async function handlePost(req: NextRequest) {
                 where: { id: user.id },
                 data: { email: availableEmployee.email }
               });
-              console.log(`Updated user email to match employee: ${availableEmployee.email}`);
+              logger.info(`Updated user email to match employee: ${availableEmployee.email}`);
             }
 
             // Link the employee with user
@@ -301,7 +302,7 @@ async function handlePost(req: NextRequest) {
               data: { userId: user.id }
             });
 
-            console.log(`Linked available employee ${availableEmployee.id} to user ${user.id}`);
+            logger.info(`Linked available employee ${availableEmployee.id} to user ${user.id}`);
           }
         }
       }
@@ -320,11 +321,11 @@ async function handlePost(req: NextRequest) {
       });
     }
 
-    console.log("User not found by telegramId");
+    logger.info("User not found by telegramId");
 
     // Проверяем, существует ли пользователь с таким номером телефона (если указан)
     if (phone) {
-      console.log(`Checking by phone: ${phone}`);
+      logger.info(`Checking by phone: ${phone}`);
 
       // Загружаем всех пользователей и делаем дешифрование вручную
       const allUsers = await prisma.user.findMany({
@@ -359,7 +360,7 @@ async function handlePost(req: NextRequest) {
           // Проверяем, соответствует ли телефон одному из вариантов
           if (phoneVariants.some(variant => userPhone === variant)) {
             user = currentUser;
-            console.log(`User found by phone: ${user.id}, ${user.name}, phone: ${userPhone}`);
+            logger.info(`User found by phone: ${user.id}, ${user.name}, phone: ${userPhone}`);
 
             // Обновляем существующего пользователя, добавляя telegramId
             const updatedUser = await prisma.user.update({
@@ -371,7 +372,7 @@ async function handlePost(req: NextRequest) {
             }) as UserWithEmployee;
 
             user = updatedUser;
-            console.log(`User updated with telegramId: ${telegramId}`);
+            logger.info(`User updated with telegramId: ${telegramId}`);
 
             break;
           }
@@ -382,10 +383,10 @@ async function handlePost(req: NextRequest) {
       if (user) {
         // Enhanced employee linking for existing users
         if (user.role === "EMPLOYEE") {
-          console.log("Processing employee role user found by phone");
+          logger.info("Processing employee role user found by phone");
 
           if (!user.employee) {
-            console.log("No employee record linked to this user");
+            logger.info("No employee record linked to this user");
 
             // Try to find a matching employee record
             const employee = await prisma.employee.findFirst({
@@ -398,7 +399,7 @@ async function handlePost(req: NextRequest) {
             });
 
             if (employee) {
-              console.log(`Found matching employee record with id: ${employee.id}`);
+              logger.info(`Found matching employee record with id: ${employee.id}`);
 
               // Link the employee to the user
               await prisma.employee.update({
@@ -406,9 +407,9 @@ async function handlePost(req: NextRequest) {
                 data: { userId: user.id }
               });
 
-              console.log(`Linked employee record with user through phone/email match`);
+              logger.info(`Linked employee record with user through phone/email match`);
             } else {
-              console.log("No matching employee records found, looking for any available employee");
+              logger.info("No matching employee records found, looking for any available employee");
 
               // Try to find any unlinked employee record
               const availableEmployee = await prisma.employee.findFirst({
@@ -418,7 +419,7 @@ async function handlePost(req: NextRequest) {
               });
 
               if (availableEmployee) {
-                console.log(`Found unlinked employee: ${availableEmployee.id}`);
+                logger.info(`Found unlinked employee: ${availableEmployee.id}`);
 
                 // Link the employee to the user
                 await prisma.employee.update({
@@ -426,13 +427,13 @@ async function handlePost(req: NextRequest) {
                   data: { userId: user.id }
                 });
 
-                console.log(`Linked available employee to user ${user.id}`);
+                logger.info(`Linked available employee to user ${user.id}`);
               } else {
-                console.log("No available employee records found");
+                logger.info("No available employee records found");
               }
             }
           } else {
-            console.log(`User already linked to employee record with id: ${user.employee.id}`);
+            logger.info(`User already linked to employee record with id: ${user.employee.id}`);
           }
 
           // Reload user with freshly linked employee
@@ -467,7 +468,7 @@ async function handlePost(req: NextRequest) {
         });
 
         if (employee) {
-          console.log(`Found employee record with phone ${phone}, creating user account`);
+          logger.info(`Found employee record with phone ${phone}, creating user account`);
 
           // Создаем нового пользователя с ролью EMPLOYEE
           const newUser = await prisma.user.create({
@@ -485,7 +486,7 @@ async function handlePost(req: NextRequest) {
             data: { userId: newUser.id }
           });
 
-          console.log(`Created new user and linked with employee: ${employee.id}`);
+          logger.info(`Created new user and linked with employee: ${employee.id}`);
 
           return NextResponse.json({
             success: true,
@@ -515,7 +516,7 @@ async function handlePost(req: NextRequest) {
     );
 
   } catch (error) {
-    console.error("Error in Telegram auth:", error);
+    logger.error("Error in Telegram auth:", error);
     return NextResponse.json(
       { error: "Ошибка при обработке запроса", details: String(error) },
       { status: 500 }
@@ -526,17 +527,17 @@ async function handlePost(req: NextRequest) {
 export const POST = rateLimiters.strict(handlePost);
 
 async function handleGet(req: NextRequest) {
-  console.log("[AUTH API] GET запрос к /api/telegram/auth начат");
+  logger.info("[AUTH API] GET запрос к /api/telegram/auth начат");
 
   try {
     const url = new URL(req.url);
     const telegramId = url.searchParams.get("telegramId");
 
-    console.log(`[AUTH API] GET параметры: telegramId=${telegramId}, type=${typeof telegramId}`);
-    console.log(`[AUTH API] Полный URL запроса: ${req.url}`);
+    logger.info(`[AUTH API] GET параметры: telegramId=${telegramId}, type=${typeof telegramId}`);
+    logger.info(`[AUTH API] Полный URL запроса: ${req.url}`);
 
     if (!telegramId) {
-      console.log("[AUTH API] Отсутствует обязательный параметр telegramId");
+      logger.info("[AUTH API] Отсутствует обязательный параметр telegramId");
       return NextResponse.json(
         { error: "Отсутствует telegramId" },
         { status: 400 }
@@ -545,7 +546,7 @@ async function handleGet(req: NextRequest) {
 
     // Нормализация telegramId
     const telegramIdStr = String(telegramId).trim();
-    console.log(`[AUTH API] Нормализованный telegramId: ${telegramIdStr}`);
+    logger.info(`[AUTH API] Нормализованный telegramId: ${telegramIdStr}`);
 
     // Создание возможных вариантов telegramId для поиска
     const telegramIdVariants = [
@@ -554,7 +555,7 @@ async function handleGet(req: NextRequest) {
       telegramIdStr.replace(/[^0-9]/g, "") // Только цифры
     ].filter(Boolean).filter((value, index, self) => self.indexOf(value) === index); // Уникальные значения
 
-    console.log(`[AUTH API] Варианты для поиска telegramId: ${JSON.stringify(telegramIdVariants)}`);
+    logger.info(`[AUTH API] Варианты для поиска telegramId: ${JSON.stringify(telegramIdVariants)}`);
 
     // Ищем пользователя по вариантам telegramId
     let user = null;
@@ -572,7 +573,7 @@ async function handleGet(req: NextRequest) {
 
       // Если пользователь не найден, проверяем все записи
       if (!user) {
-        console.log("[AUTH API] Пользователь не найден, пробуем ручной поиск");
+        logger.info("[AUTH API] Пользователь не найден, пробуем ручной поиск");
         const allUsers = await prisma.user.findMany({
           where: { telegramId: { not: null } },
           include: {
@@ -591,23 +592,23 @@ async function handleGet(req: NextRequest) {
               variant.includes(normalizedStoredId)
             )) {
               user = currentUser;
-              console.log(`[AUTH API] Найдено соответствие по частичному совпадению: ${currentUser.telegramId}`);
+              logger.info(`[AUTH API] Найдено соответствие по частичному совпадению: ${currentUser.telegramId}`);
               break;
             }
           }
         }
       }
     } catch (searchError) {
-      console.error("[AUTH API] Ошибка при поиске пользователя:", searchError);
+      logger.error("[AUTH API] Ошибка при поиске пользователя:", searchError);
     }
 
     if (user) {
-      console.log(`[AUTH API] Пользователь найден: ${user.id}, ${user.name}, telegramId: ${user.telegramId}`);
+      logger.info(`[AUTH API] Пользователь найден: ${user.id}, ${user.name}, telegramId: ${user.telegramId}`);
 
       try {
         // Обновляем формат telegramId, если он отличается от запрашиваемого
         if (user.telegramId !== telegramIdStr) {
-          console.log(`[AUTH API] Обновление формата telegramId: ${user.telegramId} -> ${telegramIdStr}`);
+          logger.info(`[AUTH API] Обновление формата telegramId: ${user.telegramId} -> ${telegramIdStr}`);
           await prisma.user.update({
             where: { id: user.id },
             data: { telegramId: telegramIdStr }
@@ -632,7 +633,7 @@ async function handleGet(req: NextRequest) {
           }
         });
       } catch (updateError) {
-        console.error("[AUTH API] Ошибка при обновлении telegramId пользователя:", updateError);
+        logger.error("[AUTH API] Ошибка при обновлении telegramId пользователя:", updateError);
         // Продолжаем и возвращаем пользователя даже если не удалось обновить telegramId
         return NextResponse.json({
           success: true,
@@ -654,14 +655,14 @@ async function handleGet(req: NextRequest) {
     }
 
     // Если пользователь не найден, возвращаем сообщение об отсутствии пользователя
-    console.log(`[AUTH API] Пользователь не найден для telegramId: ${telegramIdStr}`);
+    logger.info(`[AUTH API] Пользователь не найден для telegramId: ${telegramIdStr}`);
 
     return NextResponse.json(
       { error: "Пользователь не найден", success: false },
       { status: 404 }
     );
   } catch (error) {
-    console.error("[AUTH API] Общая ошибка обработки запроса:", error);
+    logger.error("[AUTH API] Общая ошибка обработки запроса:", error);
     return NextResponse.json(
       { error: "Внутренняя ошибка сервера" },
       { status: 500 }

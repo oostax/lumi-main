@@ -16,7 +16,6 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
-import { ThemeToggle } from "@/components/theme-toggle";
 
 interface UserNavProps {
   user: {

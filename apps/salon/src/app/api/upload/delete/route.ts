@@ -1,8 +1,8 @@
-// @ts-nocheck - отключаем проверку типов для этого файла
-import { createApiRoute, ApiHandler } from "@/lib/api-route";
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { del } from '@vercel/blob';
+import { logger } from '@/lib/production-logger';
+
 
 export async function DELETE(request: Request) {
   try {
@@ -36,7 +36,7 @@ export async function DELETE(request: Request) {
       message: "File deleted successfully"
     });
   } catch (error) {
-    console.error("Error deleting file:", error);
+    logger.error("Error deleting file:", error);
     return NextResponse.json(
       { error: "Failed to delete file", details: (error as Error).message },
       { status: 500 }

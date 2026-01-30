@@ -1,20 +1,15 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Button } from "@/components/ui/button";
 import {
   CalendarDays,
   ClipboardList,
   LayoutDashboard,
-  LogOut,
   User,
-  Home,
   BanknoteIcon,
   Star
 } from "lucide-react";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { MobileNav } from "@/components/employee/mobile-nav";
-import { ThemeToggle } from "@/components/theme-toggle";
 import { EmployeeSideNav } from "@/components/employee/sidebar-nav";
 
 export default async function EmployeeDashboardLayout({

@@ -1,8 +1,8 @@
-// @ts-nocheck - отключаем проверку типов для этого файла
-import { createApiRoute, ApiHandler } from "@/lib/api-route";
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { logger } from '@/lib/production-logger';
+
 
 /**
  * Валидация промокода
@@ -133,7 +133,7 @@ export async function POST(req: NextRequest) {
     });
 
   } catch (error) {
-    console.error("[PROMO_CODE_VALIDATE]", error);
+    logger.error("[PROMO_CODE_VALIDATE]", error);
     return NextResponse.json(
       { error: "Внутренняя ошибка сервера" },
       { status: 500 }

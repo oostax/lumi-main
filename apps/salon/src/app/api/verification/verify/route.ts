@@ -1,7 +1,7 @@
-// @ts-nocheck - отключаем проверку типов для этого файла
-import { createApiRoute, ApiHandler } from "@/lib/api-route";
 import { NextRequest, NextResponse } from "next/server";
-import { normalizePhone, verifyCode } from "@/lib/verification";
+import { verifyCode } from "@/lib/verification";
+import { logger } from '@/lib/production-logger';
+
 
 export async function POST(req: NextRequest) {
   try {
@@ -31,7 +31,7 @@ export async function POST(req: NextRequest) {
     }
     
   } catch (error) {
-    console.error("Error verifying code:", error);
+    logger.error("Error verifying code:", error);
     return NextResponse.json(
       { error: "Ошибка при проверке кода", verified: false },
       { status: 500 }

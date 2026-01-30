@@ -1,10 +1,7 @@
-// @ts-nocheck - отключаем проверку типов для этого файла
-import { createApiRoute, ApiHandler } from "@/lib/api-route";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
-import { PrismaClient } from "@/generated/client";
 import { CacheProvider } from '@/lib/cache-provider';
 import { serverCache } from "@/lib/server-cache";
 
@@ -135,76 +132,45 @@ export async function GET(request: NextRequest) {
           where.active = true;
         }
         
-        // Выполняем запрос к базе данных
+        // ✅ ОПТИМИЗИРОВАНО: Загружаем все данные одним запросом (избегаем N+1)
         const data = await prisma.employee.findMany({
           where,
           orderBy: {
             name: "asc"
           },
-          include: includeAllSalons ? {
+          include: {
             employeeSalons: {
               include: {
                 salon: true
               }
+            },
+            reviews: {
+              where: { status: "APPROVED" }
             }
-          } : undefined
+          }
         });
         
-        // Для каждого сотрудника получаем дополнительную информацию
-        const result = await Promise.all(data.map(async (employee: unknown) => {
-          // Type guard to safely access employee properties
-          if (!employee || typeof employee !== 'object') {
-            return null;
-          }
-          
-          // Type assertion after basic check
-          const employeeObj = employee as {
-            id: string;
-            employeeSalons?: any[];
-            rating?: number;
-          };
-          
-          let employeeSalons = employeeObj.employeeSalons;
-          
-          // Получаем салоны, если они не были включены в основной запрос
-          if (!includeAllSalons) {
-            employeeSalons = await prisma.employeeSalon.findMany({
-              where: { employeeId: employeeObj.id },
-              include: { salon: true }
-            });
-          }
-          
-          // Получаем отзывы
-          const reviews = await prisma.employeeReview.findMany({
-            where: { 
-              employeeId: employeeObj.id,
-              status: "APPROVED"
-            }
-          });
-          
-          // Вычисляем рейтинг
-          let rating = employeeObj.rating || 5.0;
-          if (reviews.length > 0) {
-            const sum = reviews.reduce((acc, review) => acc + review.rating, 0);
-            rating = parseFloat((sum / reviews.length).toFixed(1));
+        // Обрабатываем данные без дополнительных запросов к БД
+        const result = data.map((employee: any) => {
+          // Вычисляем рейтинг из полученных отзывов
+          let rating = employee.rating || 5.0;
+          if (employee.reviews && employee.reviews.length > 0) {
+            const sum = employee.reviews.reduce((acc: number, review: any) => acc + review.rating, 0);
+            rating = parseFloat((sum / employee.reviews.length).toFixed(1));
           }
           
           // Находим основной салон
-          const primarySalon = employeeSalons?.find((es: unknown) => {
-            return typeof es === 'object' && es !== null && 'isPrimary' in es && es.isPrimary;
-          })?.salon ||
-            (employeeSalons && employeeSalons.length > 0 ? employeeSalons[0].salon : null);
+          const primarySalon = employee.employeeSalons?.find((es: any) => es.isPrimary)?.salon ||
+            (employee.employeeSalons && employee.employeeSalons.length > 0 ? employee.employeeSalons[0].salon : null);
           
           // Возвращаем обработанные данные
           return {
-            ...employeeObj,
-            employeeSalons,
-            reviews,
+            ...employee,
             rating,
-            reviewCount: reviews.length,
+            reviewCount: employee.reviews?.length || 0,
             primarySalon
           };
-        }).filter(Boolean));
+        });
         
         return result;
       },
@@ -217,7 +183,7 @@ export async function GET(request: NextRequest) {
       }
     });
   } catch (error) {
-    console.error("Error fetching employees:", error);
+    logger.error("Error fetching employees:", error);
     return NextResponse.json(
       { error: "Failed to fetch employees" },
       { status: 500 }

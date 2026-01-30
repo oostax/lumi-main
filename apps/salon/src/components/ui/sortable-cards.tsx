@@ -22,7 +22,6 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { restrictToParentElement } from "@dnd-kit/modifiers";
-import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 
 // Интерфейс для элемента, который можно сортировать
@@ -76,6 +75,8 @@ export const SortableCard = React.memo(({ item, className }: SortableCardProps) 
     </div>
   );
 });
+
+SortableCard.displayName = 'SortableCard';
 
 // Интерфейс для компонента SortableCards
 interface SortableCardsProps {

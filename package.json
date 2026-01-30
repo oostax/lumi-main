@@ -8,6 +8,7 @@
         "format": "prettier --write \"**/*.{ts,tsx,md}\""
     },
     "devDependencies": {
+        "@playwright/test": "^1.58.0",
         "prettier": "^3.4.2",
         "turbo": "^2.3.3"
     },
@@ -19,6 +20,21 @@
     "dependencies": {
         "@types/nodemailer": "^6.4.21",
         "bcryptjs": "^3.0.3",
-    "nodemailer": "^7.0.12"
-    }
+        "nodemailer": "^7.0.12"
+    },
+    "version": "1.0.0",
+    "description": "Beauty salon management SaaS with admin panel and multi-tenant client app.",
+    "main": "test-medicine-category.spec.js",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/oostax/lumi-main.git"
+    },
+    "keywords": [],
+    "author": "",
+    "license": "ISC",
+    "type": "commonjs",
+    "bugs": {
+        "url": "https://github.com/oostax/lumi-main/issues"
+    },
+    "homepage": "https://github.com/oostax/lumi-main#readme"
 }

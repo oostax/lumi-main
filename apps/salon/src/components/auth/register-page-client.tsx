@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import UserAuthForm from "@/components/auth/user-auth-form";
 import { TelegramAuth } from "@/components/auth/telegram-auth";
 import { Button } from "@/components/ui/button";
 import { IconArrowLeft } from "@tabler/icons-react";

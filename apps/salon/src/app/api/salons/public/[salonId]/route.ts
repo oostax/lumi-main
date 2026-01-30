@@ -1,7 +1,7 @@
-// @ts-nocheck - отключаем проверку типов для этого файла
-import { createApiRoute, ApiHandler } from "@/lib/api-route";
 import { NextResponse } from "next/server";
 import { CacheProvider } from "@/lib/cache-provider";
+import { logger } from '@/lib/production-logger';
+
 
 // Получить один салон по ID (публичный эндпоинт)
 export async function GET(
@@ -30,7 +30,7 @@ export async function GET(
     
     return response;
   } catch (error) {
-    console.error("[PUBLIC_SALON_GET]", error);
+    logger.error("[PUBLIC_SALON_GET]", error);
     return new NextResponse("Internal error", { status: 500 });
   }
 } 

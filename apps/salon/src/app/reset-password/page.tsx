@@ -1,6 +1,5 @@
 "use client";
 
-// @ts-nocheck - отключаем проверку типов для этого файла
 import { useState, useEffect, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { z } from "zod";

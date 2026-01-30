@@ -3,8 +3,6 @@
 import { cn } from "@/lib/utils";
 import {
     CheckCircle,
-    Clock,
-    Star,
     TrendingUp,
     Video,
     Globe,
@@ -151,11 +149,11 @@ function BentoGrid({ items }: BentoGridProps) {
                         ) : null}
                         
                         <div className="flex items-center justify-between mb-2">
-                            <div className="w-10 h-10 rounded-full flex items-center justify-center bg-primary/10 dark:bg-primary/20 group-hover:bg-primary/20 transition-all duration-500 shadow-sm">
+                            <div className="w-10 h-10 rounded-full flex items-center justify-center bg-gradient-to-br from-primary/20 to-primary/10 dark:from-primary/30 dark:to-primary/20 group-hover:from-primary/30 group-hover:to-primary/20 transition-all duration-500 shadow-md border border-primary/10">
                                 {item.icon}
                             </div>
                             {item.status && (
-                                <span className="text-xs font-medium px-3 py-1.5 rounded-full backdrop-blur-sm bg-secondary/10 text-secondary shadow-sm">
+                                <span className="text-xs font-semibold px-3 py-1.5 rounded-full backdrop-blur-sm bg-primary/10 text-primary border border-primary/20 shadow-sm">
                                     {item.status}
                                 </span>
                             )}
@@ -187,7 +185,7 @@ function BentoGrid({ items }: BentoGridProps) {
                                 {item.tags?.map((tag, i) => (
                                     <span
                                         key={i}
-                                        className="px-2.5 py-1.5 rounded-full bg-primary/5 text-primary backdrop-blur-sm transition-all duration-200 hover:bg-primary/10"
+                                        className="px-2.5 py-1.5 rounded-full bg-primary/10 text-primary font-medium border border-primary/20 backdrop-blur-sm transition-all duration-200 hover:bg-primary/15 hover:border-primary/30"
                                     >
                                         {tag}
                                     </span>
@@ -211,17 +209,19 @@ function BentoGrid({ items }: BentoGridProps) {
                 // Dynamic background gradient styles for dark mode
                 const containerStyle = isDarkMode 
                     ? { 
-                        background: 'linear-gradient(180deg, rgba(45, 55, 95, 0.95) 0%, rgba(35, 42, 75, 0.98) 100%)',
-                        boxShadow: '0 4px 30px rgba(0, 0, 0, 0.2)'
+                        background: 'linear-gradient(135deg, rgba(45, 55, 95, 0.95) 0%, rgba(35, 42, 75, 0.98) 100%)',
+                        boxShadow: '0 8px 32px rgba(0, 0, 0, 0.3)'
                       } 
-                    : {};
+                    : {
+                        background: 'linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(249, 250, 251, 0.98) 100%)'
+                      };
 
                 const containerClasses = cn(
                     "group relative p-5 rounded-xl overflow-hidden transition-all duration-500",
-                    "border border-gray-100/80 dark:border-white/10",
-                    isDarkMode ? "bg-transparent" : "bg-white/80 dark:bg-transparent backdrop-blur-sm",
-                    "hover:shadow-xl hover:shadow-primary/10 dark:hover:shadow-primary/5",
-                    "hover:-translate-y-1 will-change-transform h-full flex flex-col",
+                    "border border-gray-200/60 dark:border-white/10",
+                    isDarkMode ? "bg-transparent" : "bg-white/90 dark:bg-transparent backdrop-blur-sm shadow-sm",
+                    "hover:shadow-2xl hover:shadow-primary/10 dark:hover:shadow-primary/5",
+                    "hover:-translate-y-1 hover:border-primary/30 will-change-transform h-full flex flex-col",
                     item.colSpan === 2 ? "md:col-span-2" : "col-span-1",
                     {
                         "shadow-lg shadow-primary/5 -translate-y-1":

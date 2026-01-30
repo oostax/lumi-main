@@ -1,8 +1,8 @@
-// @ts-nocheck - отключаем проверку типов для этого файла
-import { createApiRoute, ApiHandler } from "@/lib/api-route";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
+import { logger } from '@/lib/production-logger';
+
 
 /**
  * Получение списка пользователей
@@ -70,7 +70,7 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json(formattedUsers);
   } catch (error) {
-    console.error("[USERS_GET]", error);
+    logger.error("[USERS_GET]", error);
     return NextResponse.json(
       { error: "Внутренняя ошибка сервера" },
       { status: 500 }

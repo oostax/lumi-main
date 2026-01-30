@@ -1,10 +1,10 @@
-// @ts-nocheck - отключаем проверку типов для этого файла
-import { createApiRoute, ApiHandler } from "@/lib/api-route";
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { format } from "date-fns";
 import { z } from "zod";
+import { logger } from '@/lib/production-logger';
+
 
 // Схема валидации для входящих данных
 const employeeKPISchema = z.object({
@@ -40,7 +40,7 @@ export async function GET(request: NextRequest) {
       WHERE table_schema = 'public'
     `;
 
-    // @ts-ignore - Проверка существования таблицы
+    // @ts-expect-error - Проверка существования таблицы
     const employeeKPITableExists = Array.isArray(tablesInDb) && tablesInDb.some((t: unknown) => t.table_name === 'EmployeeKPI');
     
     if (!employeeKPITableExists) {
@@ -61,7 +61,7 @@ export async function GET(request: NextRequest) {
     }
 
     try {
-      // @ts-ignore - Получаем данные если таблица существует
+      // @ts-expect-error - Получаем данные если таблица существует
       const employeeKPIs = await prisma.employeeKPI.findMany({
         where,
         orderBy: [
@@ -83,11 +83,11 @@ export async function GET(request: NextRequest) {
       
       return NextResponse.json(employeeKPIs);
     } catch (error) {
-      console.error("Error fetching EmployeeKPI data:", error);
+      logger.error("Error fetching EmployeeKPI data:", error);
       return NextResponse.json([], { status: 500 });
     }
   } catch (error) {
-    console.error("[EMPLOYEE_KPI_GET]", error);
+    logger.error("[EMPLOYEE_KPI_GET]", error);
     return new NextResponse("Internal error", { status: 500 });
   }
 }
@@ -133,7 +133,7 @@ export async function POST(request: NextRequest) {
       WHERE table_schema = 'public'
     `;
 
-    // @ts-ignore - Проверка существования таблицы
+    // @ts-expect-error - Проверка существования таблицы
     const employeeKPITableExists = Array.isArray(tablesInDb) && tablesInDb.some((t: unknown) => t.table_name === 'EmployeeKPI');
     
     if (!employeeKPITableExists) {
@@ -171,7 +171,7 @@ export async function POST(request: NextRequest) {
       }
 
       // Проверка существования записи для этого сотрудника, KPI и периода
-      // @ts-ignore - Используем динамический доступ к модели
+      // @ts-expect-error - Используем динамический доступ к модели
       const existingRecord = await prisma.employeeKPI.findFirst({
         where: {
           employeeId,
@@ -185,7 +185,7 @@ export async function POST(request: NextRequest) {
       
       if (existingRecord) {
         // Обновление существующей записи
-        // @ts-ignore - Используем динамический доступ к модели
+        // @ts-expect-error - Используем динамический доступ к модели
         result = await prisma.employeeKPI.update({
           where: {
             id: existingRecord.id
@@ -201,7 +201,7 @@ export async function POST(request: NextRequest) {
         });
       } else {
         // Создание новой записи
-        // @ts-ignore - Используем динамический доступ к модели
+        // @ts-expect-error - Используем динамический доступ к модели
         result = await prisma.employeeKPI.create({
           data: {
             employeeId,
@@ -221,14 +221,14 @@ export async function POST(request: NextRequest) {
 
       return NextResponse.json(result);
     } catch (error) {
-      console.error("Error creating/updating EmployeeKPI:", error);
+      logger.error("Error creating/updating EmployeeKPI:", error);
       return NextResponse.json(
         { error: "Ошибка при создании/обновлении KPI сотрудника" },
         { status: 500 }
       );
     }
   } catch (error) {
-    console.error("[EMPLOYEE_KPI_POST]", error);
+    logger.error("[EMPLOYEE_KPI_POST]", error);
     return new NextResponse("Internal error", { status: 500 });
   }
 } 

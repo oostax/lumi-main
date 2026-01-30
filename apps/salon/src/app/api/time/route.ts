@@ -1,6 +1,6 @@
-// @ts-nocheck - отключаем проверку типов для этого файла
-import { createApiRoute, ApiHandler } from "@/lib/api-route";
 import { NextResponse } from "next/server";
+import { logger } from '@/lib/production-logger';
+
 
 // Simple endpoint to return the current server time
 // Used for checking client-server time synchronization
@@ -20,7 +20,7 @@ export async function GET() {
       }
     });
   } catch (error) {
-    console.error("Error in time API:", error);
+    logger.error("Error in time API:", error);
     return NextResponse.json(
       { error: "Failed to retrieve server time" },
       { status: 500 }

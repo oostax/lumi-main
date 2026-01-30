@@ -1,11 +1,9 @@
 "use client";
 
-// @ts-nocheck - отключаем проверку типов для этого файла
 import { useEffect, useState } from "react";
 import { Header } from "@/components/header";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent } from "@/components/ui/card";
 import { CalendarIcon, MapPinIcon, PhoneIcon, ClockIcon } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";

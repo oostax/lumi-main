@@ -1,4 +1,3 @@
-// @ts-nocheck - отключаем проверку типов для этого файла
 import { NextRequest } from "next/server";
 import { createGetRoute, ApiHandler } from "@/lib/api-route";
 import { serverCache } from "@/lib/server-cache";

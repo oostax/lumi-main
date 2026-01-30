@@ -20,6 +20,10 @@ export interface IndustryConfig {
     clients: string;
     location: string;
     locations: string;
+    // Добавляем падежи для правильной грамматики
+    locationGenitive: string; // родительный: "клиники", "салона"
+    locationAccusative: string; // винительный: "клинику", "салон"
+    clientsGenitive: string; // родительный: "пациентов", "клиентов"
   };
   features: {
     showServices: boolean;
@@ -31,7 +35,7 @@ export interface IndustryConfig {
   };
 }
 
-const industryConfigs: Record<CompanyIndustry, IndustryConfig> = {
+const industryConfigs: Record<CompunknownIndustry, IndustryConfig> = {
   BEAUTY: {
     id: 'BEAUTY',
     name: 'Салон красоты',
@@ -48,6 +52,9 @@ const industryConfigs: Record<CompanyIndustry, IndustryConfig> = {
       clients: 'клиенты',
       location: 'салон',
       locations: 'салоны',
+      locationGenitive: 'салона',
+      locationAccusative: 'салон',
+      clientsGenitive: 'клиентов',
     },
     features: { showServices: true, showSpecialists: true, showReviews: true, showInventory: true, showPayments: true, showSchedule: true },
   },
@@ -67,6 +74,9 @@ const industryConfigs: Record<CompanyIndustry, IndustryConfig> = {
       clients: 'пациенты',
       location: 'клиника',
       locations: 'клиники',
+      locationGenitive: 'клиники',
+      locationAccusative: 'клинику',
+      clientsGenitive: 'пациентов',
     },
     features: { showServices: true, showSpecialists: true, showReviews: true, showInventory: true, showPayments: true, showSchedule: true },
   },
@@ -86,6 +96,9 @@ const industryConfigs: Record<CompanyIndustry, IndustryConfig> = {
       clients: 'члены',
       location: 'клуб',
       locations: 'клубы',
+      locationGenitive: 'клуба',
+      locationAccusative: 'клуб',
+      clientsGenitive: 'членов',
     },
     features: { showServices: true, showSpecialists: true, showReviews: true, showInventory: false, showPayments: true, showSchedule: true },
   },
@@ -105,6 +118,9 @@ const industryConfigs: Record<CompanyIndustry, IndustryConfig> = {
       clients: 'студенты',
       location: 'класс',
       locations: 'классы',
+      locationGenitive: 'класса',
+      locationAccusative: 'класс',
+      clientsGenitive: 'студентов',
     },
     features: { showServices: true, showSpecialists: true, showReviews: true, showInventory: false, showPayments: true, showSchedule: true },
   },
@@ -124,6 +140,9 @@ const industryConfigs: Record<CompanyIndustry, IndustryConfig> = {
       clients: 'клиенты',
       location: 'офис',
       locations: 'офисы',
+      locationGenitive: 'офиса',
+      locationAccusative: 'офис',
+      clientsGenitive: 'клиентов',
     },
     features: { showServices: true, showSpecialists: true, showReviews: true, showInventory: true, showPayments: true, showSchedule: true },
   },
@@ -143,6 +162,9 @@ const industryConfigs: Record<CompanyIndustry, IndustryConfig> = {
       clients: 'клиенты',
       location: 'локация',
       locations: 'локации',
+      locationGenitive: 'локации',
+      locationAccusative: 'локацию',
+      clientsGenitive: 'клиентов',
     },
     features: { showServices: true, showSpecialists: true, showReviews: true, showInventory: true, showPayments: true, showSchedule: true },
   },

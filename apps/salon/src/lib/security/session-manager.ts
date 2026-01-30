@@ -226,7 +226,7 @@ export async function getAccountSecurityInfo(userId: string) {
 export async function logSuspiciousActivity(
   userId: string,
   activityType: 'FAILED_LOGIN' | 'MULTIPLE_SESSIONS' | 'PASSWORD_RESET' | 'UNUSUAL_LOCATION',
-  details: Record<string, any>
+  details: Record<string, unknown>
 ): Promise<void> {
   logger.warn('Suspicious activity detected', {
     userId,

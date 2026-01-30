@@ -1,5 +1,3 @@
-// @ts-nocheck - отключаем проверку типов для этого файла
-import { createApiRoute, ApiHandler } from "@/lib/api-route";
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { v4 as uuidv4 } from "uuid";

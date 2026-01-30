@@ -16,7 +16,7 @@ export function saveContactFromWebhook(telegramId: string, phoneNumber: string) 
     timestamp: Date.now()
   });
   
-  console.log(`Contact saved for telegramId ${telegramId}: ${phoneNumber}`);
+  logger.info(`Contact saved for telegramId ${telegramId}: ${phoneNumber}`);
   
   // Очистка старых данных
   cleanupOldContacts();
@@ -35,7 +35,7 @@ function cleanupOldContacts() {
 
 // Обработчик для запроса контакта пользователя по Telegram ID
 export async function POST(req: NextRequest) {
-  console.log("GET Contact API called");
+  logger.info("GET Contact API called");
   
   try {
     // Получаем тело запроса
@@ -43,14 +43,14 @@ export async function POST(req: NextRequest) {
     const { telegramId } = body;
     
     if (!telegramId) {
-      console.log("Error: telegramId is required");
+      logger.info("Error: telegramId is required");
       return NextResponse.json(
         { error: "Отсутствует telegramId" },
         { status: 400 }
       );
     }
     
-    console.log(`Getting contact for telegramId: ${telegramId}`);
+    logger.info(`Getting contact for telegramId: ${telegramId}`);
     
     // Проверяем, есть ли уже пользователь с таким telegramId
     const user = await prisma.user.findFirst({
@@ -59,7 +59,7 @@ export async function POST(req: NextRequest) {
     
     // Если пользователь найден и у него есть номер телефона, возвращаем его
     if (user?.phone) {
-      console.log(`User found, returning phone: ${user.phone}`);
+      logger.info(`User found, returning phone: ${user.phone}`);
       return NextResponse.json({ phone: user.phone });
     }
     
@@ -67,7 +67,7 @@ export async function POST(req: NextRequest) {
     const savedContact = latestContacts.get(String(telegramId));
     
     if (savedContact && savedContact.phone) {
-      console.log(`Found saved contact for telegramId ${telegramId}: ${savedContact.phone}`);
+      logger.info(`Found saved contact for telegramId ${telegramId}: ${savedContact.phone}`);
       
       // Сохраняем номер в базу данных для повторного использования
       if (user) {
@@ -76,9 +76,9 @@ export async function POST(req: NextRequest) {
             where: { id: user.id },
             data: { phone: savedContact.phone }
           });
-          console.log(`Updated user with actual phone number: ${savedContact.phone}`);
+          logger.info(`Updated user with actual phone number: ${savedContact.phone}`);
         } catch (error) {
-          console.error("Error updating user with phone number:", error);
+          logger.error("Error updating user with phone number:", error);
         }
       }
       
@@ -92,7 +92,7 @@ export async function POST(req: NextRequest) {
     );
     
   } catch (error) {
-    console.error("Error in get-contact API:", error);
+    logger.error("Error in get-contact API:", error);
     return NextResponse.json(
       { error: "Внутренняя ошибка сервера" },
       { status: 500 }

@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { auth } from '@/lib/auth';
 import { InventoryTransactionType } from '@prisma/client';
+import { logger } from '@/lib/production-logger';
+
 
 // POST /api/inventory/transactions - Create stock movement
 export async function POST(request: NextRequest) {
@@ -75,7 +77,7 @@ export async function POST(request: NextRequest) {
 
         return NextResponse.json(result);
     } catch (error) {
-        console.error("Error creating transaction:", error);
+        logger.error("Error creating transaction:", error);
         return new NextResponse("Internal Error", { status: 500 });
     }
 }

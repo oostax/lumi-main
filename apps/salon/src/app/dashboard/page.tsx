@@ -1,4 +1,3 @@
-// @ts-nocheck - отключаем проверку типов для этого файла
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { AppSidebar } from "@/components/app-sidebar"

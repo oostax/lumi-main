@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { IconHome, IconUsers, IconCalendarEvent, IconSettings, IconMenu2, IconX, IconChevronRight, IconExternalLink, IconCash, IconChevronLeft, IconMessageStar, IconUserCircle, IconClock } from "@tabler/icons-react";
+import { IconHome, IconUsers, IconCalendarEvent, IconMenu2, IconX, IconChevronRight, IconExternalLink, IconCash, IconChevronLeft, IconMessageStar, IconUserCircle, IconClock } from "@tabler/icons-react";
 import { motion, AnimatePresence } from "framer-motion";
 
 interface SidebarItem {

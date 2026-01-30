@@ -1,8 +1,8 @@
-// @ts-nocheck - отключаем проверку типов для этого файла
-import { createApiRoute, ApiHandler } from "@/lib/api-route";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
+import { logger } from '@/lib/production-logger';
+
 
 // Кеширование на 15 минут
 export const revalidate = 900;
@@ -58,7 +58,7 @@ export async function GET(
         try {
           workingHours = JSON.parse(salon.openingHours);
         } catch (e) {
-          console.error("Error parsing openingHours JSON:", e);
+          logger.error("Error parsing openingHours JSON:", e);
         }
       }
     }
@@ -92,7 +92,7 @@ export async function GET(
     
     return response;
   } catch (error) {
-    console.error("Error fetching salon hours:", error);
+    logger.error("Error fetching salon hours:", error);
     return NextResponse.json(
       { error: "Failed to fetch salon hours" },
       { status: 500 }

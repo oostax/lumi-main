@@ -1,4 +1,3 @@
-// @ts-nocheck - отключаем проверку типов для этого файла
 import { Metadata } from "next";
 import { Suspense } from "react";
 import { viewport } from "../viewport";

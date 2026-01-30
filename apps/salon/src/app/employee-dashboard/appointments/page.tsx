@@ -1,6 +1,6 @@
 import { Metadata } from "next";
 import { auth } from "@/lib/auth";
-import { isSameDay, isAfter, isBefore, addDays } from "date-fns";
+import { isSameDay, isAfter, isBefore } from "date-fns";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { AppointmentsClientPage } from "@/components/employee/appointments-client-page";

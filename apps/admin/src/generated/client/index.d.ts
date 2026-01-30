@@ -150,6 +150,37 @@ export const DeploymentTarget: {
 export type DeploymentTarget = (typeof DeploymentTarget)[keyof typeof DeploymentTarget]
 
 
+export const TenantStrategy: {
+  SHARED: 'SHARED',
+  SCHEMA: 'SCHEMA',
+  DEDICATED: 'DEDICATED'
+};
+
+export type TenantStrategy = (typeof TenantStrategy)[keyof typeof TenantStrategy]
+
+
+export const DeploymentStage: {
+  DEMO_PENDING: 'DEMO_PENDING',
+  DEMO_DEPLOYING: 'DEMO_DEPLOYING',
+  DEMO_ACTIVE: 'DEMO_ACTIVE',
+  DEMO_EXPIRED: 'DEMO_EXPIRED',
+  MIGRATING: 'MIGRATING',
+  PROD_ACTIVE: 'PROD_ACTIVE',
+  PROD_SUSPENDED: 'PROD_SUSPENDED',
+  PROD_DELETED: 'PROD_DELETED'
+};
+
+export type DeploymentStage = (typeof DeploymentStage)[keyof typeof DeploymentStage]
+
+
+export const HostingType: {
+  VERCEL_DEMO: 'VERCEL_DEMO',
+  VPS_PROD: 'VPS_PROD'
+};
+
+export type HostingType = (typeof HostingType)[keyof typeof HostingType]
+
+
 export const CompanyIndustry: {
   GENERAL: 'GENERAL',
   BEAUTY: 'BEAUTY',
@@ -275,6 +306,18 @@ export const DeploymentStatus: typeof $Enums.DeploymentStatus
 export type DeploymentTarget = $Enums.DeploymentTarget
 
 export const DeploymentTarget: typeof $Enums.DeploymentTarget
+
+export type TenantStrategy = $Enums.TenantStrategy
+
+export const TenantStrategy: typeof $Enums.TenantStrategy
+
+export type DeploymentStage = $Enums.DeploymentStage
+
+export const DeploymentStage: typeof $Enums.DeploymentStage
+
+export type HostingType = $Enums.HostingType
+
+export const HostingType: typeof $Enums.HostingType
 
 export type CompanyIndustry = $Enums.CompanyIndustry
 
@@ -2624,8 +2667,20 @@ export namespace Prisma {
     vpsSshKey: string | null
     instanceUrl: string | null
     databaseUrl: string | null
+    databaseStrategy: $Enums.TenantStrategy | null
+    databaseSchemaName: string | null
     deploymentStatus: $Enums.DeploymentStatus | null
     deploymentTarget: $Enums.DeploymentTarget | null
+    deploymentStage: $Enums.DeploymentStage | null
+    hostingType: $Enums.HostingType | null
+    demoExpiresAt: Date | null
+    demoCreatedAt: Date | null
+    prodDeployedAt: Date | null
+    vpsIpAddress: string | null
+    vpsProvider: string | null
+    vpsRegion: string | null
+    vpsPlan: string | null
+    sshKeyId: string | null
     lastDeployedAt: Date | null
     lastMigratedAt: Date | null
     plan: $Enums.Plan | null
@@ -2679,8 +2734,20 @@ export namespace Prisma {
     vpsSshKey: string | null
     instanceUrl: string | null
     databaseUrl: string | null
+    databaseStrategy: $Enums.TenantStrategy | null
+    databaseSchemaName: string | null
     deploymentStatus: $Enums.DeploymentStatus | null
     deploymentTarget: $Enums.DeploymentTarget | null
+    deploymentStage: $Enums.DeploymentStage | null
+    hostingType: $Enums.HostingType | null
+    demoExpiresAt: Date | null
+    demoCreatedAt: Date | null
+    prodDeployedAt: Date | null
+    vpsIpAddress: string | null
+    vpsProvider: string | null
+    vpsRegion: string | null
+    vpsPlan: string | null
+    sshKeyId: string | null
     lastDeployedAt: Date | null
     lastMigratedAt: Date | null
     plan: $Enums.Plan | null
@@ -2735,8 +2802,20 @@ export namespace Prisma {
     vpsSshKey: number
     instanceUrl: number
     databaseUrl: number
+    databaseStrategy: number
+    databaseSchemaName: number
     deploymentStatus: number
     deploymentTarget: number
+    deploymentStage: number
+    hostingType: number
+    demoExpiresAt: number
+    demoCreatedAt: number
+    prodDeployedAt: number
+    vpsIpAddress: number
+    vpsProvider: number
+    vpsRegion: number
+    vpsPlan: number
+    sshKeyId: number
     migrationStatus: number
     lastDeployedAt: number
     lastMigratedAt: number
@@ -2809,8 +2888,20 @@ export namespace Prisma {
     vpsSshKey?: true
     instanceUrl?: true
     databaseUrl?: true
+    databaseStrategy?: true
+    databaseSchemaName?: true
     deploymentStatus?: true
     deploymentTarget?: true
+    deploymentStage?: true
+    hostingType?: true
+    demoExpiresAt?: true
+    demoCreatedAt?: true
+    prodDeployedAt?: true
+    vpsIpAddress?: true
+    vpsProvider?: true
+    vpsRegion?: true
+    vpsPlan?: true
+    sshKeyId?: true
     lastDeployedAt?: true
     lastMigratedAt?: true
     plan?: true
@@ -2864,8 +2955,20 @@ export namespace Prisma {
     vpsSshKey?: true
     instanceUrl?: true
     databaseUrl?: true
+    databaseStrategy?: true
+    databaseSchemaName?: true
     deploymentStatus?: true
     deploymentTarget?: true
+    deploymentStage?: true
+    hostingType?: true
+    demoExpiresAt?: true
+    demoCreatedAt?: true
+    prodDeployedAt?: true
+    vpsIpAddress?: true
+    vpsProvider?: true
+    vpsRegion?: true
+    vpsPlan?: true
+    sshKeyId?: true
     lastDeployedAt?: true
     lastMigratedAt?: true
     plan?: true
@@ -2920,8 +3023,20 @@ export namespace Prisma {
     vpsSshKey?: true
     instanceUrl?: true
     databaseUrl?: true
+    databaseStrategy?: true
+    databaseSchemaName?: true
     deploymentStatus?: true
     deploymentTarget?: true
+    deploymentStage?: true
+    hostingType?: true
+    demoExpiresAt?: true
+    demoCreatedAt?: true
+    prodDeployedAt?: true
+    vpsIpAddress?: true
+    vpsProvider?: true
+    vpsRegion?: true
+    vpsPlan?: true
+    sshKeyId?: true
     migrationStatus?: true
     lastDeployedAt?: true
     lastMigratedAt?: true
@@ -3064,8 +3179,20 @@ export namespace Prisma {
     vpsSshKey: string | null
     instanceUrl: string | null
     databaseUrl: string | null
+    databaseStrategy: $Enums.TenantStrategy
+    databaseSchemaName: string | null
     deploymentStatus: $Enums.DeploymentStatus
     deploymentTarget: $Enums.DeploymentTarget
+    deploymentStage: $Enums.DeploymentStage
+    hostingType: $Enums.HostingType
+    demoExpiresAt: Date | null
+    demoCreatedAt: Date | null
+    prodDeployedAt: Date | null
+    vpsIpAddress: string | null
+    vpsProvider: string | null
+    vpsRegion: string | null
+    vpsPlan: string | null
+    sshKeyId: string | null
     migrationStatus: JsonValue | null
     lastDeployedAt: Date | null
     lastMigratedAt: Date | null
@@ -3140,8 +3267,20 @@ export namespace Prisma {
     vpsSshKey?: boolean
     instanceUrl?: boolean
     databaseUrl?: boolean
+    databaseStrategy?: boolean
+    databaseSchemaName?: boolean
     deploymentStatus?: boolean
     deploymentTarget?: boolean
+    deploymentStage?: boolean
+    hostingType?: boolean
+    demoExpiresAt?: boolean
+    demoCreatedAt?: boolean
+    prodDeployedAt?: boolean
+    vpsIpAddress?: boolean
+    vpsProvider?: boolean
+    vpsRegion?: boolean
+    vpsPlan?: boolean
+    sshKeyId?: boolean
     migrationStatus?: boolean
     lastDeployedAt?: boolean
     lastMigratedAt?: boolean
@@ -3204,8 +3343,20 @@ export namespace Prisma {
     vpsSshKey?: boolean
     instanceUrl?: boolean
     databaseUrl?: boolean
+    databaseStrategy?: boolean
+    databaseSchemaName?: boolean
     deploymentStatus?: boolean
     deploymentTarget?: boolean
+    deploymentStage?: boolean
+    hostingType?: boolean
+    demoExpiresAt?: boolean
+    demoCreatedAt?: boolean
+    prodDeployedAt?: boolean
+    vpsIpAddress?: boolean
+    vpsProvider?: boolean
+    vpsRegion?: boolean
+    vpsPlan?: boolean
+    sshKeyId?: boolean
     migrationStatus?: boolean
     lastDeployedAt?: boolean
     lastMigratedAt?: boolean
@@ -3262,8 +3413,20 @@ export namespace Prisma {
     vpsSshKey?: boolean
     instanceUrl?: boolean
     databaseUrl?: boolean
+    databaseStrategy?: boolean
+    databaseSchemaName?: boolean
     deploymentStatus?: boolean
     deploymentTarget?: boolean
+    deploymentStage?: boolean
+    hostingType?: boolean
+    demoExpiresAt?: boolean
+    demoCreatedAt?: boolean
+    prodDeployedAt?: boolean
+    vpsIpAddress?: boolean
+    vpsProvider?: boolean
+    vpsRegion?: boolean
+    vpsPlan?: boolean
+    sshKeyId?: boolean
     migrationStatus?: boolean
     lastDeployedAt?: boolean
     lastMigratedAt?: boolean
@@ -3320,8 +3483,20 @@ export namespace Prisma {
     vpsSshKey?: boolean
     instanceUrl?: boolean
     databaseUrl?: boolean
+    databaseStrategy?: boolean
+    databaseSchemaName?: boolean
     deploymentStatus?: boolean
     deploymentTarget?: boolean
+    deploymentStage?: boolean
+    hostingType?: boolean
+    demoExpiresAt?: boolean
+    demoCreatedAt?: boolean
+    prodDeployedAt?: boolean
+    vpsIpAddress?: boolean
+    vpsProvider?: boolean
+    vpsRegion?: boolean
+    vpsPlan?: boolean
+    sshKeyId?: boolean
     migrationStatus?: boolean
     lastDeployedAt?: boolean
     lastMigratedAt?: boolean
@@ -3359,7 +3534,7 @@ export namespace Prisma {
     supabaseProjectUrl?: boolean
   }
 
-  export type CompanyOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "slug" | "industry" | "companyType" | "enabledModules" | "vercelProjectId" | "vercelDeploymentUrl" | "vercelDeploymentId" | "vercelToken" | "vercelTeamId" | "vpsServerUrl" | "vpsSshHost" | "vpsSshUser" | "vpsSshKey" | "instanceUrl" | "databaseUrl" | "deploymentStatus" | "deploymentTarget" | "migrationStatus" | "lastDeployedAt" | "lastMigratedAt" | "plan" | "status" | "trialEndsAt" | "trialStartedAt" | "planUpgradedAt" | "isAccessible" | "manualStatusOverride" | "lastStatusCheckAt" | "billingPeriod" | "subscriptionStartDate" | "subscriptionEndDate" | "subscriptionPrice" | "subscriptionDiscount" | "subscriptionDiscountType" | "subscriptionCurrency" | "promoCodeId" | "autoRenew" | "cancelAtPeriodEnd" | "adminName" | "adminEmail" | "adminPhone" | "demoAdminEmail" | "demoAdminPassword" | "demoAdminCreatedAt" | "salonsCount" | "employeesCount" | "clientsCount" | "tempAdminPassword" | "createdAt" | "updatedAt" | "supabaseDbPassword" | "supabaseProjectUrl", ExtArgs["result"]["company"]>
+  export type CompanyOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "slug" | "industry" | "companyType" | "enabledModules" | "vercelProjectId" | "vercelDeploymentUrl" | "vercelDeploymentId" | "vercelToken" | "vercelTeamId" | "vpsServerUrl" | "vpsSshHost" | "vpsSshUser" | "vpsSshKey" | "instanceUrl" | "databaseUrl" | "databaseStrategy" | "databaseSchemaName" | "deploymentStatus" | "deploymentTarget" | "deploymentStage" | "hostingType" | "demoExpiresAt" | "demoCreatedAt" | "prodDeployedAt" | "vpsIpAddress" | "vpsProvider" | "vpsRegion" | "vpsPlan" | "sshKeyId" | "migrationStatus" | "lastDeployedAt" | "lastMigratedAt" | "plan" | "status" | "trialEndsAt" | "trialStartedAt" | "planUpgradedAt" | "isAccessible" | "manualStatusOverride" | "lastStatusCheckAt" | "billingPeriod" | "subscriptionStartDate" | "subscriptionEndDate" | "subscriptionPrice" | "subscriptionDiscount" | "subscriptionDiscountType" | "subscriptionCurrency" | "promoCodeId" | "autoRenew" | "cancelAtPeriodEnd" | "adminName" | "adminEmail" | "adminPhone" | "demoAdminEmail" | "demoAdminPassword" | "demoAdminCreatedAt" | "salonsCount" | "employeesCount" | "clientsCount" | "tempAdminPassword" | "createdAt" | "updatedAt" | "supabaseDbPassword" | "supabaseProjectUrl", ExtArgs["result"]["company"]>
   export type CompanyInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     promoCode?: boolean | Company$promoCodeArgs<ExtArgs>
     invoices?: boolean | Company$invoicesArgs<ExtArgs>
@@ -3404,8 +3579,20 @@ export namespace Prisma {
       vpsSshKey: string | null
       instanceUrl: string | null
       databaseUrl: string | null
+      databaseStrategy: $Enums.TenantStrategy
+      databaseSchemaName: string | null
       deploymentStatus: $Enums.DeploymentStatus
       deploymentTarget: $Enums.DeploymentTarget
+      deploymentStage: $Enums.DeploymentStage
+      hostingType: $Enums.HostingType
+      demoExpiresAt: Date | null
+      demoCreatedAt: Date | null
+      prodDeployedAt: Date | null
+      vpsIpAddress: string | null
+      vpsProvider: string | null
+      vpsRegion: string | null
+      vpsPlan: string | null
+      sshKeyId: string | null
       migrationStatus: Prisma.JsonValue | null
       lastDeployedAt: Date | null
       lastMigratedAt: Date | null
@@ -3887,8 +4074,20 @@ export namespace Prisma {
     readonly vpsSshKey: FieldRef<"Company", 'String'>
     readonly instanceUrl: FieldRef<"Company", 'String'>
     readonly databaseUrl: FieldRef<"Company", 'String'>
+    readonly databaseStrategy: FieldRef<"Company", 'TenantStrategy'>
+    readonly databaseSchemaName: FieldRef<"Company", 'String'>
     readonly deploymentStatus: FieldRef<"Company", 'DeploymentStatus'>
     readonly deploymentTarget: FieldRef<"Company", 'DeploymentTarget'>
+    readonly deploymentStage: FieldRef<"Company", 'DeploymentStage'>
+    readonly hostingType: FieldRef<"Company", 'HostingType'>
+    readonly demoExpiresAt: FieldRef<"Company", 'DateTime'>
+    readonly demoCreatedAt: FieldRef<"Company", 'DateTime'>
+    readonly prodDeployedAt: FieldRef<"Company", 'DateTime'>
+    readonly vpsIpAddress: FieldRef<"Company", 'String'>
+    readonly vpsProvider: FieldRef<"Company", 'String'>
+    readonly vpsRegion: FieldRef<"Company", 'String'>
+    readonly vpsPlan: FieldRef<"Company", 'String'>
+    readonly sshKeyId: FieldRef<"Company", 'String'>
     readonly migrationStatus: FieldRef<"Company", 'Json'>
     readonly lastDeployedAt: FieldRef<"Company", 'DateTime'>
     readonly lastMigratedAt: FieldRef<"Company", 'DateTime'>
@@ -20711,8 +20910,20 @@ export namespace Prisma {
     vpsSshKey: 'vpsSshKey',
     instanceUrl: 'instanceUrl',
     databaseUrl: 'databaseUrl',
+    databaseStrategy: 'databaseStrategy',
+    databaseSchemaName: 'databaseSchemaName',
     deploymentStatus: 'deploymentStatus',
     deploymentTarget: 'deploymentTarget',
+    deploymentStage: 'deploymentStage',
+    hostingType: 'hostingType',
+    demoExpiresAt: 'demoExpiresAt',
+    demoCreatedAt: 'demoCreatedAt',
+    prodDeployedAt: 'prodDeployedAt',
+    vpsIpAddress: 'vpsIpAddress',
+    vpsProvider: 'vpsProvider',
+    vpsRegion: 'vpsRegion',
+    vpsPlan: 'vpsPlan',
+    sshKeyId: 'sshKeyId',
     migrationStatus: 'migrationStatus',
     lastDeployedAt: 'lastDeployedAt',
     lastMigratedAt: 'lastMigratedAt',
@@ -21102,6 +21313,20 @@ export namespace Prisma {
 
 
   /**
+   * Reference to a field of type 'TenantStrategy'
+   */
+  export type EnumTenantStrategyFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TenantStrategy'>
+    
+
+
+  /**
+   * Reference to a field of type 'TenantStrategy[]'
+   */
+  export type ListEnumTenantStrategyFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TenantStrategy[]'>
+    
+
+
+  /**
    * Reference to a field of type 'DeploymentStatus'
    */
   export type EnumDeploymentStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DeploymentStatus'>
@@ -21126,6 +21351,34 @@ export namespace Prisma {
    * Reference to a field of type 'DeploymentTarget[]'
    */
   export type ListEnumDeploymentTargetFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DeploymentTarget[]'>
+    
+
+
+  /**
+   * Reference to a field of type 'DeploymentStage'
+   */
+  export type EnumDeploymentStageFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DeploymentStage'>
+    
+
+
+  /**
+   * Reference to a field of type 'DeploymentStage[]'
+   */
+  export type ListEnumDeploymentStageFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DeploymentStage[]'>
+    
+
+
+  /**
+   * Reference to a field of type 'HostingType'
+   */
+  export type EnumHostingTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'HostingType'>
+    
+
+
+  /**
+   * Reference to a field of type 'HostingType[]'
+   */
+  export type ListEnumHostingTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'HostingType[]'>
     
 
 
@@ -21370,8 +21623,20 @@ export namespace Prisma {
     vpsSshKey?: StringNullableFilter<"Company"> | string | null
     instanceUrl?: StringNullableFilter<"Company"> | string | null
     databaseUrl?: StringNullableFilter<"Company"> | string | null
+    databaseStrategy?: EnumTenantStrategyFilter<"Company"> | $Enums.TenantStrategy
+    databaseSchemaName?: StringNullableFilter<"Company"> | string | null
     deploymentStatus?: EnumDeploymentStatusFilter<"Company"> | $Enums.DeploymentStatus
     deploymentTarget?: EnumDeploymentTargetFilter<"Company"> | $Enums.DeploymentTarget
+    deploymentStage?: EnumDeploymentStageFilter<"Company"> | $Enums.DeploymentStage
+    hostingType?: EnumHostingTypeFilter<"Company"> | $Enums.HostingType
+    demoExpiresAt?: DateTimeNullableFilter<"Company"> | Date | string | null
+    demoCreatedAt?: DateTimeNullableFilter<"Company"> | Date | string | null
+    prodDeployedAt?: DateTimeNullableFilter<"Company"> | Date | string | null
+    vpsIpAddress?: StringNullableFilter<"Company"> | string | null
+    vpsProvider?: StringNullableFilter<"Company"> | string | null
+    vpsRegion?: StringNullableFilter<"Company"> | string | null
+    vpsPlan?: StringNullableFilter<"Company"> | string | null
+    sshKeyId?: StringNullableFilter<"Company"> | string | null
     migrationStatus?: JsonNullableFilter<"Company">
     lastDeployedAt?: DateTimeNullableFilter<"Company"> | Date | string | null
     lastMigratedAt?: DateTimeNullableFilter<"Company"> | Date | string | null
@@ -21433,8 +21698,20 @@ export namespace Prisma {
     vpsSshKey?: SortOrderInput | SortOrder
     instanceUrl?: SortOrderInput | SortOrder
     databaseUrl?: SortOrderInput | SortOrder
+    databaseStrategy?: SortOrder
+    databaseSchemaName?: SortOrderInput | SortOrder
     deploymentStatus?: SortOrder
     deploymentTarget?: SortOrder
+    deploymentStage?: SortOrder
+    hostingType?: SortOrder
+    demoExpiresAt?: SortOrderInput | SortOrder
+    demoCreatedAt?: SortOrderInput | SortOrder
+    prodDeployedAt?: SortOrderInput | SortOrder
+    vpsIpAddress?: SortOrderInput | SortOrder
+    vpsProvider?: SortOrderInput | SortOrder
+    vpsRegion?: SortOrderInput | SortOrder
+    vpsPlan?: SortOrderInput | SortOrder
+    sshKeyId?: SortOrderInput | SortOrder
     migrationStatus?: SortOrderInput | SortOrder
     lastDeployedAt?: SortOrderInput | SortOrder
     lastMigratedAt?: SortOrderInput | SortOrder
@@ -21499,8 +21776,20 @@ export namespace Prisma {
     vpsSshKey?: StringNullableFilter<"Company"> | string | null
     instanceUrl?: StringNullableFilter<"Company"> | string | null
     databaseUrl?: StringNullableFilter<"Company"> | string | null
+    databaseStrategy?: EnumTenantStrategyFilter<"Company"> | $Enums.TenantStrategy
+    databaseSchemaName?: StringNullableFilter<"Company"> | string | null
     deploymentStatus?: EnumDeploymentStatusFilter<"Company"> | $Enums.DeploymentStatus
     deploymentTarget?: EnumDeploymentTargetFilter<"Company"> | $Enums.DeploymentTarget
+    deploymentStage?: EnumDeploymentStageFilter<"Company"> | $Enums.DeploymentStage
+    hostingType?: EnumHostingTypeFilter<"Company"> | $Enums.HostingType
+    demoExpiresAt?: DateTimeNullableFilter<"Company"> | Date | string | null
+    demoCreatedAt?: DateTimeNullableFilter<"Company"> | Date | string | null
+    prodDeployedAt?: DateTimeNullableFilter<"Company"> | Date | string | null
+    vpsIpAddress?: StringNullableFilter<"Company"> | string | null
+    vpsProvider?: StringNullableFilter<"Company"> | string | null
+    vpsRegion?: StringNullableFilter<"Company"> | string | null
+    vpsPlan?: StringNullableFilter<"Company"> | string | null
+    sshKeyId?: StringNullableFilter<"Company"> | string | null
     migrationStatus?: JsonNullableFilter<"Company">
     lastDeployedAt?: DateTimeNullableFilter<"Company"> | Date | string | null
     lastMigratedAt?: DateTimeNullableFilter<"Company"> | Date | string | null
@@ -21562,8 +21851,20 @@ export namespace Prisma {
     vpsSshKey?: SortOrderInput | SortOrder
     instanceUrl?: SortOrderInput | SortOrder
     databaseUrl?: SortOrderInput | SortOrder
+    databaseStrategy?: SortOrder
+    databaseSchemaName?: SortOrderInput | SortOrder
     deploymentStatus?: SortOrder
     deploymentTarget?: SortOrder
+    deploymentStage?: SortOrder
+    hostingType?: SortOrder
+    demoExpiresAt?: SortOrderInput | SortOrder
+    demoCreatedAt?: SortOrderInput | SortOrder
+    prodDeployedAt?: SortOrderInput | SortOrder
+    vpsIpAddress?: SortOrderInput | SortOrder
+    vpsProvider?: SortOrderInput | SortOrder
+    vpsRegion?: SortOrderInput | SortOrder
+    vpsPlan?: SortOrderInput | SortOrder
+    sshKeyId?: SortOrderInput | SortOrder
     migrationStatus?: SortOrderInput | SortOrder
     lastDeployedAt?: SortOrderInput | SortOrder
     lastMigratedAt?: SortOrderInput | SortOrder
@@ -21627,8 +21928,20 @@ export namespace Prisma {
     vpsSshKey?: StringNullableWithAggregatesFilter<"Company"> | string | null
     instanceUrl?: StringNullableWithAggregatesFilter<"Company"> | string | null
     databaseUrl?: StringNullableWithAggregatesFilter<"Company"> | string | null
+    databaseStrategy?: EnumTenantStrategyWithAggregatesFilter<"Company"> | $Enums.TenantStrategy
+    databaseSchemaName?: StringNullableWithAggregatesFilter<"Company"> | string | null
     deploymentStatus?: EnumDeploymentStatusWithAggregatesFilter<"Company"> | $Enums.DeploymentStatus
     deploymentTarget?: EnumDeploymentTargetWithAggregatesFilter<"Company"> | $Enums.DeploymentTarget
+    deploymentStage?: EnumDeploymentStageWithAggregatesFilter<"Company"> | $Enums.DeploymentStage
+    hostingType?: EnumHostingTypeWithAggregatesFilter<"Company"> | $Enums.HostingType
+    demoExpiresAt?: DateTimeNullableWithAggregatesFilter<"Company"> | Date | string | null
+    demoCreatedAt?: DateTimeNullableWithAggregatesFilter<"Company"> | Date | string | null
+    prodDeployedAt?: DateTimeNullableWithAggregatesFilter<"Company"> | Date | string | null
+    vpsIpAddress?: StringNullableWithAggregatesFilter<"Company"> | string | null
+    vpsProvider?: StringNullableWithAggregatesFilter<"Company"> | string | null
+    vpsRegion?: StringNullableWithAggregatesFilter<"Company"> | string | null
+    vpsPlan?: StringNullableWithAggregatesFilter<"Company"> | string | null
+    sshKeyId?: StringNullableWithAggregatesFilter<"Company"> | string | null
     migrationStatus?: JsonNullableWithAggregatesFilter<"Company">
     lastDeployedAt?: DateTimeNullableWithAggregatesFilter<"Company"> | Date | string | null
     lastMigratedAt?: DateTimeNullableWithAggregatesFilter<"Company"> | Date | string | null
@@ -22904,8 +23217,20 @@ export namespace Prisma {
     vpsSshKey?: string | null
     instanceUrl?: string | null
     databaseUrl?: string | null
+    databaseStrategy?: $Enums.TenantStrategy
+    databaseSchemaName?: string | null
     deploymentStatus?: $Enums.DeploymentStatus
     deploymentTarget?: $Enums.DeploymentTarget
+    deploymentStage?: $Enums.DeploymentStage
+    hostingType?: $Enums.HostingType
+    demoExpiresAt?: Date | string | null
+    demoCreatedAt?: Date | string | null
+    prodDeployedAt?: Date | string | null
+    vpsIpAddress?: string | null
+    vpsProvider?: string | null
+    vpsRegion?: string | null
+    vpsPlan?: string | null
+    sshKeyId?: string | null
     migrationStatus?: NullableJsonNullValueInput | InputJsonValue
     lastDeployedAt?: Date | string | null
     lastMigratedAt?: Date | string | null
@@ -22966,8 +23291,20 @@ export namespace Prisma {
     vpsSshKey?: string | null
     instanceUrl?: string | null
     databaseUrl?: string | null
+    databaseStrategy?: $Enums.TenantStrategy
+    databaseSchemaName?: string | null
     deploymentStatus?: $Enums.DeploymentStatus
     deploymentTarget?: $Enums.DeploymentTarget
+    deploymentStage?: $Enums.DeploymentStage
+    hostingType?: $Enums.HostingType
+    demoExpiresAt?: Date | string | null
+    demoCreatedAt?: Date | string | null
+    prodDeployedAt?: Date | string | null
+    vpsIpAddress?: string | null
+    vpsProvider?: string | null
+    vpsRegion?: string | null
+    vpsPlan?: string | null
+    sshKeyId?: string | null
     migrationStatus?: NullableJsonNullValueInput | InputJsonValue
     lastDeployedAt?: Date | string | null
     lastMigratedAt?: Date | string | null
@@ -23028,8 +23365,20 @@ export namespace Prisma {
     vpsSshKey?: NullableStringFieldUpdateOperationsInput | string | null
     instanceUrl?: NullableStringFieldUpdateOperationsInput | string | null
     databaseUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    databaseStrategy?: EnumTenantStrategyFieldUpdateOperationsInput | $Enums.TenantStrategy
+    databaseSchemaName?: NullableStringFieldUpdateOperationsInput | string | null
     deploymentStatus?: EnumDeploymentStatusFieldUpdateOperationsInput | $Enums.DeploymentStatus
     deploymentTarget?: EnumDeploymentTargetFieldUpdateOperationsInput | $Enums.DeploymentTarget
+    deploymentStage?: EnumDeploymentStageFieldUpdateOperationsInput | $Enums.DeploymentStage
+    hostingType?: EnumHostingTypeFieldUpdateOperationsInput | $Enums.HostingType
+    demoExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    demoCreatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    prodDeployedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    vpsIpAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    vpsProvider?: NullableStringFieldUpdateOperationsInput | string | null
+    vpsRegion?: NullableStringFieldUpdateOperationsInput | string | null
+    vpsPlan?: NullableStringFieldUpdateOperationsInput | string | null
+    sshKeyId?: NullableStringFieldUpdateOperationsInput | string | null
     migrationStatus?: NullableJsonNullValueInput | InputJsonValue
     lastDeployedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastMigratedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -23090,8 +23439,20 @@ export namespace Prisma {
     vpsSshKey?: NullableStringFieldUpdateOperationsInput | string | null
     instanceUrl?: NullableStringFieldUpdateOperationsInput | string | null
     databaseUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    databaseStrategy?: EnumTenantStrategyFieldUpdateOperationsInput | $Enums.TenantStrategy
+    databaseSchemaName?: NullableStringFieldUpdateOperationsInput | string | null
     deploymentStatus?: EnumDeploymentStatusFieldUpdateOperationsInput | $Enums.DeploymentStatus
     deploymentTarget?: EnumDeploymentTargetFieldUpdateOperationsInput | $Enums.DeploymentTarget
+    deploymentStage?: EnumDeploymentStageFieldUpdateOperationsInput | $Enums.DeploymentStage
+    hostingType?: EnumHostingTypeFieldUpdateOperationsInput | $Enums.HostingType
+    demoExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    demoCreatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    prodDeployedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    vpsIpAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    vpsProvider?: NullableStringFieldUpdateOperationsInput | string | null
+    vpsRegion?: NullableStringFieldUpdateOperationsInput | string | null
+    vpsPlan?: NullableStringFieldUpdateOperationsInput | string | null
+    sshKeyId?: NullableStringFieldUpdateOperationsInput | string | null
     migrationStatus?: NullableJsonNullValueInput | InputJsonValue
     lastDeployedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastMigratedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -23152,8 +23513,20 @@ export namespace Prisma {
     vpsSshKey?: string | null
     instanceUrl?: string | null
     databaseUrl?: string | null
+    databaseStrategy?: $Enums.TenantStrategy
+    databaseSchemaName?: string | null
     deploymentStatus?: $Enums.DeploymentStatus
     deploymentTarget?: $Enums.DeploymentTarget
+    deploymentStage?: $Enums.DeploymentStage
+    hostingType?: $Enums.HostingType
+    demoExpiresAt?: Date | string | null
+    demoCreatedAt?: Date | string | null
+    prodDeployedAt?: Date | string | null
+    vpsIpAddress?: string | null
+    vpsProvider?: string | null
+    vpsRegion?: string | null
+    vpsPlan?: string | null
+    sshKeyId?: string | null
     migrationStatus?: NullableJsonNullValueInput | InputJsonValue
     lastDeployedAt?: Date | string | null
     lastMigratedAt?: Date | string | null
@@ -23209,8 +23582,20 @@ export namespace Prisma {
     vpsSshKey?: NullableStringFieldUpdateOperationsInput | string | null
     instanceUrl?: NullableStringFieldUpdateOperationsInput | string | null
     databaseUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    databaseStrategy?: EnumTenantStrategyFieldUpdateOperationsInput | $Enums.TenantStrategy
+    databaseSchemaName?: NullableStringFieldUpdateOperationsInput | string | null
     deploymentStatus?: EnumDeploymentStatusFieldUpdateOperationsInput | $Enums.DeploymentStatus
     deploymentTarget?: EnumDeploymentTargetFieldUpdateOperationsInput | $Enums.DeploymentTarget
+    deploymentStage?: EnumDeploymentStageFieldUpdateOperationsInput | $Enums.DeploymentStage
+    hostingType?: EnumHostingTypeFieldUpdateOperationsInput | $Enums.HostingType
+    demoExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    demoCreatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    prodDeployedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    vpsIpAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    vpsProvider?: NullableStringFieldUpdateOperationsInput | string | null
+    vpsRegion?: NullableStringFieldUpdateOperationsInput | string | null
+    vpsPlan?: NullableStringFieldUpdateOperationsInput | string | null
+    sshKeyId?: NullableStringFieldUpdateOperationsInput | string | null
     migrationStatus?: NullableJsonNullValueInput | InputJsonValue
     lastDeployedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastMigratedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -23265,8 +23650,20 @@ export namespace Prisma {
     vpsSshKey?: NullableStringFieldUpdateOperationsInput | string | null
     instanceUrl?: NullableStringFieldUpdateOperationsInput | string | null
     databaseUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    databaseStrategy?: EnumTenantStrategyFieldUpdateOperationsInput | $Enums.TenantStrategy
+    databaseSchemaName?: NullableStringFieldUpdateOperationsInput | string | null
     deploymentStatus?: EnumDeploymentStatusFieldUpdateOperationsInput | $Enums.DeploymentStatus
     deploymentTarget?: EnumDeploymentTargetFieldUpdateOperationsInput | $Enums.DeploymentTarget
+    deploymentStage?: EnumDeploymentStageFieldUpdateOperationsInput | $Enums.DeploymentStage
+    hostingType?: EnumHostingTypeFieldUpdateOperationsInput | $Enums.HostingType
+    demoExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    demoCreatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    prodDeployedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    vpsIpAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    vpsProvider?: NullableStringFieldUpdateOperationsInput | string | null
+    vpsRegion?: NullableStringFieldUpdateOperationsInput | string | null
+    vpsPlan?: NullableStringFieldUpdateOperationsInput | string | null
+    sshKeyId?: NullableStringFieldUpdateOperationsInput | string | null
     migrationStatus?: NullableJsonNullValueInput | InputJsonValue
     lastDeployedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastMigratedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -24764,6 +25161,13 @@ export namespace Prisma {
     not?: NestedStringNullableFilter<$PrismaModel> | string | null
   }
 
+  export type EnumTenantStrategyFilter<$PrismaModel = never> = {
+    equals?: $Enums.TenantStrategy | EnumTenantStrategyFieldRefInput<$PrismaModel>
+    in?: $Enums.TenantStrategy[] | ListEnumTenantStrategyFieldRefInput<$PrismaModel>
+    notIn?: $Enums.TenantStrategy[] | ListEnumTenantStrategyFieldRefInput<$PrismaModel>
+    not?: NestedEnumTenantStrategyFilter<$PrismaModel> | $Enums.TenantStrategy
+  }
+
   export type EnumDeploymentStatusFilter<$PrismaModel = never> = {
     equals?: $Enums.DeploymentStatus | EnumDeploymentStatusFieldRefInput<$PrismaModel>
     in?: $Enums.DeploymentStatus[] | ListEnumDeploymentStatusFieldRefInput<$PrismaModel>
@@ -24776,6 +25180,20 @@ export namespace Prisma {
     in?: $Enums.DeploymentTarget[] | ListEnumDeploymentTargetFieldRefInput<$PrismaModel>
     notIn?: $Enums.DeploymentTarget[] | ListEnumDeploymentTargetFieldRefInput<$PrismaModel>
     not?: NestedEnumDeploymentTargetFilter<$PrismaModel> | $Enums.DeploymentTarget
+  }
+
+  export type EnumDeploymentStageFilter<$PrismaModel = never> = {
+    equals?: $Enums.DeploymentStage | EnumDeploymentStageFieldRefInput<$PrismaModel>
+    in?: $Enums.DeploymentStage[] | ListEnumDeploymentStageFieldRefInput<$PrismaModel>
+    notIn?: $Enums.DeploymentStage[] | ListEnumDeploymentStageFieldRefInput<$PrismaModel>
+    not?: NestedEnumDeploymentStageFilter<$PrismaModel> | $Enums.DeploymentStage
+  }
+
+  export type EnumHostingTypeFilter<$PrismaModel = never> = {
+    equals?: $Enums.HostingType | EnumHostingTypeFieldRefInput<$PrismaModel>
+    in?: $Enums.HostingType[] | ListEnumHostingTypeFieldRefInput<$PrismaModel>
+    notIn?: $Enums.HostingType[] | ListEnumHostingTypeFieldRefInput<$PrismaModel>
+    not?: NestedEnumHostingTypeFilter<$PrismaModel> | $Enums.HostingType
   }
 
   export type DateTimeNullableFilter<$PrismaModel = never> = {
@@ -24928,8 +25346,20 @@ export namespace Prisma {
     vpsSshKey?: SortOrder
     instanceUrl?: SortOrder
     databaseUrl?: SortOrder
+    databaseStrategy?: SortOrder
+    databaseSchemaName?: SortOrder
     deploymentStatus?: SortOrder
     deploymentTarget?: SortOrder
+    deploymentStage?: SortOrder
+    hostingType?: SortOrder
+    demoExpiresAt?: SortOrder
+    demoCreatedAt?: SortOrder
+    prodDeployedAt?: SortOrder
+    vpsIpAddress?: SortOrder
+    vpsProvider?: SortOrder
+    vpsRegion?: SortOrder
+    vpsPlan?: SortOrder
+    sshKeyId?: SortOrder
     migrationStatus?: SortOrder
     lastDeployedAt?: SortOrder
     lastMigratedAt?: SortOrder
@@ -24992,8 +25422,20 @@ export namespace Prisma {
     vpsSshKey?: SortOrder
     instanceUrl?: SortOrder
     databaseUrl?: SortOrder
+    databaseStrategy?: SortOrder
+    databaseSchemaName?: SortOrder
     deploymentStatus?: SortOrder
     deploymentTarget?: SortOrder
+    deploymentStage?: SortOrder
+    hostingType?: SortOrder
+    demoExpiresAt?: SortOrder
+    demoCreatedAt?: SortOrder
+    prodDeployedAt?: SortOrder
+    vpsIpAddress?: SortOrder
+    vpsProvider?: SortOrder
+    vpsRegion?: SortOrder
+    vpsPlan?: SortOrder
+    sshKeyId?: SortOrder
     lastDeployedAt?: SortOrder
     lastMigratedAt?: SortOrder
     plan?: SortOrder
@@ -25047,8 +25489,20 @@ export namespace Prisma {
     vpsSshKey?: SortOrder
     instanceUrl?: SortOrder
     databaseUrl?: SortOrder
+    databaseStrategy?: SortOrder
+    databaseSchemaName?: SortOrder
     deploymentStatus?: SortOrder
     deploymentTarget?: SortOrder
+    deploymentStage?: SortOrder
+    hostingType?: SortOrder
+    demoExpiresAt?: SortOrder
+    demoCreatedAt?: SortOrder
+    prodDeployedAt?: SortOrder
+    vpsIpAddress?: SortOrder
+    vpsProvider?: SortOrder
+    vpsRegion?: SortOrder
+    vpsPlan?: SortOrder
+    sshKeyId?: SortOrder
     lastDeployedAt?: SortOrder
     lastMigratedAt?: SortOrder
     plan?: SortOrder
@@ -25175,6 +25629,16 @@ export namespace Prisma {
     _max?: NestedStringNullableFilter<$PrismaModel>
   }
 
+  export type EnumTenantStrategyWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.TenantStrategy | EnumTenantStrategyFieldRefInput<$PrismaModel>
+    in?: $Enums.TenantStrategy[] | ListEnumTenantStrategyFieldRefInput<$PrismaModel>
+    notIn?: $Enums.TenantStrategy[] | ListEnumTenantStrategyFieldRefInput<$PrismaModel>
+    not?: NestedEnumTenantStrategyWithAggregatesFilter<$PrismaModel> | $Enums.TenantStrategy
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumTenantStrategyFilter<$PrismaModel>
+    _max?: NestedEnumTenantStrategyFilter<$PrismaModel>
+  }
+
   export type EnumDeploymentStatusWithAggregatesFilter<$PrismaModel = never> = {
     equals?: $Enums.DeploymentStatus | EnumDeploymentStatusFieldRefInput<$PrismaModel>
     in?: $Enums.DeploymentStatus[] | ListEnumDeploymentStatusFieldRefInput<$PrismaModel>
@@ -25193,6 +25657,26 @@ export namespace Prisma {
     _count?: NestedIntFilter<$PrismaModel>
     _min?: NestedEnumDeploymentTargetFilter<$PrismaModel>
     _max?: NestedEnumDeploymentTargetFilter<$PrismaModel>
+  }
+
+  export type EnumDeploymentStageWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.DeploymentStage | EnumDeploymentStageFieldRefInput<$PrismaModel>
+    in?: $Enums.DeploymentStage[] | ListEnumDeploymentStageFieldRefInput<$PrismaModel>
+    notIn?: $Enums.DeploymentStage[] | ListEnumDeploymentStageFieldRefInput<$PrismaModel>
+    not?: NestedEnumDeploymentStageWithAggregatesFilter<$PrismaModel> | $Enums.DeploymentStage
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumDeploymentStageFilter<$PrismaModel>
+    _max?: NestedEnumDeploymentStageFilter<$PrismaModel>
+  }
+
+  export type EnumHostingTypeWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.HostingType | EnumHostingTypeFieldRefInput<$PrismaModel>
+    in?: $Enums.HostingType[] | ListEnumHostingTypeFieldRefInput<$PrismaModel>
+    notIn?: $Enums.HostingType[] | ListEnumHostingTypeFieldRefInput<$PrismaModel>
+    not?: NestedEnumHostingTypeWithAggregatesFilter<$PrismaModel> | $Enums.HostingType
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumHostingTypeFilter<$PrismaModel>
+    _max?: NestedEnumHostingTypeFilter<$PrismaModel>
   }
 
   export type DateTimeNullableWithAggregatesFilter<$PrismaModel = never> = {
@@ -26378,12 +26862,24 @@ export namespace Prisma {
     set?: string | null
   }
 
+  export type EnumTenantStrategyFieldUpdateOperationsInput = {
+    set?: $Enums.TenantStrategy
+  }
+
   export type EnumDeploymentStatusFieldUpdateOperationsInput = {
     set?: $Enums.DeploymentStatus
   }
 
   export type EnumDeploymentTargetFieldUpdateOperationsInput = {
     set?: $Enums.DeploymentTarget
+  }
+
+  export type EnumDeploymentStageFieldUpdateOperationsInput = {
+    set?: $Enums.DeploymentStage
+  }
+
+  export type EnumHostingTypeFieldUpdateOperationsInput = {
+    set?: $Enums.HostingType
   }
 
   export type NullableDateTimeFieldUpdateOperationsInput = {
@@ -27060,6 +27556,13 @@ export namespace Prisma {
     not?: NestedStringNullableFilter<$PrismaModel> | string | null
   }
 
+  export type NestedEnumTenantStrategyFilter<$PrismaModel = never> = {
+    equals?: $Enums.TenantStrategy | EnumTenantStrategyFieldRefInput<$PrismaModel>
+    in?: $Enums.TenantStrategy[] | ListEnumTenantStrategyFieldRefInput<$PrismaModel>
+    notIn?: $Enums.TenantStrategy[] | ListEnumTenantStrategyFieldRefInput<$PrismaModel>
+    not?: NestedEnumTenantStrategyFilter<$PrismaModel> | $Enums.TenantStrategy
+  }
+
   export type NestedEnumDeploymentStatusFilter<$PrismaModel = never> = {
     equals?: $Enums.DeploymentStatus | EnumDeploymentStatusFieldRefInput<$PrismaModel>
     in?: $Enums.DeploymentStatus[] | ListEnumDeploymentStatusFieldRefInput<$PrismaModel>
@@ -27072,6 +27575,20 @@ export namespace Prisma {
     in?: $Enums.DeploymentTarget[] | ListEnumDeploymentTargetFieldRefInput<$PrismaModel>
     notIn?: $Enums.DeploymentTarget[] | ListEnumDeploymentTargetFieldRefInput<$PrismaModel>
     not?: NestedEnumDeploymentTargetFilter<$PrismaModel> | $Enums.DeploymentTarget
+  }
+
+  export type NestedEnumDeploymentStageFilter<$PrismaModel = never> = {
+    equals?: $Enums.DeploymentStage | EnumDeploymentStageFieldRefInput<$PrismaModel>
+    in?: $Enums.DeploymentStage[] | ListEnumDeploymentStageFieldRefInput<$PrismaModel>
+    notIn?: $Enums.DeploymentStage[] | ListEnumDeploymentStageFieldRefInput<$PrismaModel>
+    not?: NestedEnumDeploymentStageFilter<$PrismaModel> | $Enums.DeploymentStage
+  }
+
+  export type NestedEnumHostingTypeFilter<$PrismaModel = never> = {
+    equals?: $Enums.HostingType | EnumHostingTypeFieldRefInput<$PrismaModel>
+    in?: $Enums.HostingType[] | ListEnumHostingTypeFieldRefInput<$PrismaModel>
+    notIn?: $Enums.HostingType[] | ListEnumHostingTypeFieldRefInput<$PrismaModel>
+    not?: NestedEnumHostingTypeFilter<$PrismaModel> | $Enums.HostingType
   }
 
   export type NestedDateTimeNullableFilter<$PrismaModel = never> = {
@@ -27239,6 +27756,16 @@ export namespace Prisma {
     _max?: NestedStringNullableFilter<$PrismaModel>
   }
 
+  export type NestedEnumTenantStrategyWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.TenantStrategy | EnumTenantStrategyFieldRefInput<$PrismaModel>
+    in?: $Enums.TenantStrategy[] | ListEnumTenantStrategyFieldRefInput<$PrismaModel>
+    notIn?: $Enums.TenantStrategy[] | ListEnumTenantStrategyFieldRefInput<$PrismaModel>
+    not?: NestedEnumTenantStrategyWithAggregatesFilter<$PrismaModel> | $Enums.TenantStrategy
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumTenantStrategyFilter<$PrismaModel>
+    _max?: NestedEnumTenantStrategyFilter<$PrismaModel>
+  }
+
   export type NestedEnumDeploymentStatusWithAggregatesFilter<$PrismaModel = never> = {
     equals?: $Enums.DeploymentStatus | EnumDeploymentStatusFieldRefInput<$PrismaModel>
     in?: $Enums.DeploymentStatus[] | ListEnumDeploymentStatusFieldRefInput<$PrismaModel>
@@ -27257,6 +27784,26 @@ export namespace Prisma {
     _count?: NestedIntFilter<$PrismaModel>
     _min?: NestedEnumDeploymentTargetFilter<$PrismaModel>
     _max?: NestedEnumDeploymentTargetFilter<$PrismaModel>
+  }
+
+  export type NestedEnumDeploymentStageWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.DeploymentStage | EnumDeploymentStageFieldRefInput<$PrismaModel>
+    in?: $Enums.DeploymentStage[] | ListEnumDeploymentStageFieldRefInput<$PrismaModel>
+    notIn?: $Enums.DeploymentStage[] | ListEnumDeploymentStageFieldRefInput<$PrismaModel>
+    not?: NestedEnumDeploymentStageWithAggregatesFilter<$PrismaModel> | $Enums.DeploymentStage
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumDeploymentStageFilter<$PrismaModel>
+    _max?: NestedEnumDeploymentStageFilter<$PrismaModel>
+  }
+
+  export type NestedEnumHostingTypeWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.HostingType | EnumHostingTypeFieldRefInput<$PrismaModel>
+    in?: $Enums.HostingType[] | ListEnumHostingTypeFieldRefInput<$PrismaModel>
+    notIn?: $Enums.HostingType[] | ListEnumHostingTypeFieldRefInput<$PrismaModel>
+    not?: NestedEnumHostingTypeWithAggregatesFilter<$PrismaModel> | $Enums.HostingType
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumHostingTypeFilter<$PrismaModel>
+    _max?: NestedEnumHostingTypeFilter<$PrismaModel>
   }
 
   export type NestedDateTimeNullableWithAggregatesFilter<$PrismaModel = never> = {
@@ -28302,8 +28849,20 @@ export namespace Prisma {
     vpsSshKey?: string | null
     instanceUrl?: string | null
     databaseUrl?: string | null
+    databaseStrategy?: $Enums.TenantStrategy
+    databaseSchemaName?: string | null
     deploymentStatus?: $Enums.DeploymentStatus
     deploymentTarget?: $Enums.DeploymentTarget
+    deploymentStage?: $Enums.DeploymentStage
+    hostingType?: $Enums.HostingType
+    demoExpiresAt?: Date | string | null
+    demoCreatedAt?: Date | string | null
+    prodDeployedAt?: Date | string | null
+    vpsIpAddress?: string | null
+    vpsProvider?: string | null
+    vpsRegion?: string | null
+    vpsPlan?: string | null
+    sshKeyId?: string | null
     migrationStatus?: NullableJsonNullValueInput | InputJsonValue
     lastDeployedAt?: Date | string | null
     lastMigratedAt?: Date | string | null
@@ -28363,8 +28922,20 @@ export namespace Prisma {
     vpsSshKey?: string | null
     instanceUrl?: string | null
     databaseUrl?: string | null
+    databaseStrategy?: $Enums.TenantStrategy
+    databaseSchemaName?: string | null
     deploymentStatus?: $Enums.DeploymentStatus
     deploymentTarget?: $Enums.DeploymentTarget
+    deploymentStage?: $Enums.DeploymentStage
+    hostingType?: $Enums.HostingType
+    demoExpiresAt?: Date | string | null
+    demoCreatedAt?: Date | string | null
+    prodDeployedAt?: Date | string | null
+    vpsIpAddress?: string | null
+    vpsProvider?: string | null
+    vpsRegion?: string | null
+    vpsPlan?: string | null
+    sshKeyId?: string | null
     migrationStatus?: NullableJsonNullValueInput | InputJsonValue
     lastDeployedAt?: Date | string | null
     lastMigratedAt?: Date | string | null
@@ -28490,8 +29061,20 @@ export namespace Prisma {
     vpsSshKey?: NullableStringFieldUpdateOperationsInput | string | null
     instanceUrl?: NullableStringFieldUpdateOperationsInput | string | null
     databaseUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    databaseStrategy?: EnumTenantStrategyFieldUpdateOperationsInput | $Enums.TenantStrategy
+    databaseSchemaName?: NullableStringFieldUpdateOperationsInput | string | null
     deploymentStatus?: EnumDeploymentStatusFieldUpdateOperationsInput | $Enums.DeploymentStatus
     deploymentTarget?: EnumDeploymentTargetFieldUpdateOperationsInput | $Enums.DeploymentTarget
+    deploymentStage?: EnumDeploymentStageFieldUpdateOperationsInput | $Enums.DeploymentStage
+    hostingType?: EnumHostingTypeFieldUpdateOperationsInput | $Enums.HostingType
+    demoExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    demoCreatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    prodDeployedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    vpsIpAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    vpsProvider?: NullableStringFieldUpdateOperationsInput | string | null
+    vpsRegion?: NullableStringFieldUpdateOperationsInput | string | null
+    vpsPlan?: NullableStringFieldUpdateOperationsInput | string | null
+    sshKeyId?: NullableStringFieldUpdateOperationsInput | string | null
     migrationStatus?: NullableJsonNullValueInput | InputJsonValue
     lastDeployedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastMigratedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -28551,8 +29134,20 @@ export namespace Prisma {
     vpsSshKey?: NullableStringFieldUpdateOperationsInput | string | null
     instanceUrl?: NullableStringFieldUpdateOperationsInput | string | null
     databaseUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    databaseStrategy?: EnumTenantStrategyFieldUpdateOperationsInput | $Enums.TenantStrategy
+    databaseSchemaName?: NullableStringFieldUpdateOperationsInput | string | null
     deploymentStatus?: EnumDeploymentStatusFieldUpdateOperationsInput | $Enums.DeploymentStatus
     deploymentTarget?: EnumDeploymentTargetFieldUpdateOperationsInput | $Enums.DeploymentTarget
+    deploymentStage?: EnumDeploymentStageFieldUpdateOperationsInput | $Enums.DeploymentStage
+    hostingType?: EnumHostingTypeFieldUpdateOperationsInput | $Enums.HostingType
+    demoExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    demoCreatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    prodDeployedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    vpsIpAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    vpsProvider?: NullableStringFieldUpdateOperationsInput | string | null
+    vpsRegion?: NullableStringFieldUpdateOperationsInput | string | null
+    vpsPlan?: NullableStringFieldUpdateOperationsInput | string | null
+    sshKeyId?: NullableStringFieldUpdateOperationsInput | string | null
     migrationStatus?: NullableJsonNullValueInput | InputJsonValue
     lastDeployedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastMigratedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -28628,8 +29223,20 @@ export namespace Prisma {
     vpsSshKey?: string | null
     instanceUrl?: string | null
     databaseUrl?: string | null
+    databaseStrategy?: $Enums.TenantStrategy
+    databaseSchemaName?: string | null
     deploymentStatus?: $Enums.DeploymentStatus
     deploymentTarget?: $Enums.DeploymentTarget
+    deploymentStage?: $Enums.DeploymentStage
+    hostingType?: $Enums.HostingType
+    demoExpiresAt?: Date | string | null
+    demoCreatedAt?: Date | string | null
+    prodDeployedAt?: Date | string | null
+    vpsIpAddress?: string | null
+    vpsProvider?: string | null
+    vpsRegion?: string | null
+    vpsPlan?: string | null
+    sshKeyId?: string | null
     migrationStatus?: NullableJsonNullValueInput | InputJsonValue
     lastDeployedAt?: Date | string | null
     lastMigratedAt?: Date | string | null
@@ -28689,8 +29296,20 @@ export namespace Prisma {
     vpsSshKey?: string | null
     instanceUrl?: string | null
     databaseUrl?: string | null
+    databaseStrategy?: $Enums.TenantStrategy
+    databaseSchemaName?: string | null
     deploymentStatus?: $Enums.DeploymentStatus
     deploymentTarget?: $Enums.DeploymentTarget
+    deploymentStage?: $Enums.DeploymentStage
+    hostingType?: $Enums.HostingType
+    demoExpiresAt?: Date | string | null
+    demoCreatedAt?: Date | string | null
+    prodDeployedAt?: Date | string | null
+    vpsIpAddress?: string | null
+    vpsProvider?: string | null
+    vpsRegion?: string | null
+    vpsPlan?: string | null
+    sshKeyId?: string | null
     migrationStatus?: NullableJsonNullValueInput | InputJsonValue
     lastDeployedAt?: Date | string | null
     lastMigratedAt?: Date | string | null
@@ -28811,8 +29430,20 @@ export namespace Prisma {
     vpsSshKey?: NullableStringFieldUpdateOperationsInput | string | null
     instanceUrl?: NullableStringFieldUpdateOperationsInput | string | null
     databaseUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    databaseStrategy?: EnumTenantStrategyFieldUpdateOperationsInput | $Enums.TenantStrategy
+    databaseSchemaName?: NullableStringFieldUpdateOperationsInput | string | null
     deploymentStatus?: EnumDeploymentStatusFieldUpdateOperationsInput | $Enums.DeploymentStatus
     deploymentTarget?: EnumDeploymentTargetFieldUpdateOperationsInput | $Enums.DeploymentTarget
+    deploymentStage?: EnumDeploymentStageFieldUpdateOperationsInput | $Enums.DeploymentStage
+    hostingType?: EnumHostingTypeFieldUpdateOperationsInput | $Enums.HostingType
+    demoExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    demoCreatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    prodDeployedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    vpsIpAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    vpsProvider?: NullableStringFieldUpdateOperationsInput | string | null
+    vpsRegion?: NullableStringFieldUpdateOperationsInput | string | null
+    vpsPlan?: NullableStringFieldUpdateOperationsInput | string | null
+    sshKeyId?: NullableStringFieldUpdateOperationsInput | string | null
     migrationStatus?: NullableJsonNullValueInput | InputJsonValue
     lastDeployedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastMigratedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -28872,8 +29503,20 @@ export namespace Prisma {
     vpsSshKey?: NullableStringFieldUpdateOperationsInput | string | null
     instanceUrl?: NullableStringFieldUpdateOperationsInput | string | null
     databaseUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    databaseStrategy?: EnumTenantStrategyFieldUpdateOperationsInput | $Enums.TenantStrategy
+    databaseSchemaName?: NullableStringFieldUpdateOperationsInput | string | null
     deploymentStatus?: EnumDeploymentStatusFieldUpdateOperationsInput | $Enums.DeploymentStatus
     deploymentTarget?: EnumDeploymentTargetFieldUpdateOperationsInput | $Enums.DeploymentTarget
+    deploymentStage?: EnumDeploymentStageFieldUpdateOperationsInput | $Enums.DeploymentStage
+    hostingType?: EnumHostingTypeFieldUpdateOperationsInput | $Enums.HostingType
+    demoExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    demoCreatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    prodDeployedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    vpsIpAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    vpsProvider?: NullableStringFieldUpdateOperationsInput | string | null
+    vpsRegion?: NullableStringFieldUpdateOperationsInput | string | null
+    vpsPlan?: NullableStringFieldUpdateOperationsInput | string | null
+    sshKeyId?: NullableStringFieldUpdateOperationsInput | string | null
     migrationStatus?: NullableJsonNullValueInput | InputJsonValue
     lastDeployedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastMigratedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -28984,8 +29627,20 @@ export namespace Prisma {
     vpsSshKey?: string | null
     instanceUrl?: string | null
     databaseUrl?: string | null
+    databaseStrategy?: $Enums.TenantStrategy
+    databaseSchemaName?: string | null
     deploymentStatus?: $Enums.DeploymentStatus
     deploymentTarget?: $Enums.DeploymentTarget
+    deploymentStage?: $Enums.DeploymentStage
+    hostingType?: $Enums.HostingType
+    demoExpiresAt?: Date | string | null
+    demoCreatedAt?: Date | string | null
+    prodDeployedAt?: Date | string | null
+    vpsIpAddress?: string | null
+    vpsProvider?: string | null
+    vpsRegion?: string | null
+    vpsPlan?: string | null
+    sshKeyId?: string | null
     migrationStatus?: NullableJsonNullValueInput | InputJsonValue
     lastDeployedAt?: Date | string | null
     lastMigratedAt?: Date | string | null
@@ -29045,8 +29700,20 @@ export namespace Prisma {
     vpsSshKey?: string | null
     instanceUrl?: string | null
     databaseUrl?: string | null
+    databaseStrategy?: $Enums.TenantStrategy
+    databaseSchemaName?: string | null
     deploymentStatus?: $Enums.DeploymentStatus
     deploymentTarget?: $Enums.DeploymentTarget
+    deploymentStage?: $Enums.DeploymentStage
+    hostingType?: $Enums.HostingType
+    demoExpiresAt?: Date | string | null
+    demoCreatedAt?: Date | string | null
+    prodDeployedAt?: Date | string | null
+    vpsIpAddress?: string | null
+    vpsProvider?: string | null
+    vpsRegion?: string | null
+    vpsPlan?: string | null
+    sshKeyId?: string | null
     migrationStatus?: NullableJsonNullValueInput | InputJsonValue
     lastDeployedAt?: Date | string | null
     lastMigratedAt?: Date | string | null
@@ -29135,8 +29802,20 @@ export namespace Prisma {
     vpsSshKey?: StringNullableFilter<"Company"> | string | null
     instanceUrl?: StringNullableFilter<"Company"> | string | null
     databaseUrl?: StringNullableFilter<"Company"> | string | null
+    databaseStrategy?: EnumTenantStrategyFilter<"Company"> | $Enums.TenantStrategy
+    databaseSchemaName?: StringNullableFilter<"Company"> | string | null
     deploymentStatus?: EnumDeploymentStatusFilter<"Company"> | $Enums.DeploymentStatus
     deploymentTarget?: EnumDeploymentTargetFilter<"Company"> | $Enums.DeploymentTarget
+    deploymentStage?: EnumDeploymentStageFilter<"Company"> | $Enums.DeploymentStage
+    hostingType?: EnumHostingTypeFilter<"Company"> | $Enums.HostingType
+    demoExpiresAt?: DateTimeNullableFilter<"Company"> | Date | string | null
+    demoCreatedAt?: DateTimeNullableFilter<"Company"> | Date | string | null
+    prodDeployedAt?: DateTimeNullableFilter<"Company"> | Date | string | null
+    vpsIpAddress?: StringNullableFilter<"Company"> | string | null
+    vpsProvider?: StringNullableFilter<"Company"> | string | null
+    vpsRegion?: StringNullableFilter<"Company"> | string | null
+    vpsPlan?: StringNullableFilter<"Company"> | string | null
+    sshKeyId?: StringNullableFilter<"Company"> | string | null
     migrationStatus?: JsonNullableFilter<"Company">
     lastDeployedAt?: DateTimeNullableFilter<"Company"> | Date | string | null
     lastMigratedAt?: DateTimeNullableFilter<"Company"> | Date | string | null
@@ -29192,8 +29871,20 @@ export namespace Prisma {
     vpsSshKey?: string | null
     instanceUrl?: string | null
     databaseUrl?: string | null
+    databaseStrategy?: $Enums.TenantStrategy
+    databaseSchemaName?: string | null
     deploymentStatus?: $Enums.DeploymentStatus
     deploymentTarget?: $Enums.DeploymentTarget
+    deploymentStage?: $Enums.DeploymentStage
+    hostingType?: $Enums.HostingType
+    demoExpiresAt?: Date | string | null
+    demoCreatedAt?: Date | string | null
+    prodDeployedAt?: Date | string | null
+    vpsIpAddress?: string | null
+    vpsProvider?: string | null
+    vpsRegion?: string | null
+    vpsPlan?: string | null
+    sshKeyId?: string | null
     migrationStatus?: NullableJsonNullValueInput | InputJsonValue
     lastDeployedAt?: Date | string | null
     lastMigratedAt?: Date | string | null
@@ -29253,8 +29944,20 @@ export namespace Prisma {
     vpsSshKey?: string | null
     instanceUrl?: string | null
     databaseUrl?: string | null
+    databaseStrategy?: $Enums.TenantStrategy
+    databaseSchemaName?: string | null
     deploymentStatus?: $Enums.DeploymentStatus
     deploymentTarget?: $Enums.DeploymentTarget
+    deploymentStage?: $Enums.DeploymentStage
+    hostingType?: $Enums.HostingType
+    demoExpiresAt?: Date | string | null
+    demoCreatedAt?: Date | string | null
+    prodDeployedAt?: Date | string | null
+    vpsIpAddress?: string | null
+    vpsProvider?: string | null
+    vpsRegion?: string | null
+    vpsPlan?: string | null
+    sshKeyId?: string | null
     migrationStatus?: NullableJsonNullValueInput | InputJsonValue
     lastDeployedAt?: Date | string | null
     lastMigratedAt?: Date | string | null
@@ -29330,8 +30033,20 @@ export namespace Prisma {
     vpsSshKey?: NullableStringFieldUpdateOperationsInput | string | null
     instanceUrl?: NullableStringFieldUpdateOperationsInput | string | null
     databaseUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    databaseStrategy?: EnumTenantStrategyFieldUpdateOperationsInput | $Enums.TenantStrategy
+    databaseSchemaName?: NullableStringFieldUpdateOperationsInput | string | null
     deploymentStatus?: EnumDeploymentStatusFieldUpdateOperationsInput | $Enums.DeploymentStatus
     deploymentTarget?: EnumDeploymentTargetFieldUpdateOperationsInput | $Enums.DeploymentTarget
+    deploymentStage?: EnumDeploymentStageFieldUpdateOperationsInput | $Enums.DeploymentStage
+    hostingType?: EnumHostingTypeFieldUpdateOperationsInput | $Enums.HostingType
+    demoExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    demoCreatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    prodDeployedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    vpsIpAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    vpsProvider?: NullableStringFieldUpdateOperationsInput | string | null
+    vpsRegion?: NullableStringFieldUpdateOperationsInput | string | null
+    vpsPlan?: NullableStringFieldUpdateOperationsInput | string | null
+    sshKeyId?: NullableStringFieldUpdateOperationsInput | string | null
     migrationStatus?: NullableJsonNullValueInput | InputJsonValue
     lastDeployedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastMigratedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -29391,8 +30106,20 @@ export namespace Prisma {
     vpsSshKey?: NullableStringFieldUpdateOperationsInput | string | null
     instanceUrl?: NullableStringFieldUpdateOperationsInput | string | null
     databaseUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    databaseStrategy?: EnumTenantStrategyFieldUpdateOperationsInput | $Enums.TenantStrategy
+    databaseSchemaName?: NullableStringFieldUpdateOperationsInput | string | null
     deploymentStatus?: EnumDeploymentStatusFieldUpdateOperationsInput | $Enums.DeploymentStatus
     deploymentTarget?: EnumDeploymentTargetFieldUpdateOperationsInput | $Enums.DeploymentTarget
+    deploymentStage?: EnumDeploymentStageFieldUpdateOperationsInput | $Enums.DeploymentStage
+    hostingType?: EnumHostingTypeFieldUpdateOperationsInput | $Enums.HostingType
+    demoExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    demoCreatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    prodDeployedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    vpsIpAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    vpsProvider?: NullableStringFieldUpdateOperationsInput | string | null
+    vpsRegion?: NullableStringFieldUpdateOperationsInput | string | null
+    vpsPlan?: NullableStringFieldUpdateOperationsInput | string | null
+    sshKeyId?: NullableStringFieldUpdateOperationsInput | string | null
     migrationStatus?: NullableJsonNullValueInput | InputJsonValue
     lastDeployedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastMigratedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -29452,8 +30179,20 @@ export namespace Prisma {
     vpsSshKey?: string | null
     instanceUrl?: string | null
     databaseUrl?: string | null
+    databaseStrategy?: $Enums.TenantStrategy
+    databaseSchemaName?: string | null
     deploymentStatus?: $Enums.DeploymentStatus
     deploymentTarget?: $Enums.DeploymentTarget
+    deploymentStage?: $Enums.DeploymentStage
+    hostingType?: $Enums.HostingType
+    demoExpiresAt?: Date | string | null
+    demoCreatedAt?: Date | string | null
+    prodDeployedAt?: Date | string | null
+    vpsIpAddress?: string | null
+    vpsProvider?: string | null
+    vpsRegion?: string | null
+    vpsPlan?: string | null
+    sshKeyId?: string | null
     migrationStatus?: NullableJsonNullValueInput | InputJsonValue
     lastDeployedAt?: Date | string | null
     lastMigratedAt?: Date | string | null
@@ -29513,8 +30252,20 @@ export namespace Prisma {
     vpsSshKey?: string | null
     instanceUrl?: string | null
     databaseUrl?: string | null
+    databaseStrategy?: $Enums.TenantStrategy
+    databaseSchemaName?: string | null
     deploymentStatus?: $Enums.DeploymentStatus
     deploymentTarget?: $Enums.DeploymentTarget
+    deploymentStage?: $Enums.DeploymentStage
+    hostingType?: $Enums.HostingType
+    demoExpiresAt?: Date | string | null
+    demoCreatedAt?: Date | string | null
+    prodDeployedAt?: Date | string | null
+    vpsIpAddress?: string | null
+    vpsProvider?: string | null
+    vpsRegion?: string | null
+    vpsPlan?: string | null
+    sshKeyId?: string | null
     migrationStatus?: NullableJsonNullValueInput | InputJsonValue
     lastDeployedAt?: Date | string | null
     lastMigratedAt?: Date | string | null
@@ -29590,8 +30341,20 @@ export namespace Prisma {
     vpsSshKey?: NullableStringFieldUpdateOperationsInput | string | null
     instanceUrl?: NullableStringFieldUpdateOperationsInput | string | null
     databaseUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    databaseStrategy?: EnumTenantStrategyFieldUpdateOperationsInput | $Enums.TenantStrategy
+    databaseSchemaName?: NullableStringFieldUpdateOperationsInput | string | null
     deploymentStatus?: EnumDeploymentStatusFieldUpdateOperationsInput | $Enums.DeploymentStatus
     deploymentTarget?: EnumDeploymentTargetFieldUpdateOperationsInput | $Enums.DeploymentTarget
+    deploymentStage?: EnumDeploymentStageFieldUpdateOperationsInput | $Enums.DeploymentStage
+    hostingType?: EnumHostingTypeFieldUpdateOperationsInput | $Enums.HostingType
+    demoExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    demoCreatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    prodDeployedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    vpsIpAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    vpsProvider?: NullableStringFieldUpdateOperationsInput | string | null
+    vpsRegion?: NullableStringFieldUpdateOperationsInput | string | null
+    vpsPlan?: NullableStringFieldUpdateOperationsInput | string | null
+    sshKeyId?: NullableStringFieldUpdateOperationsInput | string | null
     migrationStatus?: NullableJsonNullValueInput | InputJsonValue
     lastDeployedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastMigratedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -29651,8 +30414,20 @@ export namespace Prisma {
     vpsSshKey?: NullableStringFieldUpdateOperationsInput | string | null
     instanceUrl?: NullableStringFieldUpdateOperationsInput | string | null
     databaseUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    databaseStrategy?: EnumTenantStrategyFieldUpdateOperationsInput | $Enums.TenantStrategy
+    databaseSchemaName?: NullableStringFieldUpdateOperationsInput | string | null
     deploymentStatus?: EnumDeploymentStatusFieldUpdateOperationsInput | $Enums.DeploymentStatus
     deploymentTarget?: EnumDeploymentTargetFieldUpdateOperationsInput | $Enums.DeploymentTarget
+    deploymentStage?: EnumDeploymentStageFieldUpdateOperationsInput | $Enums.DeploymentStage
+    hostingType?: EnumHostingTypeFieldUpdateOperationsInput | $Enums.HostingType
+    demoExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    demoCreatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    prodDeployedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    vpsIpAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    vpsProvider?: NullableStringFieldUpdateOperationsInput | string | null
+    vpsRegion?: NullableStringFieldUpdateOperationsInput | string | null
+    vpsPlan?: NullableStringFieldUpdateOperationsInput | string | null
+    sshKeyId?: NullableStringFieldUpdateOperationsInput | string | null
     migrationStatus?: NullableJsonNullValueInput | InputJsonValue
     lastDeployedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastMigratedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -29808,8 +30583,20 @@ export namespace Prisma {
     vpsSshKey?: string | null
     instanceUrl?: string | null
     databaseUrl?: string | null
+    databaseStrategy?: $Enums.TenantStrategy
+    databaseSchemaName?: string | null
     deploymentStatus?: $Enums.DeploymentStatus
     deploymentTarget?: $Enums.DeploymentTarget
+    deploymentStage?: $Enums.DeploymentStage
+    hostingType?: $Enums.HostingType
+    demoExpiresAt?: Date | string | null
+    demoCreatedAt?: Date | string | null
+    prodDeployedAt?: Date | string | null
+    vpsIpAddress?: string | null
+    vpsProvider?: string | null
+    vpsRegion?: string | null
+    vpsPlan?: string | null
+    sshKeyId?: string | null
     migrationStatus?: NullableJsonNullValueInput | InputJsonValue
     lastDeployedAt?: Date | string | null
     lastMigratedAt?: Date | string | null
@@ -29869,8 +30656,20 @@ export namespace Prisma {
     vpsSshKey?: string | null
     instanceUrl?: string | null
     databaseUrl?: string | null
+    databaseStrategy?: $Enums.TenantStrategy
+    databaseSchemaName?: string | null
     deploymentStatus?: $Enums.DeploymentStatus
     deploymentTarget?: $Enums.DeploymentTarget
+    deploymentStage?: $Enums.DeploymentStage
+    hostingType?: $Enums.HostingType
+    demoExpiresAt?: Date | string | null
+    demoCreatedAt?: Date | string | null
+    prodDeployedAt?: Date | string | null
+    vpsIpAddress?: string | null
+    vpsProvider?: string | null
+    vpsRegion?: string | null
+    vpsPlan?: string | null
+    sshKeyId?: string | null
     migrationStatus?: NullableJsonNullValueInput | InputJsonValue
     lastDeployedAt?: Date | string | null
     lastMigratedAt?: Date | string | null
@@ -30008,8 +30807,20 @@ export namespace Prisma {
     vpsSshKey?: NullableStringFieldUpdateOperationsInput | string | null
     instanceUrl?: NullableStringFieldUpdateOperationsInput | string | null
     databaseUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    databaseStrategy?: EnumTenantStrategyFieldUpdateOperationsInput | $Enums.TenantStrategy
+    databaseSchemaName?: NullableStringFieldUpdateOperationsInput | string | null
     deploymentStatus?: EnumDeploymentStatusFieldUpdateOperationsInput | $Enums.DeploymentStatus
     deploymentTarget?: EnumDeploymentTargetFieldUpdateOperationsInput | $Enums.DeploymentTarget
+    deploymentStage?: EnumDeploymentStageFieldUpdateOperationsInput | $Enums.DeploymentStage
+    hostingType?: EnumHostingTypeFieldUpdateOperationsInput | $Enums.HostingType
+    demoExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    demoCreatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    prodDeployedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    vpsIpAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    vpsProvider?: NullableStringFieldUpdateOperationsInput | string | null
+    vpsRegion?: NullableStringFieldUpdateOperationsInput | string | null
+    vpsPlan?: NullableStringFieldUpdateOperationsInput | string | null
+    sshKeyId?: NullableStringFieldUpdateOperationsInput | string | null
     migrationStatus?: NullableJsonNullValueInput | InputJsonValue
     lastDeployedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastMigratedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -30069,8 +30880,20 @@ export namespace Prisma {
     vpsSshKey?: NullableStringFieldUpdateOperationsInput | string | null
     instanceUrl?: NullableStringFieldUpdateOperationsInput | string | null
     databaseUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    databaseStrategy?: EnumTenantStrategyFieldUpdateOperationsInput | $Enums.TenantStrategy
+    databaseSchemaName?: NullableStringFieldUpdateOperationsInput | string | null
     deploymentStatus?: EnumDeploymentStatusFieldUpdateOperationsInput | $Enums.DeploymentStatus
     deploymentTarget?: EnumDeploymentTargetFieldUpdateOperationsInput | $Enums.DeploymentTarget
+    deploymentStage?: EnumDeploymentStageFieldUpdateOperationsInput | $Enums.DeploymentStage
+    hostingType?: EnumHostingTypeFieldUpdateOperationsInput | $Enums.HostingType
+    demoExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    demoCreatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    prodDeployedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    vpsIpAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    vpsProvider?: NullableStringFieldUpdateOperationsInput | string | null
+    vpsRegion?: NullableStringFieldUpdateOperationsInput | string | null
+    vpsPlan?: NullableStringFieldUpdateOperationsInput | string | null
+    sshKeyId?: NullableStringFieldUpdateOperationsInput | string | null
     migrationStatus?: NullableJsonNullValueInput | InputJsonValue
     lastDeployedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastMigratedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -30626,8 +31449,20 @@ export namespace Prisma {
     vpsSshKey?: string | null
     instanceUrl?: string | null
     databaseUrl?: string | null
+    databaseStrategy?: $Enums.TenantStrategy
+    databaseSchemaName?: string | null
     deploymentStatus?: $Enums.DeploymentStatus
     deploymentTarget?: $Enums.DeploymentTarget
+    deploymentStage?: $Enums.DeploymentStage
+    hostingType?: $Enums.HostingType
+    demoExpiresAt?: Date | string | null
+    demoCreatedAt?: Date | string | null
+    prodDeployedAt?: Date | string | null
+    vpsIpAddress?: string | null
+    vpsProvider?: string | null
+    vpsRegion?: string | null
+    vpsPlan?: string | null
+    sshKeyId?: string | null
     migrationStatus?: NullableJsonNullValueInput | InputJsonValue
     lastDeployedAt?: Date | string | null
     lastMigratedAt?: Date | string | null
@@ -30682,8 +31517,20 @@ export namespace Prisma {
     vpsSshKey?: NullableStringFieldUpdateOperationsInput | string | null
     instanceUrl?: NullableStringFieldUpdateOperationsInput | string | null
     databaseUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    databaseStrategy?: EnumTenantStrategyFieldUpdateOperationsInput | $Enums.TenantStrategy
+    databaseSchemaName?: NullableStringFieldUpdateOperationsInput | string | null
     deploymentStatus?: EnumDeploymentStatusFieldUpdateOperationsInput | $Enums.DeploymentStatus
     deploymentTarget?: EnumDeploymentTargetFieldUpdateOperationsInput | $Enums.DeploymentTarget
+    deploymentStage?: EnumDeploymentStageFieldUpdateOperationsInput | $Enums.DeploymentStage
+    hostingType?: EnumHostingTypeFieldUpdateOperationsInput | $Enums.HostingType
+    demoExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    demoCreatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    prodDeployedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    vpsIpAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    vpsProvider?: NullableStringFieldUpdateOperationsInput | string | null
+    vpsRegion?: NullableStringFieldUpdateOperationsInput | string | null
+    vpsPlan?: NullableStringFieldUpdateOperationsInput | string | null
+    sshKeyId?: NullableStringFieldUpdateOperationsInput | string | null
     migrationStatus?: NullableJsonNullValueInput | InputJsonValue
     lastDeployedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastMigratedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -30743,8 +31590,20 @@ export namespace Prisma {
     vpsSshKey?: NullableStringFieldUpdateOperationsInput | string | null
     instanceUrl?: NullableStringFieldUpdateOperationsInput | string | null
     databaseUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    databaseStrategy?: EnumTenantStrategyFieldUpdateOperationsInput | $Enums.TenantStrategy
+    databaseSchemaName?: NullableStringFieldUpdateOperationsInput | string | null
     deploymentStatus?: EnumDeploymentStatusFieldUpdateOperationsInput | $Enums.DeploymentStatus
     deploymentTarget?: EnumDeploymentTargetFieldUpdateOperationsInput | $Enums.DeploymentTarget
+    deploymentStage?: EnumDeploymentStageFieldUpdateOperationsInput | $Enums.DeploymentStage
+    hostingType?: EnumHostingTypeFieldUpdateOperationsInput | $Enums.HostingType
+    demoExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    demoCreatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    prodDeployedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    vpsIpAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    vpsProvider?: NullableStringFieldUpdateOperationsInput | string | null
+    vpsRegion?: NullableStringFieldUpdateOperationsInput | string | null
+    vpsPlan?: NullableStringFieldUpdateOperationsInput | string | null
+    sshKeyId?: NullableStringFieldUpdateOperationsInput | string | null
     migrationStatus?: NullableJsonNullValueInput | InputJsonValue
     lastDeployedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastMigratedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -30804,8 +31663,20 @@ export namespace Prisma {
     vpsSshKey?: NullableStringFieldUpdateOperationsInput | string | null
     instanceUrl?: NullableStringFieldUpdateOperationsInput | string | null
     databaseUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    databaseStrategy?: EnumTenantStrategyFieldUpdateOperationsInput | $Enums.TenantStrategy
+    databaseSchemaName?: NullableStringFieldUpdateOperationsInput | string | null
     deploymentStatus?: EnumDeploymentStatusFieldUpdateOperationsInput | $Enums.DeploymentStatus
     deploymentTarget?: EnumDeploymentTargetFieldUpdateOperationsInput | $Enums.DeploymentTarget
+    deploymentStage?: EnumDeploymentStageFieldUpdateOperationsInput | $Enums.DeploymentStage
+    hostingType?: EnumHostingTypeFieldUpdateOperationsInput | $Enums.HostingType
+    demoExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    demoCreatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    prodDeployedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    vpsIpAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    vpsProvider?: NullableStringFieldUpdateOperationsInput | string | null
+    vpsRegion?: NullableStringFieldUpdateOperationsInput | string | null
+    vpsPlan?: NullableStringFieldUpdateOperationsInput | string | null
+    sshKeyId?: NullableStringFieldUpdateOperationsInput | string | null
     migrationStatus?: NullableJsonNullValueInput | InputJsonValue
     lastDeployedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastMigratedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null

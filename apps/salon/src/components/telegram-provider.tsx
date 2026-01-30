@@ -8,13 +8,13 @@ declare global {
     Telegram?: {
       WebApp?: TelegramWebApp;
       Login?: {
-        auth: (options: any, callback: (user: any) => void) => void;
+        auth: (options: any, callback: (user: unknown) => void) => void;
       };
       WebView?: {
-        postEvent: (eventName: string, eventData?: any) => void;
+        postEvent: (eventName: string, eventData?: unknown) => void;
         onEvent?: (eventName: string, callback: () => void) => void;
         offEvent?: (eventName: string, callback: () => void) => void;
-        receiveEvent?: (eventName: string, eventData?: any) => void;
+        receiveEvent?: (eventName: string, eventData?: unknown) => void;
       };
     };
   }

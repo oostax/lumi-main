@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getIndustryConfig } from '@/lib/industry-config';
+import { logger } from '@/lib/production-logger';
+
 
 export async function GET() {
   try {
@@ -12,7 +14,7 @@ export async function GET() {
       industry,
     });
   } catch (error) {
-    console.error('Error getting industry config:', error);
+    logger.error('Error getting industry config:', error);
     return NextResponse.json(
       { error: 'Failed to get industry configuration' },
       { status: 500 }

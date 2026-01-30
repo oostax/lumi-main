@@ -1,9 +1,9 @@
-// @ts-nocheck - отключаем проверку типов для этого файла
-import { createApiRoute, ApiHandler } from "@/lib/api-route";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { NotificationService } from "@/lib/notification-service";
+import { logger } from '@/lib/production-logger';
+
 
 export async function PATCH(
   request: Request,
@@ -108,7 +108,7 @@ export async function PATCH(
       const notificationService = new NotificationService({ salonId: updatedAppointment.salonId });
       await notificationService.init();
 
-      console.log("Sending cancellation notifications for appointment:", appointmentId);
+      logger.info("Sending cancellation notifications for appointment:", appointmentId);
       
       // Форматируем дату и время для сообщений
       const appointmentDate = new Date(updatedAppointment.date);
@@ -168,30 +168,30 @@ export async function PATCH(
               
               const result = await response.json();
               if (response.ok) {
-                console.log("Employee notification about cancellation sent directly from cancel route");
+                logger.info("Employee notification about cancellation sent directly from cancel route");
               } else {
-                console.error("Failed to send notification to employee:", result.description);
+                logger.error("Failed to send notification to employee:", result.description);
               }
             } catch (error) {
-              console.error("Failed to send notification to employee:", error);
+              logger.error("Failed to send notification to employee:", error);
             }
           }
         } catch (error) {
-          console.error("Failed to send notification to employee:", error);
+          logger.error("Failed to send notification to employee:", error);
         }
       }
       
       // Отправляем уведомление администраторам через публичный метод
       await notificationService.sendMessageToAdmins(adminMessage);
-      console.log("Admin notifications about cancellation sent from cancel route");
+      logger.info("Admin notifications about cancellation sent from cancel route");
     } catch (notificationError) {
       // Логируем ошибку, но продолжаем выполнение
-      console.error("Failed to send cancellation notifications:", notificationError);
+      logger.error("Failed to send cancellation notifications:", notificationError);
     }
 
     return NextResponse.json(updatedAppointment);
   } catch (error) {
-    console.error("Error canceling appointment:", error);
+    logger.error("Error canceling appointment:", error);
     return NextResponse.json(
       { error: "Failed to cancel appointment" },
       { status: 500 }
@@ -231,7 +231,7 @@ export async function POST(
     
     // Проверяем, не отменена ли уже запись
     if (appointment.status === "CANCELLED") {
-      console.log(`Appointment ${appointmentId} is already cancelled, skipping.`);
+      logger.info(`Appointment ${appointmentId} is already cancelled, skipping.`);
       
       // Перенаправляем пользователя на страницу записей
       const redirectUrl = formData.get("redirectUrl")?.toString() || "/employee-dashboard/appointments";
@@ -301,7 +301,7 @@ export async function POST(
         const notificationService = new NotificationService({ salonId: updatedAppointment.salonId });
         await notificationService.init();
   
-        console.log("Sending cancellation (by employee) notifications for appointment:", appointmentId);
+        logger.info("Sending cancellation (by employee) notifications for appointment:", appointmentId);
         
         // Форматируем дату и время для сообщений
         const appointmentDate = new Date(updatedAppointment.date);
@@ -340,7 +340,7 @@ export async function POST(
         
         // Отправляем уведомление администраторам через публичный метод
         await notificationService.sendMessageToAdmins(adminMessage);
-        console.log("Admin notifications about cancellation by employee sent");
+        logger.info("Admin notifications about cancellation by employee sent");
         
         // Отправляем уведомление клиенту, если у него есть telegramId
         const user = await prisma.user.findUnique({
@@ -364,19 +364,19 @@ export async function POST(
               
               const result = await response.json();
               if (result.ok) {
-                console.log(`Client notification about cancellation by employee sent to ${user.name}`);
+                logger.info(`Client notification about cancellation by employee sent to ${user.name}`);
               } else {
-                console.error(`Failed to send cancellation message to client:`, result.description);
+                logger.error(`Failed to send cancellation message to client:`, result.description);
               }
             }
           } catch (error) {
-            console.error(`Failed to send cancellation message to client:`, error);
+            logger.error(`Failed to send cancellation message to client:`, error);
           }
         }
       }
     } catch (notificationError) {
       // Логируем ошибку, но продолжаем выполнение
-      console.error("Failed to send cancellation notifications:", notificationError);
+      logger.error("Failed to send cancellation notifications:", notificationError);
     }
     
     const redirectUrl = formData.get("redirectUrl")?.toString() || "/employee-dashboard/appointments";
@@ -385,7 +385,7 @@ export async function POST(
     return NextResponse.redirect(new URL(redirectUrl, request.url), 303);
     
   } catch (error) {
-    console.error("Error cancelling appointment:", error);
+    logger.error("Error cancelling appointment:", error);
     return NextResponse.json(
       { error: "Failed to cancel appointment" },
       { status: 500 }
@@ -482,7 +482,7 @@ export async function DELETE(
       const notificationService = new NotificationService({ salonId: updatedAppointment.salonId });
       await notificationService.init();
 
-      console.log("Sending cancellation notifications for appointment:", appointmentId);
+      logger.info("Sending cancellation notifications for appointment:", appointmentId);
       
       // Форматируем дату и время для сообщений
       const appointmentDate = new Date(updatedAppointment.date);
@@ -542,30 +542,30 @@ export async function DELETE(
               
               const result = await response.json();
               if (response.ok) {
-                console.log("Employee notification about cancellation sent directly from cancel route");
+                logger.info("Employee notification about cancellation sent directly from cancel route");
               } else {
-                console.error("Failed to send notification to employee:", result.description);
+                logger.error("Failed to send notification to employee:", result.description);
               }
             } catch (error) {
-              console.error("Failed to send notification to employee:", error);
+              logger.error("Failed to send notification to employee:", error);
             }
           }
         } catch (error) {
-          console.error("Failed to send notification to employee:", error);
+          logger.error("Failed to send notification to employee:", error);
         }
       }
       
       // Отправляем уведомление администраторам через публичный метод
       await notificationService.sendMessageToAdmins(adminMessage);
-      console.log("Admin notifications about cancellation sent from cancel route");
+      logger.info("Admin notifications about cancellation sent from cancel route");
     } catch (notificationError) {
       // Логируем ошибку, но продолжаем выполнение
-      console.error("Failed to send cancellation notifications:", notificationError);
+      logger.error("Failed to send cancellation notifications:", notificationError);
     }
 
     return NextResponse.json(updatedAppointment);
   } catch (error) {
-    console.error("Error canceling appointment:", error);
+    logger.error("Error canceling appointment:", error);
     return NextResponse.json(
       { error: "Failed to cancel appointment" },
       { status: 500 }

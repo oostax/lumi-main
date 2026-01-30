@@ -1,9 +1,9 @@
-// @ts-nocheck - отключаем проверку типов для этого файла
-import { createApiRoute, ApiHandler } from "@/lib/api-route";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
+import { logger } from '@/lib/production-logger';
+
 
 // Schema for service-employee assignment
 const serviceEmployeeSchema = z.object({
@@ -64,7 +64,7 @@ export async function GET(
     
     return NextResponse.json(assignments);
   } catch (error) {
-    console.error("Error fetching service-employee assignments:", error);
+    logger.error("Error fetching service-employee assignments:", error);
     return NextResponse.json(
       { error: "Failed to fetch assignments" },
       { status: 500 }
@@ -146,7 +146,7 @@ export async function POST(
       assignedEmployees: result.length
     });
   } catch (error) {
-    console.error("Error creating service-employee assignments:", error);
+    logger.error("Error creating service-employee assignments:", error);
     return NextResponse.json(
       { error: "Failed to create assignments" },
       { status: 500 }
@@ -198,7 +198,7 @@ export async function DELETE(
       deletedCount: result.count
     });
   } catch (error) {
-    console.error("Error deleting service-employee assignments:", error);
+    logger.error("Error deleting service-employee assignments:", error);
     return NextResponse.json(
       { error: "Failed to delete assignments" },
       { status: 500 }

@@ -1,10 +1,10 @@
-// @ts-nocheck - отключаем проверку типов для этого файла
-import { createApiRoute, ApiHandler } from "@/lib/api-route";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { auth } from "@/lib/auth";
 import { serverCache } from "@/lib/server-cache";
+import { logger } from '@/lib/production-logger';
+
 
 // Ключи и настройки кэша
 const CACHE_KEYS = {
@@ -55,7 +55,7 @@ export async function GET(req: NextRequest) {
     const salons = await serverCache.get(
       CACHE_KEYS.ALL_SALONS,
       async () => {
-        console.log('[SALONS_GET] Cache miss, fetching from database');
+        logger.info('[SALONS_GET] Cache miss, fetching from database');
         
         // Выполняем запрос к базе данных
         const salons = await db.salon.findMany({
@@ -110,7 +110,7 @@ export async function GET(req: NextRequest) {
       }
     });
   } catch (error) {
-    console.error("[SALONS_GET]", error);
+    logger.error("[SALONS_GET]", error);
     return new NextResponse("Internal error", { status: 500 });
   }
 }
@@ -164,7 +164,7 @@ export async function POST(req: Request) {
 
     return NextResponse.json(salon);
   } catch (error) {
-    console.error("[SALON_POST]", error);
+    logger.error("[SALON_POST]", error);
     return new NextResponse("Internal error", { status: 500 });
   }
 } 

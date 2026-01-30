@@ -1,8 +1,8 @@
-// @ts-nocheck - отключаем проверку типов для этого файла
-import { createApiRoute, ApiHandler } from "@/lib/api-route";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
+import { logger } from '@/lib/production-logger';
+
 
 export async function GET(
   request: NextRequest
@@ -64,7 +64,7 @@ export async function GET(
     });
 
   } catch (error) {
-    console.error("Ошибка при проверке сотрудника:", error);
+    logger.error("Ошибка при проверке сотрудника:", error);
     return NextResponse.json(
       { error: "Внутренняя ошибка сервера" },
       { status: 500 }

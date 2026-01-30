@@ -1,10 +1,9 @@
-// @ts-nocheck - отключаем проверку типов для этого файла
-import { createApiRoute, ApiHandler } from "@/lib/api-route";
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { addMonths, format, parseISO, subMonths } from "date-fns";
-import { ru } from "date-fns/locale";
+import { logger } from '@/lib/production-logger';
+
 
 export async function GET(request: Request) {
   try {
@@ -21,7 +20,7 @@ export async function GET(request: Request) {
     const toParam = searchParams.get("to");
     const salonId = searchParams.get("salonId");
     
-    console.log("Monthly revenue API called with params:", { 
+    logger.info("Monthly revenue API called with params:", { 
       from: fromParam, 
       to: toParam, 
       salonId 
@@ -35,7 +34,7 @@ export async function GET(request: Request) {
     const fromDate = fromParam ? parseISO(fromParam) : defaultStartDate;
     const toDate = toParam ? parseISO(toParam) : today;
     
-    console.log("Date range for monthly revenue:", { 
+    logger.info("Date range for monthly revenue:", { 
       fromDate: fromDate.toISOString(), 
       toDate: toDate.toISOString() 
     });
@@ -55,7 +54,7 @@ export async function GET(request: Request) {
       },
     });
     
-    console.log(`Found ${appointments.length} completed appointments in date range`);
+    logger.info(`Found ${appointments.length} completed appointments in date range`);
     
     // Создаем массив месяцев за указанный период
     const monthlyRevenueMap = new Map();
@@ -77,7 +76,7 @@ export async function GET(request: Request) {
       currentMonth = addMonths(currentMonth, 1);
     }
     
-    console.log(`Initialized ${monthlyRevenueMap.size} months in revenue map`);
+    logger.info(`Initialized ${monthlyRevenueMap.size} months in revenue map`);
     
     // Считаем доход по месяцам
     for (const appointment of appointments) {
@@ -101,18 +100,18 @@ export async function GET(request: Request) {
       }
     });
     
-    console.log(`Monthly revenue has data: ${hasData}`);
+    logger.info(`Monthly revenue has data: ${hasData}`);
     
     // Если данных нет, возвращаем пустой массив
     if (!hasData) {
-      console.warn("No revenue data found for any month in date range");
+      logger.warn("No revenue data found for any month in date range");
       return NextResponse.json([]);
     }
     
     // Преобразуем Map в массив и сортируем по месяцам
     const monthlyRevenue = Array.from(monthlyRevenueMap.entries())
       .map(([key, value]) => {
-        console.log(`Month ${key}: ${value.month} - Revenue: ${value.revenue}`);
+        logger.info(`Month ${key}: ${value.month} - Revenue: ${value.revenue}`);
         return value;
       })
       .sort((a, b) => {
@@ -121,12 +120,12 @@ export async function GET(request: Request) {
         return months.indexOf(a.month) - months.indexOf(b.month);
       });
     
-    console.log("Returning monthly revenue data:", monthlyRevenue);
+    logger.info("Returning monthly revenue data:", monthlyRevenue);
     
     // Возвращаем данные о месячных доходах
     return NextResponse.json(monthlyRevenue);
   } catch (error) {
-    console.error("Error fetching monthly revenue:", error);
+    logger.error("Error fetching monthly revenue:", error);
     return NextResponse.json(
       { error: "Failed to fetch monthly revenue data" },
       { status: 500 }

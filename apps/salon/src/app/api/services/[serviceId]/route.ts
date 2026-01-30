@@ -1,16 +1,16 @@
-// @ts-nocheck - отключаем проверку типов для этого файла
-import { createApiRoute, ApiHandler } from "@/lib/api-route";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
+import { logger } from '@/lib/production-logger';
+
 
 // Вспомогательная функция для преобразования BigInt в Number
 function parseBigInt(data: unknown): any {
   if (Array.isArray(data)) {
     return data.map(item => parseBigInt(item));
   } else if (data && typeof data === 'object') {
-    const result: Record<string, any> = { ...data as object };
+    const result: Record<string, unknown> = { ...data as object };
     for (const key in result) {
       if (typeof result[key] === 'bigint') {
         result[key] = Number(result[key]);
@@ -92,7 +92,7 @@ export async function GET(
         address: primarySalon.salonAddress
       } : null,
       availableSalons: salons.map((salon: unknown) => {
-        const typedSalon = salon as Record<string, any>;
+        const typedSalon = salon as Record<string, unknown>;
         return {
           salonId: typedSalon.salonId,
           salonName: typedSalon.salonName,
@@ -133,7 +133,7 @@ export async function GET(
 
     return NextResponse.json(serviceWithCategory);
   } catch (error) {
-    console.error("Error fetching service:", error);
+    logger.error("Error fetching service:", error);
     return NextResponse.json({ error: "Failed to fetch service" }, { status: 500 });
   }
 }
@@ -313,7 +313,7 @@ export async function PATCH(
 
     return NextResponse.json(serviceWithCategory);
   } catch (error) {
-    console.error("Error updating service:", error);
+    logger.error("Error updating service:", error);
     return NextResponse.json({ error: "Failed to update service" }, { status: 500 });
   }
 }
@@ -385,7 +385,7 @@ export async function DELETE(
 
     return NextResponse.json({ success: true }, { status: 200 });
   } catch (error) {
-    console.error("Error deleting service:", error);
+    logger.error("Error deleting service:", error);
     return NextResponse.json({ error: "Failed to delete service" }, { status: 500 });
   }
 } 

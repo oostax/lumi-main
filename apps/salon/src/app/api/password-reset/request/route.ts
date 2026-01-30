@@ -1,9 +1,10 @@
-// @ts-nocheck - отключаем проверку типов для этого файла
-import { createApiRoute, ApiHandler } from "@/lib/api-route";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { createPasswordResetToken } from "@/lib/password-reset";
+import { logger } from '@/lib/production-logger';
+import { emailService } from '@/lib/email-service';
+
 
 // Схема валидации
 const requestSchema = z.object({
@@ -45,29 +46,42 @@ export async function POST(request: NextRequest) {
       `${request.headers.get('x-forwarded-proto') || 'http'}://${request.headers.get('host')}`;
     const resetLink = `${baseUrl}/reset-password?token=${token}`;
     
-    // TODO: Отправка email с ссылкой
-    console.log("Password reset link for user", user.email, ":", resetLink);
-    
     // Определяем, находимся ли мы в режиме разработки
     const isDevelopment = process.env.NODE_ENV === 'development';
     
-    // В режиме разработки возвращаем ссылку в ответе
-    if (isDevelopment) {
-      return NextResponse.json({ 
-        success: true,
-        message: "Ссылка для сброса пароля сгенерирована",
-        // В реальном приложении не стоит возвращать ссылку в ответе API
-        // для безопасности, но в режиме разработки это удобно для тестирования
-        resetLink: resetLink 
+    // Отправляем email с ссылкой для сброса пароля
+    const emailSent = await emailService.sendPasswordResetEmail(
+      user.email,
+      resetLink,
+      user.name || undefined
+    );
+    
+    if (!emailSent) {
+      // Если email не отправлен (SMTP не настроен), логируем ссылку
+      logger.warn("Email not sent (SMTP not configured). Password reset link:", { 
+        email: user.email,
+        resetLink: isDevelopment ? resetLink : '[HIDDEN]'
       });
+      
+      // В режиме разработки возвращаем ссылку в ответе
+      if (isDevelopment) {
+        return NextResponse.json({ 
+          success: true,
+          message: "SMTP не настроен. Ссылка для сброса пароля:",
+          resetLink: resetLink 
+        });
+      }
+    } else {
+      logger.info("Password reset email sent successfully", { email: user.email });
     }
     
-    // В реальном приложении здесь должен быть код для отправки email
-    // Например, используя SendGrid, Nodemailer и т.д.
-    
-    return NextResponse.json({ success: true });
+    // Всегда возвращаем успешный ответ для безопасности
+    return NextResponse.json({ 
+      success: true,
+      message: "Если пользователь с таким email существует, на него отправлена ссылка для сброса пароля"
+    });
   } catch (error) {
-    console.error("Password reset request error:", error);
+    logger.error("Password reset request error:", error);
     return NextResponse.json(
       { error: "An error occurred while processing your request" },
       { status: 500 }

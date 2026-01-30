@@ -1,4 +1,3 @@
-// @ts-nocheck - отключаем проверку типов для этого файла
 import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
 

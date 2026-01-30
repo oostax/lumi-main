@@ -16,9 +16,8 @@ import {
   TabsList,
   TabsTrigger
 } from "@/components/ui/tabs";
-import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { 
@@ -28,8 +27,6 @@ import {
   MessageSquare,
   ThumbsUp,
   Search,
-  Calendar,
-  Filter,
   BarChart,
   ChevronRight
 } from "lucide-react";

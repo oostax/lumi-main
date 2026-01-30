@@ -19,7 +19,7 @@ import {
     DropdownMenuTrigger
 } from "@/components/ui/dropdown-menu";
 import { Badge } from "@/components/ui/badge";
-import { Search, MoreHorizontal, Plus, AlertTriangle } from "lucide-react";
+import { Search, MoreHorizontal, AlertTriangle } from "lucide-react";
 import { Spinner } from "@/components/ui/spinner";
 import { toast } from "sonner";
 import { AddProductModal } from "@/components/inventory/add-product-modal";

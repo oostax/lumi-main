@@ -1,8 +1,9 @@
-import { createApiRoute, ApiHandler } from "@/lib/api-route";
 import { NextResponse } from "next/server";
 import { startOfDay, endOfDay, format } from "date-fns";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
+import { logger } from '@/lib/production-logger';
+
 
 // Define interface for working hours
 interface WorkingHoursSchedule {
@@ -457,7 +458,7 @@ export async function GET(request: Request) {
 
         // Modern format with exceptions array
         if (parsedSchedule.exceptions && Array.isArray(parsedSchedule.exceptions)) {
-          const exception = parsedSchedule.exceptions.find((ex: any) => ex.date === formattedDate);
+          const exception = parsedSchedule.exceptions.find((ex: unknown) => ex.date === formattedDate);
           if (exception && exception.enabled === false) {
             // If this is an exception marked as day off, return empty slots
             return NextResponse.json({ 
@@ -771,7 +772,7 @@ export async function GET(request: Request) {
               }, { headers });
             }
           } catch (error) {
-            console.error("Error checking employee-salon relationship:", error);
+            logger.error("Error checking employee-salon relationship:", error);
           }
         }
         

@@ -1,6 +1,7 @@
 "use client"
 
 import React, { createContext, useContext, useEffect, useState } from "react"
+import { getIndustryConfig } from "@/lib/industry-config"
 
 // Define the type for site settings
 export interface SiteSettings {
@@ -35,41 +36,99 @@ export interface SiteSettings {
   companyType?: string // SOLO | MULTI_LOCATION | NETWORK | FRANCHISE
   landingTemplate?: string // Ключ шаблона главной страницы, например "beauty_default", "fitness_modern"
   modules?: Record<string, boolean> | null // Конфигурация включенных модулей (onlineBooking, inventory и т.п.)
+  // Управление секциями лендинга
+  landingSections?: {
+    hero?: boolean
+    statistics?: boolean
+    services?: boolean
+    whyChooseUs?: boolean
+    howItWorks?: boolean
+    video?: boolean
+    gallery?: boolean
+    testimonials?: boolean
+    cta?: boolean
+  }
+  // Настройки для новых секций
+  statisticsTitle?: string
+  statisticsSubtitle?: string
+  statisticsFooterText?: string
+  statisticsData?: Array<{
+    label: string
+    value: string
+    description?: string
+  }>
+  videoUrl?: string
+  videoTitle?: string
+  videoDescription?: string
+  galleryImages?: string[]
+  galleryTitle?: string
+  gallerySubtitle?: string
 }
 
-// Default settings to use while loading or if API fails
-const defaultSettings: SiteSettings = {
-  badgeText: "",
-  projectName: "",
-  headerTitle: "",
-  subTitle: "",
-  salonImage: null,
-  servicesBadgeText: "Наши услуги",
-  servicesTitle: "Услуги",
-  servicesSubtitle: "Выберите услугу и запишитесь на процедуру в удобное для вас время",
-  salonsBadgeText: "Наши салоны",
-  salonsTitle: "Салоны",
-  salonsSubtitle: "Найдите ближайший к вам салон",
-  stylistsBadgeText: "Наши мастера",
-  stylistsTitle: "Наши талантливые мастера",
-  stylistsSubtitle: "Наши мастера обладают высокой квалификацией и многолетним опытом работы",
-  footerDescription: "Салон красоты, где каждый клиент чувствует себя особенным",
-  footerPhone: "+7 (999) 123-45-67",
-  footerEmail: "info@beautysalon.ru",
-  footerAddress: "г. Москва, ул. Примерная, д. 123",
-  footerWorkHours: "Пн-Пт: 9:00 - 21:00",
-  footerWeekendHours: "Сб-Вс: 10:00 - 20:00",
-  footerVkLink: "https://vk.com/",
-  footerInstagramLink: "https://instagram.com/",
-  footerTelegramLink: "https://t.me/beauty_salon",
-  baseTheme: "black",
-  organizationName: "ООО NewMeta",
-  inn: "503422918207",
-  // По умолчанию считаем, что это индустрия красоты и базовый шаблон
-  industry: "BEAUTY",
-  companyType: "SOLO",
-  landingTemplate: "beauty_default",
-  modules: null,
+// Function to generate industry-adaptive default settings
+function getDefaultSettings(industry: string = "BEAUTY"): SiteSettings {
+  const config = getIndustryConfig(industry);
+  const { terminology } = config;
+  
+  // Capitalize first letter for titles
+  const capitalized = {
+    services: terminology.services.charAt(0).toUpperCase() + terminology.services.slice(1),
+    specialists: terminology.specialists.charAt(0).toUpperCase() + terminology.specialists.slice(1),
+    locations: terminology.locations.charAt(0).toUpperCase() + terminology.locations.slice(1),
+  };
+  
+  return {
+    badgeText: "",
+    projectName: "",
+    headerTitle: "",
+    subTitle: "",
+    salonImage: null,
+    servicesBadgeText: `Наши ${terminology.services}`,
+    servicesTitle: capitalized.services,
+    servicesSubtitle: `Выберите ${terminology.service} и запишитесь на ${terminology.appointment} в удобное для вас время`,
+    salonsBadgeText: `Наши ${terminology.locations}`,
+    salonsTitle: capitalized.locations,
+    salonsSubtitle: `Найдите ближайший к вам ${terminology.location}`,
+    stylistsBadgeText: `Наши ${terminology.specialists}`,
+    stylistsTitle: `Наши талантливые ${terminology.specialists}`,
+    stylistsSubtitle: `Наши ${terminology.specialists} обладают высокой квалификацией и многолетним опытом работы`,
+    footerDescription: `${config.name}, где каждый ${terminology.client} чувствует себя особенным`,
+    footerPhone: "+7 (999) 123-45-67",
+    footerEmail: "info@beautysalon.ru",
+    footerAddress: "г. Москва, ул. Примерная, д. 123",
+    footerWorkHours: "Пн-Пт: 9:00 - 21:00",
+    footerWeekendHours: "Сб-Вс: 10:00 - 20:00",
+    footerVkLink: "https://vk.com/",
+    footerInstagramLink: "https://instagram.com/",
+    footerTelegramLink: "https://t.me/beauty_salon",
+    baseTheme: "black",
+    organizationName: "ООО NewMeta",
+    inn: "503422918207",
+    industry: industry,
+    companyType: "SOLO",
+    landingTemplate: "beauty_default",
+    modules: null,
+    landingSections: {
+      hero: true,
+      statistics: true,
+      services: true,
+      whyChooseUs: true,
+      howItWorks: true,
+      video: false,
+      gallery: false,
+      testimonials: true,
+      cta: true,
+    },
+    statisticsTitle: "Наши достижения",
+    statisticsSubtitle: "Цифры, которые говорят сами за себя",
+    statisticsData: [],
+    videoUrl: "",
+    videoTitle: "О нас",
+    videoDescription: "Узнайте больше о нашей компании",
+    galleryImages: [],
+    galleryTitle: "Галерея",
+    gallerySubtitle: "Фотографии наших работ",
+  };
 }
 
 // Context type definition
@@ -80,9 +139,9 @@ interface SiteSettingsContextType {
   refreshSettings: () => Promise<void>
 }
 
-// Create the context
+// Create the context with a default fallback
 const SiteSettingsContext = createContext<SiteSettingsContextType>({
-  settings: defaultSettings,
+  settings: getDefaultSettings("BEAUTY"),
   isLoaded: false,
   error: null,
   refreshSettings: async () => {}
@@ -101,12 +160,13 @@ export function SiteSettingsProvider({
 }) {
   // Инициализируем с дефолтными значениями, с приоритетом для COMPANY_INDUSTRY env
   const getInitialSettings = (): SiteSettings => {
-    const settings = { ...defaultSettings };
-    // Проверяем если COMPANY_INDUSTRY был инъецирован в window (из layout.tsx)
+    // Получаем industry из window или используем BEAUTY по умолчанию
+    let industry = "BEAUTY";
     if (typeof window !== 'undefined' && (window as any).__COMPANY_INDUSTRY__) {
-      settings.industry = (window as any).__COMPANY_INDUSTRY__;
+      industry = (window as any).__COMPANY_INDUSTRY__;
     }
-    return settings;
+    // Генерируем адаптивные дефолты для выбранной индустрии
+    return getDefaultSettings(industry);
   };
   
   const [settings, setSettings] = useState<SiteSettings>(getInitialSettings())
@@ -130,7 +190,8 @@ export function SiteSettingsProvider({
         
         if (cachedData && timestamp && (Date.now() - parseInt(timestamp)) < CACHE_TTL) {
           const parsedData = JSON.parse(cachedData);
-          setSettings(current => ({ ...defaultSettings, ...parsedData }));
+          const defaults = getDefaultSettings(parsedData.industry || 'BEAUTY');
+          setSettings(current => ({ ...defaults, ...parsedData }));
           setIsLoaded(true);
           return;
         }
@@ -174,8 +235,10 @@ export function SiteSettingsProvider({
       if (data) {
         // Объединяем с дефолтными настройками и финансовыми настройками
         // Порядок важен - сначала дефолтные, потом загруженные из API
+        const industry = data.industry || 'BEAUTY';
+        const defaults = getDefaultSettings(industry);
         const mergedSettings = { 
-          ...defaultSettings, 
+          ...defaults, 
           ...data,
           ...financialSettings // Приоритет данных организации из финансовых настроек
         };

@@ -99,7 +99,8 @@ export function getTenantConfig(settings: SiteSettings | null): TenantConfig {
   
   // Поверяем если COMPANY_INDUSTRY был инъецирован ис окружения (layout.tsx)
   if (typeof window !== 'undefined') {
-    const envIndustry = (window as any).__COMPANY_INDUSTRY__;
+    type WindowWithCompanyIndustry = Window & { __COMPANY_INDUSTRY__?: string };
+    const envIndustry = (window as WindowWithCompanyIndustry).__COMPANY_INDUSTRY__;
     if (envIndustry) {
       const rawIndustry = envIndustry.toUpperCase();
       if (["GENERAL", "BEAUTY", "MEDICINE", "FITNESS", "EDUCATION", "SERVICES"].includes(rawIndustry)) {

@@ -1,10 +1,8 @@
 "use client"
 
 import * as React from "react"
-import { ChevronLeft, ChevronRight } from "lucide-react"
-import { DayPicker, DayClickEventHandler } from "react-day-picker"
+import { DayPicker } from "react-day-picker"
 import { ru } from "date-fns/locale"
-import { format, isBefore, startOfDay } from "date-fns"
 
 import { cn } from "@/lib/utils"
 import { buttonVariants } from "@/components/ui/button"

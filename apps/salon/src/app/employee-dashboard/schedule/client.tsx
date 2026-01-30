@@ -1,33 +1,23 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { format, startOfWeek, endOfWeek, eachDayOfInterval, addDays, isEqual, parseISO, addWeeks, subWeeks, startOfDay } from "date-fns";
+import { format, startOfWeek, endOfWeek, eachDayOfInterval, isEqual, addWeeks, subWeeks, startOfDay } from "date-fns";
 import { ru } from "date-fns/locale";
 import {
   ChevronLeft,
   ChevronRight,
   Save,
   ArrowLeft,
-  Building2,
-  CalendarIcon,
-  PlusCircle,
-  Trash2,
-  X,
-  XCircle,
-  Calendar
+  Building2
 } from "lucide-react";
 import { toast } from "sonner";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
-import { Calendar as UiCalendar } from "@/components/ui/calendar";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogClose } from "@/components/ui/dialog";
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Separator } from "@/components/ui/separator";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Employee } from "@/generated/client";
@@ -120,7 +110,6 @@ const DAY_NAMES = {
 };
 
 import { ShiftGenerator } from "./shift-generator";
-import { Switch } from "@/components/ui/switch";
 
 // ... existing imports
 

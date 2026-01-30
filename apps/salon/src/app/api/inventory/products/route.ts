@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { auth } from '@/lib/auth';
+import { logger } from '@/lib/production-logger';
+
 
 // GET /api/inventory/products - List all products
 export async function GET(request: NextRequest) {
@@ -46,7 +48,7 @@ export async function GET(request: NextRequest) {
 
         return NextResponse.json(products);
     } catch (error) {
-        console.error("Error fetching products:", error);
+        logger.error("Error fetching products:", error);
         return new NextResponse("Internal Error", { status: 500 });
     }
 }
@@ -94,7 +96,7 @@ export async function POST(request: NextRequest) {
 
         return NextResponse.json(product);
     } catch (error) {
-        console.error("Error creating product:", error);
+        logger.error("Error creating product:", error);
         return new NextResponse("Internal Error", { status: 500 });
     }
 }

@@ -1,4 +1,3 @@
-// @ts-nocheck - отключаем проверку типов для этого файла
 import { NextRequest } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
@@ -69,7 +68,7 @@ const appointmentUpdateSchema = z.object({
 /**
  * GET handler for appointments
  */
-const getAppointments: ApiHandler = async (req: NextRequest, params: Record<string, any>) => {
+const getAppointments: ApiHandler = async (req: NextRequest, params: Record<string, unknown>) => {
   const session = await auth();
 
   if (!session?.user) {
@@ -222,7 +221,7 @@ const getAppointments: ApiHandler = async (req: NextRequest, params: Record<stri
 /**
  * POST handler for creating new appointments
  */
-const createAppointment: ApiHandler = async (req: NextRequest, params: Record<string, any>) => {
+const createAppointment: ApiHandler = async (req: NextRequest, params: Record<string, unknown>) => {
   const session = await auth();
   
   // Check if user is authenticated
@@ -315,7 +314,7 @@ const createAppointment: ApiHandler = async (req: NextRequest, params: Record<st
 /**
  * PUT handler for updating appointments
  */
-const updateAppointment: ApiHandler = async (req: NextRequest, params: Record<string, any>) => {
+const updateAppointment: ApiHandler = async (req: NextRequest, params: Record<string, unknown>) => {
   const session = await auth();
   
   // Check if user is authenticated

@@ -1,7 +1,7 @@
-// @ts-nocheck - отключаем проверку типов для этого файла
-import { createApiRoute, ApiHandler } from "@/lib/api-route";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { logger } from '@/lib/production-logger';
+
 
 export async function GET(
   req: Request,
@@ -12,7 +12,7 @@ export async function GET(
   
   try {
     employeeId = await Promise.resolve(params).then(p => p.employeeId);
-    console.log(`API: Запрос на получение публичной информации о сотруднике ID: ${employeeId}`);
+    logger.info(`API: Запрос на получение публичной информации о сотруднике ID: ${employeeId}`);
     
     // Получаем данные о сотруднике
     const employee = await prisma.employee.findUnique({
@@ -47,7 +47,7 @@ export async function GET(
 
     // Проверяем, найден ли сотрудник
     if (!employee) {
-      console.log(`API: Сотрудник с ID ${employeeId} не найден`);
+      logger.info(`API: Сотрудник с ID ${employeeId} не найден`);
       return NextResponse.json({ error: "Сотрудник не найден" }, { status: 404 });
     }
 
@@ -131,10 +131,10 @@ export async function GET(
       categoryIconNames: categoryIconNames
     };
 
-    console.log(`API: Успешно получены данные о сотруднике ${employee.name} (ID: ${employee.id})`);
+    logger.info(`API: Успешно получены данные о сотруднике ${employee.name} (ID: ${employee.id})`);
     return NextResponse.json(formattedEmployee, { status: 200 });
   } catch (error) {
-    console.error(`API: Ошибка при получении данных о сотруднике (ID: ${employeeId}):`, error);
+    logger.error(`API: Ошибка при получении данных о сотруднике (ID: ${employeeId}):`, error);
     return NextResponse.json({ error: "Ошибка загрузки данных о сотруднике" }, { status: 500 });
   }
 } 

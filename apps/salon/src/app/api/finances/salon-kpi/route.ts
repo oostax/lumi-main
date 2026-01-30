@@ -1,10 +1,10 @@
-// @ts-nocheck - отключаем проверку типов для этого файла
-import { createApiRoute, ApiHandler } from "@/lib/api-route";
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { format } from "date-fns";
 import { z } from "zod";
+import { logger } from '@/lib/production-logger';
+
 
 // Схема валидации для входящих данных
 const salonFinancesSchema = z.object({
@@ -37,7 +37,7 @@ export async function GET(request: NextRequest) {
       WHERE table_schema = 'public'
     `;
 
-    // @ts-ignore - Проверка существования таблицы
+    // @ts-expect-error - Проверка существования таблицы
     const salonFinancesTableExists = Array.isArray(tablesInDb) && tablesInDb.some((t: unknown) => t.table_name === 'SalonFinances');
     
     if (!salonFinancesTableExists) {
@@ -55,7 +55,7 @@ export async function GET(request: NextRequest) {
     }
 
     try {
-      // @ts-ignore - Получаем данные если таблица существует
+      // @ts-expect-error - Получаем данные если таблица существует
       const salonFinances = await prisma.salonFinances.findMany({
         where,
         orderBy: { period: 'desc' }
@@ -87,11 +87,11 @@ export async function GET(request: NextRequest) {
       
       return NextResponse.json(enrichedData);
     } catch (error) {
-      console.error("Error fetching SalonFinances data:", error);
+      logger.error("Error fetching SalonFinances data:", error);
       return NextResponse.json([], { status: 500 });
     }
   } catch (error) {
-    console.error("[SALON_KPI_GET]", error);
+    logger.error("[SALON_KPI_GET]", error);
     return new NextResponse("Internal error", { status: 500 });
   }
 }
@@ -128,7 +128,7 @@ export async function POST(request: NextRequest) {
       WHERE table_schema = 'public'
     `;
 
-    // @ts-ignore - Проверка существования таблицы
+    // @ts-expect-error - Проверка существования таблицы
     const salonFinancesTableExists = Array.isArray(tablesInDb) && tablesInDb.some((t: unknown) => t.table_name === 'SalonFinances');
     
     if (!salonFinancesTableExists) {
@@ -152,7 +152,7 @@ export async function POST(request: NextRequest) {
       }
 
       // Проверка существования записи для этого салона и периода
-      // @ts-ignore - Используем динамический доступ к модели
+      // @ts-expect-error - Используем динамический доступ к модели
       const existingRecord = await prisma.salonFinances.findUnique({
         where: {
           salonId_period: {
@@ -166,7 +166,7 @@ export async function POST(request: NextRequest) {
       
       if (existingRecord) {
         // Обновление существующей записи
-        // @ts-ignore - Используем динамический доступ к модели
+        // @ts-expect-error - Используем динамический доступ к модели
         result = await prisma.salonFinances.update({
           where: {
             salonId_period: {
@@ -185,7 +185,7 @@ export async function POST(request: NextRequest) {
         });
       } else {
         // Создание новой записи
-        // @ts-ignore - Используем динамический доступ к модели
+        // @ts-expect-error - Используем динамический доступ к модели
         result = await prisma.salonFinances.create({
           data: {
             salonId,
@@ -203,14 +203,14 @@ export async function POST(request: NextRequest) {
 
       return NextResponse.json(result);
     } catch (error) {
-      console.error("Error creating/updating SalonFinances:", error);
+      logger.error("Error creating/updating SalonFinances:", error);
       return NextResponse.json(
         { error: "Ошибка при создании/обновлении финансовых данных салона" },
         { status: 500 }
       );
     }
   } catch (error) {
-    console.error("[SALON_KPI_POST]", error);
+    logger.error("[SALON_KPI_POST]", error);
     return new NextResponse("Internal error", { status: 500 });
   }
 } 

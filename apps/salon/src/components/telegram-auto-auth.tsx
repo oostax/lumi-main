@@ -4,7 +4,7 @@ import { useEffect, useState, createContext, useContext } from "react";
 import { signIn, useSession, signOut } from "next-auth/react";
 import { useTelegram } from "@/components/telegram-provider";
 import { toast } from "sonner";
-import { MANUAL_LOGOUT_KEY, useTelegramAuth } from "@/hooks/use-telegram-auth";
+import { MANUAL_LOGOUT_KEY } from "@/hooks/use-telegram-auth";
 import { authLogger as logger } from "@/lib/logger";
 
 // Константы для работы с логаутом

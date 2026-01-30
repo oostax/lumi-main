@@ -153,6 +153,16 @@ export type InventoryItem = $Result.DefaultSelection<Prisma.$InventoryItemPayloa
  * 
  */
 export type InventoryTransaction = $Result.DefaultSelection<Prisma.$InventoryTransactionPayload>
+/**
+ * Model EmployeeSchedule
+ * 
+ */
+export type EmployeeSchedule = $Result.DefaultSelection<Prisma.$EmployeeSchedulePayload>
+/**
+ * Model EmployeeException
+ * 
+ */
+export type EmployeeException = $Result.DefaultSelection<Prisma.$EmployeeExceptionPayload>
 
 /**
  * Enums
@@ -217,6 +227,24 @@ export const InventoryTransactionType: {
 
 export type InventoryTransactionType = (typeof InventoryTransactionType)[keyof typeof InventoryTransactionType]
 
+
+export const Industry: {
+  BEAUTY: 'BEAUTY',
+  MEDICINE: 'MEDICINE',
+  FITNESS: 'FITNESS',
+  GENERAL: 'GENERAL'
+};
+
+export type Industry = (typeof Industry)[keyof typeof Industry]
+
+
+export const ScheduleMode: {
+  INHERIT: 'INHERIT',
+  CUSTOM: 'CUSTOM'
+};
+
+export type ScheduleMode = (typeof ScheduleMode)[keyof typeof ScheduleMode]
+
 }
 
 export type UserRole = $Enums.UserRole
@@ -242,6 +270,14 @@ export const DiscountType: typeof $Enums.DiscountType
 export type InventoryTransactionType = $Enums.InventoryTransactionType
 
 export const InventoryTransactionType: typeof $Enums.InventoryTransactionType
+
+export type Industry = $Enums.Industry
+
+export const Industry: typeof $Enums.Industry
+
+export type ScheduleMode = $Enums.ScheduleMode
+
+export const ScheduleMode: typeof $Enums.ScheduleMode
 
 /**
  * ##  Prisma Client ʲˢ
@@ -640,6 +676,26 @@ export class PrismaClient<
     * ```
     */
   get inventoryTransaction(): Prisma.InventoryTransactionDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.employeeSchedule`: Exposes CRUD operations for the **EmployeeSchedule** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more EmployeeSchedules
+    * const employeeSchedules = await prisma.employeeSchedule.findMany()
+    * ```
+    */
+  get employeeSchedule(): Prisma.EmployeeScheduleDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.employeeException`: Exposes CRUD operations for the **EmployeeException** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more EmployeeExceptions
+    * const employeeExceptions = await prisma.employeeException.findMany()
+    * ```
+    */
+  get employeeException(): Prisma.EmployeeExceptionDelegate<ExtArgs, ClientOptions>;
 }
 
 export namespace Prisma {
@@ -1108,7 +1164,9 @@ export namespace Prisma {
     Supplier: 'Supplier',
     Product: 'Product',
     InventoryItem: 'InventoryItem',
-    InventoryTransaction: 'InventoryTransaction'
+    InventoryTransaction: 'InventoryTransaction',
+    EmployeeSchedule: 'EmployeeSchedule',
+    EmployeeException: 'EmployeeException'
   };
 
   export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -1127,7 +1185,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "user" | "salon" | "employee" | "serviceCategory" | "service" | "employeeService" | "appointment" | "account" | "session" | "verificationToken" | "financialSettings" | "employeeReview" | "passwordResetToken" | "notificationSettings" | "employeeNotificationSettings" | "siteSettings" | "promoCode" | "usedPromoCode" | "personalPromoCode" | "employeeSalon" | "salonService" | "salonFinances" | "employeeKPI" | "productCategory" | "supplier" | "product" | "inventoryItem" | "inventoryTransaction"
+      modelProps: "user" | "salon" | "employee" | "serviceCategory" | "service" | "employeeService" | "appointment" | "account" | "session" | "verificationToken" | "financialSettings" | "employeeReview" | "passwordResetToken" | "notificationSettings" | "employeeNotificationSettings" | "siteSettings" | "promoCode" | "usedPromoCode" | "personalPromoCode" | "employeeSalon" | "salonService" | "salonFinances" | "employeeKPI" | "productCategory" | "supplier" | "product" | "inventoryItem" | "inventoryTransaction" | "employeeSchedule" | "employeeException"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -3203,6 +3261,154 @@ export namespace Prisma {
           }
         }
       }
+      EmployeeSchedule: {
+        payload: Prisma.$EmployeeSchedulePayload<ExtArgs>
+        fields: Prisma.EmployeeScheduleFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.EmployeeScheduleFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EmployeeSchedulePayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.EmployeeScheduleFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EmployeeSchedulePayload>
+          }
+          findFirst: {
+            args: Prisma.EmployeeScheduleFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EmployeeSchedulePayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.EmployeeScheduleFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EmployeeSchedulePayload>
+          }
+          findMany: {
+            args: Prisma.EmployeeScheduleFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EmployeeSchedulePayload>[]
+          }
+          create: {
+            args: Prisma.EmployeeScheduleCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EmployeeSchedulePayload>
+          }
+          createMany: {
+            args: Prisma.EmployeeScheduleCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.EmployeeScheduleCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EmployeeSchedulePayload>[]
+          }
+          delete: {
+            args: Prisma.EmployeeScheduleDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EmployeeSchedulePayload>
+          }
+          update: {
+            args: Prisma.EmployeeScheduleUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EmployeeSchedulePayload>
+          }
+          deleteMany: {
+            args: Prisma.EmployeeScheduleDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.EmployeeScheduleUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.EmployeeScheduleUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EmployeeSchedulePayload>[]
+          }
+          upsert: {
+            args: Prisma.EmployeeScheduleUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EmployeeSchedulePayload>
+          }
+          aggregate: {
+            args: Prisma.EmployeeScheduleAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateEmployeeSchedule>
+          }
+          groupBy: {
+            args: Prisma.EmployeeScheduleGroupByArgs<ExtArgs>
+            result: $Utils.Optional<EmployeeScheduleGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.EmployeeScheduleCountArgs<ExtArgs>
+            result: $Utils.Optional<EmployeeScheduleCountAggregateOutputType> | number
+          }
+        }
+      }
+      EmployeeException: {
+        payload: Prisma.$EmployeeExceptionPayload<ExtArgs>
+        fields: Prisma.EmployeeExceptionFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.EmployeeExceptionFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EmployeeExceptionPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.EmployeeExceptionFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EmployeeExceptionPayload>
+          }
+          findFirst: {
+            args: Prisma.EmployeeExceptionFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EmployeeExceptionPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.EmployeeExceptionFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EmployeeExceptionPayload>
+          }
+          findMany: {
+            args: Prisma.EmployeeExceptionFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EmployeeExceptionPayload>[]
+          }
+          create: {
+            args: Prisma.EmployeeExceptionCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EmployeeExceptionPayload>
+          }
+          createMany: {
+            args: Prisma.EmployeeExceptionCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.EmployeeExceptionCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EmployeeExceptionPayload>[]
+          }
+          delete: {
+            args: Prisma.EmployeeExceptionDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EmployeeExceptionPayload>
+          }
+          update: {
+            args: Prisma.EmployeeExceptionUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EmployeeExceptionPayload>
+          }
+          deleteMany: {
+            args: Prisma.EmployeeExceptionDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.EmployeeExceptionUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.EmployeeExceptionUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EmployeeExceptionPayload>[]
+          }
+          upsert: {
+            args: Prisma.EmployeeExceptionUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EmployeeExceptionPayload>
+          }
+          aggregate: {
+            args: Prisma.EmployeeExceptionAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateEmployeeException>
+          }
+          groupBy: {
+            args: Prisma.EmployeeExceptionGroupByArgs<ExtArgs>
+            result: $Utils.Optional<EmployeeExceptionGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.EmployeeExceptionCountArgs<ExtArgs>
+            result: $Utils.Optional<EmployeeExceptionCountAggregateOutputType> | number
+          }
+        }
+      }
     }
   } & {
     other: {
@@ -3327,6 +3533,8 @@ export namespace Prisma {
     product?: ProductOmit
     inventoryItem?: InventoryItemOmit
     inventoryTransaction?: InventoryTransactionOmit
+    employeeSchedule?: EmployeeScheduleOmit
+    employeeException?: EmployeeExceptionOmit
   }
 
   /* Types for Logging */
@@ -3488,6 +3696,8 @@ export namespace Prisma {
     salonServices: number
     inventoryItems: number
     inventoryTransactions: number
+    employeeSchedules: number
+    employeeExceptions: number
   }
 
   export type SalonCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -3496,6 +3706,8 @@ export namespace Prisma {
     salonServices?: boolean | SalonCountOutputTypeCountSalonServicesArgs
     inventoryItems?: boolean | SalonCountOutputTypeCountInventoryItemsArgs
     inventoryTransactions?: boolean | SalonCountOutputTypeCountInventoryTransactionsArgs
+    employeeSchedules?: boolean | SalonCountOutputTypeCountEmployeeSchedulesArgs
+    employeeExceptions?: boolean | SalonCountOutputTypeCountEmployeeExceptionsArgs
   }
 
   // Custom InputTypes
@@ -3544,6 +3756,20 @@ export namespace Prisma {
     where?: InventoryTransactionWhereInput
   }
 
+  /**
+   * SalonCountOutputType without action
+   */
+  export type SalonCountOutputTypeCountEmployeeSchedulesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: EmployeeScheduleWhereInput
+  }
+
+  /**
+   * SalonCountOutputType without action
+   */
+  export type SalonCountOutputTypeCountEmployeeExceptionsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: EmployeeExceptionWhereInput
+  }
+
 
   /**
    * Count Type EmployeeCountOutputType
@@ -3555,6 +3781,8 @@ export namespace Prisma {
     employeeSalons: number
     employeeServices: number
     employeeKPIs: number
+    schedules: number
+    exceptions: number
   }
 
   export type EmployeeCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -3563,6 +3791,8 @@ export namespace Prisma {
     employeeSalons?: boolean | EmployeeCountOutputTypeCountEmployeeSalonsArgs
     employeeServices?: boolean | EmployeeCountOutputTypeCountEmployeeServicesArgs
     employeeKPIs?: boolean | EmployeeCountOutputTypeCountEmployeeKPIsArgs
+    schedules?: boolean | EmployeeCountOutputTypeCountSchedulesArgs
+    exceptions?: boolean | EmployeeCountOutputTypeCountExceptionsArgs
   }
 
   // Custom InputTypes
@@ -3609,6 +3839,20 @@ export namespace Prisma {
    */
   export type EmployeeCountOutputTypeCountEmployeeKPIsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: EmployeeKPIWhereInput
+  }
+
+  /**
+   * EmployeeCountOutputType without action
+   */
+  export type EmployeeCountOutputTypeCountSchedulesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: EmployeeScheduleWhereInput
+  }
+
+  /**
+   * EmployeeCountOutputType without action
+   */
+  export type EmployeeCountOutputTypeCountExceptionsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: EmployeeExceptionWhereInput
   }
 
 
@@ -5176,8 +5420,18 @@ export namespace Prisma {
 
   export type AggregateSalon = {
     _count: SalonCountAggregateOutputType | null
+    _avg: SalonAvgAggregateOutputType | null
+    _sum: SalonSumAggregateOutputType | null
     _min: SalonMinAggregateOutputType | null
     _max: SalonMaxAggregateOutputType | null
+  }
+
+  export type SalonAvgAggregateOutputType = {
+    defaultBuffer: number | null
+  }
+
+  export type SalonSumAggregateOutputType = {
+    defaultBuffer: number | null
   }
 
   export type SalonMinAggregateOutputType = {
@@ -5188,6 +5442,9 @@ export namespace Prisma {
     image: string | null
     phone: string | null
     email: string | null
+    timezone: string | null
+    industry: $Enums.Industry | null
+    defaultBuffer: number | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -5200,6 +5457,9 @@ export namespace Prisma {
     image: string | null
     phone: string | null
     email: string | null
+    timezone: string | null
+    industry: $Enums.Industry | null
+    defaultBuffer: number | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -5213,12 +5473,23 @@ export namespace Prisma {
     phone: number
     email: number
     openingHours: number
+    timezone: number
+    industry: number
+    defaultBuffer: number
     createdAt: number
     updatedAt: number
     features: number
     _all: number
   }
 
+
+  export type SalonAvgAggregateInputType = {
+    defaultBuffer?: true
+  }
+
+  export type SalonSumAggregateInputType = {
+    defaultBuffer?: true
+  }
 
   export type SalonMinAggregateInputType = {
     id?: true
@@ -5228,6 +5499,9 @@ export namespace Prisma {
     image?: true
     phone?: true
     email?: true
+    timezone?: true
+    industry?: true
+    defaultBuffer?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -5240,6 +5514,9 @@ export namespace Prisma {
     image?: true
     phone?: true
     email?: true
+    timezone?: true
+    industry?: true
+    defaultBuffer?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -5253,6 +5530,9 @@ export namespace Prisma {
     phone?: true
     email?: true
     openingHours?: true
+    timezone?: true
+    industry?: true
+    defaultBuffer?: true
     createdAt?: true
     updatedAt?: true
     features?: true
@@ -5297,6 +5577,18 @@ export namespace Prisma {
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
      * 
+     * Select which fields to average
+    **/
+    _avg?: SalonAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: SalonSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
      * Select which fields to find the minimum value
     **/
     _min?: SalonMinAggregateInputType
@@ -5327,6 +5619,8 @@ export namespace Prisma {
     take?: number
     skip?: number
     _count?: SalonCountAggregateInputType | true
+    _avg?: SalonAvgAggregateInputType
+    _sum?: SalonSumAggregateInputType
     _min?: SalonMinAggregateInputType
     _max?: SalonMaxAggregateInputType
   }
@@ -5340,10 +5634,15 @@ export namespace Prisma {
     phone: string
     email: string | null
     openingHours: JsonValue | null
+    timezone: string
+    industry: $Enums.Industry
+    defaultBuffer: number
     createdAt: Date
     updatedAt: Date
     features: string[]
     _count: SalonCountAggregateOutputType | null
+    _avg: SalonAvgAggregateOutputType | null
+    _sum: SalonSumAggregateOutputType | null
     _min: SalonMinAggregateOutputType | null
     _max: SalonMaxAggregateOutputType | null
   }
@@ -5371,6 +5670,9 @@ export namespace Prisma {
     phone?: boolean
     email?: boolean
     openingHours?: boolean
+    timezone?: boolean
+    industry?: boolean
+    defaultBuffer?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     features?: boolean
@@ -5379,6 +5681,8 @@ export namespace Prisma {
     salonServices?: boolean | Salon$salonServicesArgs<ExtArgs>
     inventoryItems?: boolean | Salon$inventoryItemsArgs<ExtArgs>
     inventoryTransactions?: boolean | Salon$inventoryTransactionsArgs<ExtArgs>
+    employeeSchedules?: boolean | Salon$employeeSchedulesArgs<ExtArgs>
+    employeeExceptions?: boolean | Salon$employeeExceptionsArgs<ExtArgs>
     _count?: boolean | SalonCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["salon"]>
 
@@ -5391,6 +5695,9 @@ export namespace Prisma {
     phone?: boolean
     email?: boolean
     openingHours?: boolean
+    timezone?: boolean
+    industry?: boolean
+    defaultBuffer?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     features?: boolean
@@ -5405,6 +5712,9 @@ export namespace Prisma {
     phone?: boolean
     email?: boolean
     openingHours?: boolean
+    timezone?: boolean
+    industry?: boolean
+    defaultBuffer?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     features?: boolean
@@ -5419,18 +5729,23 @@ export namespace Prisma {
     phone?: boolean
     email?: boolean
     openingHours?: boolean
+    timezone?: boolean
+    industry?: boolean
+    defaultBuffer?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     features?: boolean
   }
 
-  export type SalonOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "address" | "description" | "image" | "phone" | "email" | "openingHours" | "createdAt" | "updatedAt" | "features", ExtArgs["result"]["salon"]>
+  export type SalonOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "address" | "description" | "image" | "phone" | "email" | "openingHours" | "timezone" | "industry" | "defaultBuffer" | "createdAt" | "updatedAt" | "features", ExtArgs["result"]["salon"]>
   export type SalonInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     appointments?: boolean | Salon$appointmentsArgs<ExtArgs>
     employeeSalons?: boolean | Salon$employeeSalonsArgs<ExtArgs>
     salonServices?: boolean | Salon$salonServicesArgs<ExtArgs>
     inventoryItems?: boolean | Salon$inventoryItemsArgs<ExtArgs>
     inventoryTransactions?: boolean | Salon$inventoryTransactionsArgs<ExtArgs>
+    employeeSchedules?: boolean | Salon$employeeSchedulesArgs<ExtArgs>
+    employeeExceptions?: boolean | Salon$employeeExceptionsArgs<ExtArgs>
     _count?: boolean | SalonCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type SalonIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
@@ -5444,6 +5759,8 @@ export namespace Prisma {
       salonServices: Prisma.$SalonServicePayload<ExtArgs>[]
       inventoryItems: Prisma.$InventoryItemPayload<ExtArgs>[]
       inventoryTransactions: Prisma.$InventoryTransactionPayload<ExtArgs>[]
+      employeeSchedules: Prisma.$EmployeeSchedulePayload<ExtArgs>[]
+      employeeExceptions: Prisma.$EmployeeExceptionPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -5454,6 +5771,9 @@ export namespace Prisma {
       phone: string
       email: string | null
       openingHours: Prisma.JsonValue | null
+      timezone: string
+      industry: $Enums.Industry
+      defaultBuffer: number
       createdAt: Date
       updatedAt: Date
       features: string[]
@@ -5856,6 +6176,8 @@ export namespace Prisma {
     salonServices<T extends Salon$salonServicesArgs<ExtArgs> = {}>(args?: Subset<T, Salon$salonServicesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SalonServicePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     inventoryItems<T extends Salon$inventoryItemsArgs<ExtArgs> = {}>(args?: Subset<T, Salon$inventoryItemsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$InventoryItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     inventoryTransactions<T extends Salon$inventoryTransactionsArgs<ExtArgs> = {}>(args?: Subset<T, Salon$inventoryTransactionsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$InventoryTransactionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    employeeSchedules<T extends Salon$employeeSchedulesArgs<ExtArgs> = {}>(args?: Subset<T, Salon$employeeSchedulesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$EmployeeSchedulePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    employeeExceptions<T extends Salon$employeeExceptionsArgs<ExtArgs> = {}>(args?: Subset<T, Salon$employeeExceptionsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$EmployeeExceptionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -5893,6 +6215,9 @@ export namespace Prisma {
     readonly phone: FieldRef<"Salon", 'String'>
     readonly email: FieldRef<"Salon", 'String'>
     readonly openingHours: FieldRef<"Salon", 'Json'>
+    readonly timezone: FieldRef<"Salon", 'String'>
+    readonly industry: FieldRef<"Salon", 'Industry'>
+    readonly defaultBuffer: FieldRef<"Salon", 'Int'>
     readonly createdAt: FieldRef<"Salon", 'DateTime'>
     readonly updatedAt: FieldRef<"Salon", 'DateTime'>
     readonly features: FieldRef<"Salon", 'String[]'>
@@ -6404,6 +6729,54 @@ export namespace Prisma {
   }
 
   /**
+   * Salon.employeeSchedules
+   */
+  export type Salon$employeeSchedulesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EmployeeSchedule
+     */
+    select?: EmployeeScheduleSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EmployeeSchedule
+     */
+    omit?: EmployeeScheduleOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeScheduleInclude<ExtArgs> | null
+    where?: EmployeeScheduleWhereInput
+    orderBy?: EmployeeScheduleOrderByWithRelationInput | EmployeeScheduleOrderByWithRelationInput[]
+    cursor?: EmployeeScheduleWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: EmployeeScheduleScalarFieldEnum | EmployeeScheduleScalarFieldEnum[]
+  }
+
+  /**
+   * Salon.employeeExceptions
+   */
+  export type Salon$employeeExceptionsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EmployeeException
+     */
+    select?: EmployeeExceptionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EmployeeException
+     */
+    omit?: EmployeeExceptionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeExceptionInclude<ExtArgs> | null
+    where?: EmployeeExceptionWhereInput
+    orderBy?: EmployeeExceptionOrderByWithRelationInput | EmployeeExceptionOrderByWithRelationInput[]
+    cursor?: EmployeeExceptionWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: EmployeeExceptionScalarFieldEnum | EmployeeExceptionScalarFieldEnum[]
+  }
+
+  /**
    * Salon without action
    */
   export type SalonDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -6687,6 +7060,8 @@ export namespace Prisma {
     employeeSalons?: boolean | Employee$employeeSalonsArgs<ExtArgs>
     employeeServices?: boolean | Employee$employeeServicesArgs<ExtArgs>
     employeeKPIs?: boolean | Employee$employeeKPIsArgs<ExtArgs>
+    schedules?: boolean | Employee$schedulesArgs<ExtArgs>
+    exceptions?: boolean | Employee$exceptionsArgs<ExtArgs>
     _count?: boolean | EmployeeCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["employee"]>
 
@@ -6746,6 +7121,8 @@ export namespace Prisma {
     employeeSalons?: boolean | Employee$employeeSalonsArgs<ExtArgs>
     employeeServices?: boolean | Employee$employeeServicesArgs<ExtArgs>
     employeeKPIs?: boolean | Employee$employeeKPIsArgs<ExtArgs>
+    schedules?: boolean | Employee$schedulesArgs<ExtArgs>
+    exceptions?: boolean | Employee$exceptionsArgs<ExtArgs>
     _count?: boolean | EmployeeCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type EmployeeIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -6765,6 +7142,8 @@ export namespace Prisma {
       employeeSalons: Prisma.$EmployeeSalonPayload<ExtArgs>[]
       employeeServices: Prisma.$EmployeeServicePayload<ExtArgs>[]
       employeeKPIs: Prisma.$EmployeeKPIPayload<ExtArgs>[]
+      schedules: Prisma.$EmployeeSchedulePayload<ExtArgs>[]
+      exceptions: Prisma.$EmployeeExceptionPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -7180,6 +7559,8 @@ export namespace Prisma {
     employeeSalons<T extends Employee$employeeSalonsArgs<ExtArgs> = {}>(args?: Subset<T, Employee$employeeSalonsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$EmployeeSalonPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     employeeServices<T extends Employee$employeeServicesArgs<ExtArgs> = {}>(args?: Subset<T, Employee$employeeServicesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$EmployeeServicePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     employeeKPIs<T extends Employee$employeeKPIsArgs<ExtArgs> = {}>(args?: Subset<T, Employee$employeeKPIsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$EmployeeKPIPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    schedules<T extends Employee$schedulesArgs<ExtArgs> = {}>(args?: Subset<T, Employee$schedulesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$EmployeeSchedulePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    exceptions<T extends Employee$exceptionsArgs<ExtArgs> = {}>(args?: Subset<T, Employee$exceptionsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$EmployeeExceptionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -7772,6 +8153,54 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: EmployeeKPIScalarFieldEnum | EmployeeKPIScalarFieldEnum[]
+  }
+
+  /**
+   * Employee.schedules
+   */
+  export type Employee$schedulesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EmployeeSchedule
+     */
+    select?: EmployeeScheduleSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EmployeeSchedule
+     */
+    omit?: EmployeeScheduleOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeScheduleInclude<ExtArgs> | null
+    where?: EmployeeScheduleWhereInput
+    orderBy?: EmployeeScheduleOrderByWithRelationInput | EmployeeScheduleOrderByWithRelationInput[]
+    cursor?: EmployeeScheduleWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: EmployeeScheduleScalarFieldEnum | EmployeeScheduleScalarFieldEnum[]
+  }
+
+  /**
+   * Employee.exceptions
+   */
+  export type Employee$exceptionsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EmployeeException
+     */
+    select?: EmployeeExceptionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EmployeeException
+     */
+    omit?: EmployeeExceptionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeExceptionInclude<ExtArgs> | null
+    where?: EmployeeExceptionWhereInput
+    orderBy?: EmployeeExceptionOrderByWithRelationInput | EmployeeExceptionOrderByWithRelationInput[]
+    cursor?: EmployeeExceptionWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: EmployeeExceptionScalarFieldEnum | EmployeeExceptionScalarFieldEnum[]
   }
 
   /**
@@ -8816,11 +9245,17 @@ export namespace Prisma {
   export type ServiceAvgAggregateOutputType = {
     duration: number | null
     price: number | null
+    bufferBefore: number | null
+    bufferAfter: number | null
+    capacity: number | null
   }
 
   export type ServiceSumAggregateOutputType = {
     duration: number | null
     price: number | null
+    bufferBefore: number | null
+    bufferAfter: number | null
+    capacity: number | null
   }
 
   export type ServiceMinAggregateOutputType = {
@@ -8829,6 +9264,9 @@ export namespace Prisma {
     description: string | null
     duration: number | null
     price: number | null
+    bufferBefore: number | null
+    bufferAfter: number | null
+    capacity: number | null
     image: string | null
     categoryId: string | null
     createdAt: Date | null
@@ -8841,6 +9279,9 @@ export namespace Prisma {
     description: string | null
     duration: number | null
     price: number | null
+    bufferBefore: number | null
+    bufferAfter: number | null
+    capacity: number | null
     image: string | null
     categoryId: string | null
     createdAt: Date | null
@@ -8853,6 +9294,9 @@ export namespace Prisma {
     description: number
     duration: number
     price: number
+    bufferBefore: number
+    bufferAfter: number
+    capacity: number
     image: number
     categoryId: number
     createdAt: number
@@ -8864,11 +9308,17 @@ export namespace Prisma {
   export type ServiceAvgAggregateInputType = {
     duration?: true
     price?: true
+    bufferBefore?: true
+    bufferAfter?: true
+    capacity?: true
   }
 
   export type ServiceSumAggregateInputType = {
     duration?: true
     price?: true
+    bufferBefore?: true
+    bufferAfter?: true
+    capacity?: true
   }
 
   export type ServiceMinAggregateInputType = {
@@ -8877,6 +9327,9 @@ export namespace Prisma {
     description?: true
     duration?: true
     price?: true
+    bufferBefore?: true
+    bufferAfter?: true
+    capacity?: true
     image?: true
     categoryId?: true
     createdAt?: true
@@ -8889,6 +9342,9 @@ export namespace Prisma {
     description?: true
     duration?: true
     price?: true
+    bufferBefore?: true
+    bufferAfter?: true
+    capacity?: true
     image?: true
     categoryId?: true
     createdAt?: true
@@ -8901,6 +9357,9 @@ export namespace Prisma {
     description?: true
     duration?: true
     price?: true
+    bufferBefore?: true
+    bufferAfter?: true
+    capacity?: true
     image?: true
     categoryId?: true
     createdAt?: true
@@ -9000,6 +9459,9 @@ export namespace Prisma {
     description: string | null
     duration: number
     price: number
+    bufferBefore: number
+    bufferAfter: number
+    capacity: number
     image: string | null
     categoryId: string | null
     createdAt: Date
@@ -9031,6 +9493,9 @@ export namespace Prisma {
     description?: boolean
     duration?: boolean
     price?: boolean
+    bufferBefore?: boolean
+    bufferAfter?: boolean
+    capacity?: boolean
     image?: boolean
     categoryId?: boolean
     createdAt?: boolean
@@ -9047,6 +9512,9 @@ export namespace Prisma {
     description?: boolean
     duration?: boolean
     price?: boolean
+    bufferBefore?: boolean
+    bufferAfter?: boolean
+    capacity?: boolean
     image?: boolean
     categoryId?: boolean
     createdAt?: boolean
@@ -9059,6 +9527,9 @@ export namespace Prisma {
     description?: boolean
     duration?: boolean
     price?: boolean
+    bufferBefore?: boolean
+    bufferAfter?: boolean
+    capacity?: boolean
     image?: boolean
     categoryId?: boolean
     createdAt?: boolean
@@ -9071,13 +9542,16 @@ export namespace Prisma {
     description?: boolean
     duration?: boolean
     price?: boolean
+    bufferBefore?: boolean
+    bufferAfter?: boolean
+    capacity?: boolean
     image?: boolean
     categoryId?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type ServiceOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "description" | "duration" | "price" | "image" | "categoryId" | "createdAt" | "updatedAt", ExtArgs["result"]["service"]>
+  export type ServiceOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "description" | "duration" | "price" | "bufferBefore" | "bufferAfter" | "capacity" | "image" | "categoryId" | "createdAt" | "updatedAt", ExtArgs["result"]["service"]>
   export type ServiceInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     appointments?: boolean | Service$appointmentsArgs<ExtArgs>
     employeeServices?: boolean | Service$employeeServicesArgs<ExtArgs>
@@ -9100,6 +9574,9 @@ export namespace Prisma {
       description: string | null
       duration: number
       price: number
+      bufferBefore: number
+      bufferAfter: number
+      capacity: number
       image: string | null
       categoryId: string | null
       createdAt: Date
@@ -9535,6 +10012,9 @@ export namespace Prisma {
     readonly description: FieldRef<"Service", 'String'>
     readonly duration: FieldRef<"Service", 'Int'>
     readonly price: FieldRef<"Service", 'Float'>
+    readonly bufferBefore: FieldRef<"Service", 'Int'>
+    readonly bufferAfter: FieldRef<"Service", 'Int'>
+    readonly capacity: FieldRef<"Service", 'Int'>
     readonly image: FieldRef<"Service", 'String'>
     readonly categoryId: FieldRef<"Service", 'String'>
     readonly createdAt: FieldRef<"Service", 'DateTime'>
@@ -25700,6 +26180,7 @@ export namespace Prisma {
     employeeId: string | null
     salonId: string | null
     isPrimary: boolean | null
+    scheduleMode: $Enums.ScheduleMode | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -25709,6 +26190,7 @@ export namespace Prisma {
     employeeId: string | null
     salonId: string | null
     isPrimary: boolean | null
+    scheduleMode: $Enums.ScheduleMode | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -25718,6 +26200,7 @@ export namespace Prisma {
     employeeId: number
     salonId: number
     isPrimary: number
+    scheduleMode: number
     createdAt: number
     updatedAt: number
     workingHours: number
@@ -25730,6 +26213,7 @@ export namespace Prisma {
     employeeId?: true
     salonId?: true
     isPrimary?: true
+    scheduleMode?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -25739,6 +26223,7 @@ export namespace Prisma {
     employeeId?: true
     salonId?: true
     isPrimary?: true
+    scheduleMode?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -25748,6 +26233,7 @@ export namespace Prisma {
     employeeId?: true
     salonId?: true
     isPrimary?: true
+    scheduleMode?: true
     createdAt?: true
     updatedAt?: true
     workingHours?: true
@@ -25831,6 +26317,7 @@ export namespace Prisma {
     employeeId: string
     salonId: string
     isPrimary: boolean
+    scheduleMode: $Enums.ScheduleMode
     createdAt: Date
     updatedAt: Date
     workingHours: JsonValue | null
@@ -25858,6 +26345,7 @@ export namespace Prisma {
     employeeId?: boolean
     salonId?: boolean
     isPrimary?: boolean
+    scheduleMode?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     workingHours?: boolean
@@ -25870,6 +26358,7 @@ export namespace Prisma {
     employeeId?: boolean
     salonId?: boolean
     isPrimary?: boolean
+    scheduleMode?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     workingHours?: boolean
@@ -25882,6 +26371,7 @@ export namespace Prisma {
     employeeId?: boolean
     salonId?: boolean
     isPrimary?: boolean
+    scheduleMode?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     workingHours?: boolean
@@ -25894,12 +26384,13 @@ export namespace Prisma {
     employeeId?: boolean
     salonId?: boolean
     isPrimary?: boolean
+    scheduleMode?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     workingHours?: boolean
   }
 
-  export type EmployeeSalonOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "employeeId" | "salonId" | "isPrimary" | "createdAt" | "updatedAt" | "workingHours", ExtArgs["result"]["employeeSalon"]>
+  export type EmployeeSalonOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "employeeId" | "salonId" | "isPrimary" | "scheduleMode" | "createdAt" | "updatedAt" | "workingHours", ExtArgs["result"]["employeeSalon"]>
   export type EmployeeSalonInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     employee?: boolean | EmployeeDefaultArgs<ExtArgs>
     salon?: boolean | SalonDefaultArgs<ExtArgs>
@@ -25924,6 +26415,7 @@ export namespace Prisma {
       employeeId: string
       salonId: string
       isPrimary: boolean
+      scheduleMode: $Enums.ScheduleMode
       createdAt: Date
       updatedAt: Date
       workingHours: Prisma.JsonValue | null
@@ -26356,6 +26848,7 @@ export namespace Prisma {
     readonly employeeId: FieldRef<"EmployeeSalon", 'String'>
     readonly salonId: FieldRef<"EmployeeSalon", 'String'>
     readonly isPrimary: FieldRef<"EmployeeSalon", 'Boolean'>
+    readonly scheduleMode: FieldRef<"EmployeeSalon", 'ScheduleMode'>
     readonly createdAt: FieldRef<"EmployeeSalon", 'DateTime'>
     readonly updatedAt: FieldRef<"EmployeeSalon", 'DateTime'>
     readonly workingHours: FieldRef<"EmployeeSalon", 'Json'>
@@ -35957,6 +36450,2289 @@ export namespace Prisma {
 
 
   /**
+   * Model EmployeeSchedule
+   */
+
+  export type AggregateEmployeeSchedule = {
+    _count: EmployeeScheduleCountAggregateOutputType | null
+    _avg: EmployeeScheduleAvgAggregateOutputType | null
+    _sum: EmployeeScheduleSumAggregateOutputType | null
+    _min: EmployeeScheduleMinAggregateOutputType | null
+    _max: EmployeeScheduleMaxAggregateOutputType | null
+  }
+
+  export type EmployeeScheduleAvgAggregateOutputType = {
+    dayOfWeek: number | null
+  }
+
+  export type EmployeeScheduleSumAggregateOutputType = {
+    dayOfWeek: number | null
+  }
+
+  export type EmployeeScheduleMinAggregateOutputType = {
+    id: string | null
+    employeeId: string | null
+    salonId: string | null
+    dayOfWeek: number | null
+    startTime: string | null
+    endTime: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type EmployeeScheduleMaxAggregateOutputType = {
+    id: string | null
+    employeeId: string | null
+    salonId: string | null
+    dayOfWeek: number | null
+    startTime: string | null
+    endTime: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type EmployeeScheduleCountAggregateOutputType = {
+    id: number
+    employeeId: number
+    salonId: number
+    dayOfWeek: number
+    startTime: number
+    endTime: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type EmployeeScheduleAvgAggregateInputType = {
+    dayOfWeek?: true
+  }
+
+  export type EmployeeScheduleSumAggregateInputType = {
+    dayOfWeek?: true
+  }
+
+  export type EmployeeScheduleMinAggregateInputType = {
+    id?: true
+    employeeId?: true
+    salonId?: true
+    dayOfWeek?: true
+    startTime?: true
+    endTime?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type EmployeeScheduleMaxAggregateInputType = {
+    id?: true
+    employeeId?: true
+    salonId?: true
+    dayOfWeek?: true
+    startTime?: true
+    endTime?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type EmployeeScheduleCountAggregateInputType = {
+    id?: true
+    employeeId?: true
+    salonId?: true
+    dayOfWeek?: true
+    startTime?: true
+    endTime?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type EmployeeScheduleAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which EmployeeSchedule to aggregate.
+     */
+    where?: EmployeeScheduleWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of EmployeeSchedules to fetch.
+     */
+    orderBy?: EmployeeScheduleOrderByWithRelationInput | EmployeeScheduleOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: EmployeeScheduleWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` EmployeeSchedules from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` EmployeeSchedules.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned EmployeeSchedules
+    **/
+    _count?: true | EmployeeScheduleCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: EmployeeScheduleAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: EmployeeScheduleSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: EmployeeScheduleMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: EmployeeScheduleMaxAggregateInputType
+  }
+
+  export type GetEmployeeScheduleAggregateType<T extends EmployeeScheduleAggregateArgs> = {
+        [P in keyof T & keyof AggregateEmployeeSchedule]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateEmployeeSchedule[P]>
+      : GetScalarType<T[P], AggregateEmployeeSchedule[P]>
+  }
+
+
+
+
+  export type EmployeeScheduleGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: EmployeeScheduleWhereInput
+    orderBy?: EmployeeScheduleOrderByWithAggregationInput | EmployeeScheduleOrderByWithAggregationInput[]
+    by: EmployeeScheduleScalarFieldEnum[] | EmployeeScheduleScalarFieldEnum
+    having?: EmployeeScheduleScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: EmployeeScheduleCountAggregateInputType | true
+    _avg?: EmployeeScheduleAvgAggregateInputType
+    _sum?: EmployeeScheduleSumAggregateInputType
+    _min?: EmployeeScheduleMinAggregateInputType
+    _max?: EmployeeScheduleMaxAggregateInputType
+  }
+
+  export type EmployeeScheduleGroupByOutputType = {
+    id: string
+    employeeId: string
+    salonId: string
+    dayOfWeek: number
+    startTime: string
+    endTime: string
+    createdAt: Date
+    updatedAt: Date
+    _count: EmployeeScheduleCountAggregateOutputType | null
+    _avg: EmployeeScheduleAvgAggregateOutputType | null
+    _sum: EmployeeScheduleSumAggregateOutputType | null
+    _min: EmployeeScheduleMinAggregateOutputType | null
+    _max: EmployeeScheduleMaxAggregateOutputType | null
+  }
+
+  type GetEmployeeScheduleGroupByPayload<T extends EmployeeScheduleGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<EmployeeScheduleGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof EmployeeScheduleGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], EmployeeScheduleGroupByOutputType[P]>
+            : GetScalarType<T[P], EmployeeScheduleGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type EmployeeScheduleSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    employeeId?: boolean
+    salonId?: boolean
+    dayOfWeek?: boolean
+    startTime?: boolean
+    endTime?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    employee?: boolean | EmployeeDefaultArgs<ExtArgs>
+    salon?: boolean | SalonDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["employeeSchedule"]>
+
+  export type EmployeeScheduleSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    employeeId?: boolean
+    salonId?: boolean
+    dayOfWeek?: boolean
+    startTime?: boolean
+    endTime?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    employee?: boolean | EmployeeDefaultArgs<ExtArgs>
+    salon?: boolean | SalonDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["employeeSchedule"]>
+
+  export type EmployeeScheduleSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    employeeId?: boolean
+    salonId?: boolean
+    dayOfWeek?: boolean
+    startTime?: boolean
+    endTime?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    employee?: boolean | EmployeeDefaultArgs<ExtArgs>
+    salon?: boolean | SalonDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["employeeSchedule"]>
+
+  export type EmployeeScheduleSelectScalar = {
+    id?: boolean
+    employeeId?: boolean
+    salonId?: boolean
+    dayOfWeek?: boolean
+    startTime?: boolean
+    endTime?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type EmployeeScheduleOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "employeeId" | "salonId" | "dayOfWeek" | "startTime" | "endTime" | "createdAt" | "updatedAt", ExtArgs["result"]["employeeSchedule"]>
+  export type EmployeeScheduleInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    employee?: boolean | EmployeeDefaultArgs<ExtArgs>
+    salon?: boolean | SalonDefaultArgs<ExtArgs>
+  }
+  export type EmployeeScheduleIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    employee?: boolean | EmployeeDefaultArgs<ExtArgs>
+    salon?: boolean | SalonDefaultArgs<ExtArgs>
+  }
+  export type EmployeeScheduleIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    employee?: boolean | EmployeeDefaultArgs<ExtArgs>
+    salon?: boolean | SalonDefaultArgs<ExtArgs>
+  }
+
+  export type $EmployeeSchedulePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "EmployeeSchedule"
+    objects: {
+      employee: Prisma.$EmployeePayload<ExtArgs>
+      salon: Prisma.$SalonPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      employeeId: string
+      salonId: string
+      dayOfWeek: number
+      startTime: string
+      endTime: string
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["employeeSchedule"]>
+    composites: {}
+  }
+
+  type EmployeeScheduleGetPayload<S extends boolean | null | undefined | EmployeeScheduleDefaultArgs> = $Result.GetResult<Prisma.$EmployeeSchedulePayload, S>
+
+  type EmployeeScheduleCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<EmployeeScheduleFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: EmployeeScheduleCountAggregateInputType | true
+    }
+
+  export interface EmployeeScheduleDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['EmployeeSchedule'], meta: { name: 'EmployeeSchedule' } }
+    /**
+     * Find zero or one EmployeeSchedule that matches the filter.
+     * @param {EmployeeScheduleFindUniqueArgs} args - Arguments to find a EmployeeSchedule
+     * @example
+     * // Get one EmployeeSchedule
+     * const employeeSchedule = await prisma.employeeSchedule.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends EmployeeScheduleFindUniqueArgs>(args: SelectSubset<T, EmployeeScheduleFindUniqueArgs<ExtArgs>>): Prisma__EmployeeScheduleClient<$Result.GetResult<Prisma.$EmployeeSchedulePayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one EmployeeSchedule that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {EmployeeScheduleFindUniqueOrThrowArgs} args - Arguments to find a EmployeeSchedule
+     * @example
+     * // Get one EmployeeSchedule
+     * const employeeSchedule = await prisma.employeeSchedule.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends EmployeeScheduleFindUniqueOrThrowArgs>(args: SelectSubset<T, EmployeeScheduleFindUniqueOrThrowArgs<ExtArgs>>): Prisma__EmployeeScheduleClient<$Result.GetResult<Prisma.$EmployeeSchedulePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first EmployeeSchedule that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {EmployeeScheduleFindFirstArgs} args - Arguments to find a EmployeeSchedule
+     * @example
+     * // Get one EmployeeSchedule
+     * const employeeSchedule = await prisma.employeeSchedule.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends EmployeeScheduleFindFirstArgs>(args?: SelectSubset<T, EmployeeScheduleFindFirstArgs<ExtArgs>>): Prisma__EmployeeScheduleClient<$Result.GetResult<Prisma.$EmployeeSchedulePayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first EmployeeSchedule that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {EmployeeScheduleFindFirstOrThrowArgs} args - Arguments to find a EmployeeSchedule
+     * @example
+     * // Get one EmployeeSchedule
+     * const employeeSchedule = await prisma.employeeSchedule.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends EmployeeScheduleFindFirstOrThrowArgs>(args?: SelectSubset<T, EmployeeScheduleFindFirstOrThrowArgs<ExtArgs>>): Prisma__EmployeeScheduleClient<$Result.GetResult<Prisma.$EmployeeSchedulePayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more EmployeeSchedules that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {EmployeeScheduleFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all EmployeeSchedules
+     * const employeeSchedules = await prisma.employeeSchedule.findMany()
+     * 
+     * // Get first 10 EmployeeSchedules
+     * const employeeSchedules = await prisma.employeeSchedule.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const employeeScheduleWithIdOnly = await prisma.employeeSchedule.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends EmployeeScheduleFindManyArgs>(args?: SelectSubset<T, EmployeeScheduleFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$EmployeeSchedulePayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a EmployeeSchedule.
+     * @param {EmployeeScheduleCreateArgs} args - Arguments to create a EmployeeSchedule.
+     * @example
+     * // Create one EmployeeSchedule
+     * const EmployeeSchedule = await prisma.employeeSchedule.create({
+     *   data: {
+     *     // ... data to create a EmployeeSchedule
+     *   }
+     * })
+     * 
+     */
+    create<T extends EmployeeScheduleCreateArgs>(args: SelectSubset<T, EmployeeScheduleCreateArgs<ExtArgs>>): Prisma__EmployeeScheduleClient<$Result.GetResult<Prisma.$EmployeeSchedulePayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many EmployeeSchedules.
+     * @param {EmployeeScheduleCreateManyArgs} args - Arguments to create many EmployeeSchedules.
+     * @example
+     * // Create many EmployeeSchedules
+     * const employeeSchedule = await prisma.employeeSchedule.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends EmployeeScheduleCreateManyArgs>(args?: SelectSubset<T, EmployeeScheduleCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many EmployeeSchedules and returns the data saved in the database.
+     * @param {EmployeeScheduleCreateManyAndReturnArgs} args - Arguments to create many EmployeeSchedules.
+     * @example
+     * // Create many EmployeeSchedules
+     * const employeeSchedule = await prisma.employeeSchedule.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many EmployeeSchedules and only return the `id`
+     * const employeeScheduleWithIdOnly = await prisma.employeeSchedule.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends EmployeeScheduleCreateManyAndReturnArgs>(args?: SelectSubset<T, EmployeeScheduleCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$EmployeeSchedulePayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a EmployeeSchedule.
+     * @param {EmployeeScheduleDeleteArgs} args - Arguments to delete one EmployeeSchedule.
+     * @example
+     * // Delete one EmployeeSchedule
+     * const EmployeeSchedule = await prisma.employeeSchedule.delete({
+     *   where: {
+     *     // ... filter to delete one EmployeeSchedule
+     *   }
+     * })
+     * 
+     */
+    delete<T extends EmployeeScheduleDeleteArgs>(args: SelectSubset<T, EmployeeScheduleDeleteArgs<ExtArgs>>): Prisma__EmployeeScheduleClient<$Result.GetResult<Prisma.$EmployeeSchedulePayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one EmployeeSchedule.
+     * @param {EmployeeScheduleUpdateArgs} args - Arguments to update one EmployeeSchedule.
+     * @example
+     * // Update one EmployeeSchedule
+     * const employeeSchedule = await prisma.employeeSchedule.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends EmployeeScheduleUpdateArgs>(args: SelectSubset<T, EmployeeScheduleUpdateArgs<ExtArgs>>): Prisma__EmployeeScheduleClient<$Result.GetResult<Prisma.$EmployeeSchedulePayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more EmployeeSchedules.
+     * @param {EmployeeScheduleDeleteManyArgs} args - Arguments to filter EmployeeSchedules to delete.
+     * @example
+     * // Delete a few EmployeeSchedules
+     * const { count } = await prisma.employeeSchedule.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends EmployeeScheduleDeleteManyArgs>(args?: SelectSubset<T, EmployeeScheduleDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more EmployeeSchedules.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {EmployeeScheduleUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many EmployeeSchedules
+     * const employeeSchedule = await prisma.employeeSchedule.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends EmployeeScheduleUpdateManyArgs>(args: SelectSubset<T, EmployeeScheduleUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more EmployeeSchedules and returns the data updated in the database.
+     * @param {EmployeeScheduleUpdateManyAndReturnArgs} args - Arguments to update many EmployeeSchedules.
+     * @example
+     * // Update many EmployeeSchedules
+     * const employeeSchedule = await prisma.employeeSchedule.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more EmployeeSchedules and only return the `id`
+     * const employeeScheduleWithIdOnly = await prisma.employeeSchedule.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends EmployeeScheduleUpdateManyAndReturnArgs>(args: SelectSubset<T, EmployeeScheduleUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$EmployeeSchedulePayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one EmployeeSchedule.
+     * @param {EmployeeScheduleUpsertArgs} args - Arguments to update or create a EmployeeSchedule.
+     * @example
+     * // Update or create a EmployeeSchedule
+     * const employeeSchedule = await prisma.employeeSchedule.upsert({
+     *   create: {
+     *     // ... data to create a EmployeeSchedule
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the EmployeeSchedule we want to update
+     *   }
+     * })
+     */
+    upsert<T extends EmployeeScheduleUpsertArgs>(args: SelectSubset<T, EmployeeScheduleUpsertArgs<ExtArgs>>): Prisma__EmployeeScheduleClient<$Result.GetResult<Prisma.$EmployeeSchedulePayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of EmployeeSchedules.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {EmployeeScheduleCountArgs} args - Arguments to filter EmployeeSchedules to count.
+     * @example
+     * // Count the number of EmployeeSchedules
+     * const count = await prisma.employeeSchedule.count({
+     *   where: {
+     *     // ... the filter for the EmployeeSchedules we want to count
+     *   }
+     * })
+    **/
+    count<T extends EmployeeScheduleCountArgs>(
+      args?: Subset<T, EmployeeScheduleCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], EmployeeScheduleCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a EmployeeSchedule.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {EmployeeScheduleAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends EmployeeScheduleAggregateArgs>(args: Subset<T, EmployeeScheduleAggregateArgs>): Prisma.PrismaPromise<GetEmployeeScheduleAggregateType<T>>
+
+    /**
+     * Group by EmployeeSchedule.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {EmployeeScheduleGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends EmployeeScheduleGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: EmployeeScheduleGroupByArgs['orderBy'] }
+        : { orderBy?: EmployeeScheduleGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, EmployeeScheduleGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetEmployeeScheduleGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the EmployeeSchedule model
+   */
+  readonly fields: EmployeeScheduleFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for EmployeeSchedule.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__EmployeeScheduleClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    employee<T extends EmployeeDefaultArgs<ExtArgs> = {}>(args?: Subset<T, EmployeeDefaultArgs<ExtArgs>>): Prisma__EmployeeClient<$Result.GetResult<Prisma.$EmployeePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    salon<T extends SalonDefaultArgs<ExtArgs> = {}>(args?: Subset<T, SalonDefaultArgs<ExtArgs>>): Prisma__SalonClient<$Result.GetResult<Prisma.$SalonPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the EmployeeSchedule model
+   */
+  interface EmployeeScheduleFieldRefs {
+    readonly id: FieldRef<"EmployeeSchedule", 'String'>
+    readonly employeeId: FieldRef<"EmployeeSchedule", 'String'>
+    readonly salonId: FieldRef<"EmployeeSchedule", 'String'>
+    readonly dayOfWeek: FieldRef<"EmployeeSchedule", 'Int'>
+    readonly startTime: FieldRef<"EmployeeSchedule", 'String'>
+    readonly endTime: FieldRef<"EmployeeSchedule", 'String'>
+    readonly createdAt: FieldRef<"EmployeeSchedule", 'DateTime'>
+    readonly updatedAt: FieldRef<"EmployeeSchedule", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * EmployeeSchedule findUnique
+   */
+  export type EmployeeScheduleFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EmployeeSchedule
+     */
+    select?: EmployeeScheduleSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EmployeeSchedule
+     */
+    omit?: EmployeeScheduleOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeScheduleInclude<ExtArgs> | null
+    /**
+     * Filter, which EmployeeSchedule to fetch.
+     */
+    where: EmployeeScheduleWhereUniqueInput
+  }
+
+  /**
+   * EmployeeSchedule findUniqueOrThrow
+   */
+  export type EmployeeScheduleFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EmployeeSchedule
+     */
+    select?: EmployeeScheduleSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EmployeeSchedule
+     */
+    omit?: EmployeeScheduleOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeScheduleInclude<ExtArgs> | null
+    /**
+     * Filter, which EmployeeSchedule to fetch.
+     */
+    where: EmployeeScheduleWhereUniqueInput
+  }
+
+  /**
+   * EmployeeSchedule findFirst
+   */
+  export type EmployeeScheduleFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EmployeeSchedule
+     */
+    select?: EmployeeScheduleSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EmployeeSchedule
+     */
+    omit?: EmployeeScheduleOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeScheduleInclude<ExtArgs> | null
+    /**
+     * Filter, which EmployeeSchedule to fetch.
+     */
+    where?: EmployeeScheduleWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of EmployeeSchedules to fetch.
+     */
+    orderBy?: EmployeeScheduleOrderByWithRelationInput | EmployeeScheduleOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for EmployeeSchedules.
+     */
+    cursor?: EmployeeScheduleWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` EmployeeSchedules from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` EmployeeSchedules.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of EmployeeSchedules.
+     */
+    distinct?: EmployeeScheduleScalarFieldEnum | EmployeeScheduleScalarFieldEnum[]
+  }
+
+  /**
+   * EmployeeSchedule findFirstOrThrow
+   */
+  export type EmployeeScheduleFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EmployeeSchedule
+     */
+    select?: EmployeeScheduleSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EmployeeSchedule
+     */
+    omit?: EmployeeScheduleOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeScheduleInclude<ExtArgs> | null
+    /**
+     * Filter, which EmployeeSchedule to fetch.
+     */
+    where?: EmployeeScheduleWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of EmployeeSchedules to fetch.
+     */
+    orderBy?: EmployeeScheduleOrderByWithRelationInput | EmployeeScheduleOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for EmployeeSchedules.
+     */
+    cursor?: EmployeeScheduleWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` EmployeeSchedules from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` EmployeeSchedules.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of EmployeeSchedules.
+     */
+    distinct?: EmployeeScheduleScalarFieldEnum | EmployeeScheduleScalarFieldEnum[]
+  }
+
+  /**
+   * EmployeeSchedule findMany
+   */
+  export type EmployeeScheduleFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EmployeeSchedule
+     */
+    select?: EmployeeScheduleSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EmployeeSchedule
+     */
+    omit?: EmployeeScheduleOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeScheduleInclude<ExtArgs> | null
+    /**
+     * Filter, which EmployeeSchedules to fetch.
+     */
+    where?: EmployeeScheduleWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of EmployeeSchedules to fetch.
+     */
+    orderBy?: EmployeeScheduleOrderByWithRelationInput | EmployeeScheduleOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing EmployeeSchedules.
+     */
+    cursor?: EmployeeScheduleWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` EmployeeSchedules from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` EmployeeSchedules.
+     */
+    skip?: number
+    distinct?: EmployeeScheduleScalarFieldEnum | EmployeeScheduleScalarFieldEnum[]
+  }
+
+  /**
+   * EmployeeSchedule create
+   */
+  export type EmployeeScheduleCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EmployeeSchedule
+     */
+    select?: EmployeeScheduleSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EmployeeSchedule
+     */
+    omit?: EmployeeScheduleOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeScheduleInclude<ExtArgs> | null
+    /**
+     * The data needed to create a EmployeeSchedule.
+     */
+    data: XOR<EmployeeScheduleCreateInput, EmployeeScheduleUncheckedCreateInput>
+  }
+
+  /**
+   * EmployeeSchedule createMany
+   */
+  export type EmployeeScheduleCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many EmployeeSchedules.
+     */
+    data: EmployeeScheduleCreateManyInput | EmployeeScheduleCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * EmployeeSchedule createManyAndReturn
+   */
+  export type EmployeeScheduleCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EmployeeSchedule
+     */
+    select?: EmployeeScheduleSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the EmployeeSchedule
+     */
+    omit?: EmployeeScheduleOmit<ExtArgs> | null
+    /**
+     * The data used to create many EmployeeSchedules.
+     */
+    data: EmployeeScheduleCreateManyInput | EmployeeScheduleCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeScheduleIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * EmployeeSchedule update
+   */
+  export type EmployeeScheduleUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EmployeeSchedule
+     */
+    select?: EmployeeScheduleSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EmployeeSchedule
+     */
+    omit?: EmployeeScheduleOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeScheduleInclude<ExtArgs> | null
+    /**
+     * The data needed to update a EmployeeSchedule.
+     */
+    data: XOR<EmployeeScheduleUpdateInput, EmployeeScheduleUncheckedUpdateInput>
+    /**
+     * Choose, which EmployeeSchedule to update.
+     */
+    where: EmployeeScheduleWhereUniqueInput
+  }
+
+  /**
+   * EmployeeSchedule updateMany
+   */
+  export type EmployeeScheduleUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update EmployeeSchedules.
+     */
+    data: XOR<EmployeeScheduleUpdateManyMutationInput, EmployeeScheduleUncheckedUpdateManyInput>
+    /**
+     * Filter which EmployeeSchedules to update
+     */
+    where?: EmployeeScheduleWhereInput
+    /**
+     * Limit how many EmployeeSchedules to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * EmployeeSchedule updateManyAndReturn
+   */
+  export type EmployeeScheduleUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EmployeeSchedule
+     */
+    select?: EmployeeScheduleSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the EmployeeSchedule
+     */
+    omit?: EmployeeScheduleOmit<ExtArgs> | null
+    /**
+     * The data used to update EmployeeSchedules.
+     */
+    data: XOR<EmployeeScheduleUpdateManyMutationInput, EmployeeScheduleUncheckedUpdateManyInput>
+    /**
+     * Filter which EmployeeSchedules to update
+     */
+    where?: EmployeeScheduleWhereInput
+    /**
+     * Limit how many EmployeeSchedules to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeScheduleIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * EmployeeSchedule upsert
+   */
+  export type EmployeeScheduleUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EmployeeSchedule
+     */
+    select?: EmployeeScheduleSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EmployeeSchedule
+     */
+    omit?: EmployeeScheduleOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeScheduleInclude<ExtArgs> | null
+    /**
+     * The filter to search for the EmployeeSchedule to update in case it exists.
+     */
+    where: EmployeeScheduleWhereUniqueInput
+    /**
+     * In case the EmployeeSchedule found by the `where` argument doesn't exist, create a new EmployeeSchedule with this data.
+     */
+    create: XOR<EmployeeScheduleCreateInput, EmployeeScheduleUncheckedCreateInput>
+    /**
+     * In case the EmployeeSchedule was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<EmployeeScheduleUpdateInput, EmployeeScheduleUncheckedUpdateInput>
+  }
+
+  /**
+   * EmployeeSchedule delete
+   */
+  export type EmployeeScheduleDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EmployeeSchedule
+     */
+    select?: EmployeeScheduleSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EmployeeSchedule
+     */
+    omit?: EmployeeScheduleOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeScheduleInclude<ExtArgs> | null
+    /**
+     * Filter which EmployeeSchedule to delete.
+     */
+    where: EmployeeScheduleWhereUniqueInput
+  }
+
+  /**
+   * EmployeeSchedule deleteMany
+   */
+  export type EmployeeScheduleDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which EmployeeSchedules to delete
+     */
+    where?: EmployeeScheduleWhereInput
+    /**
+     * Limit how many EmployeeSchedules to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * EmployeeSchedule without action
+   */
+  export type EmployeeScheduleDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EmployeeSchedule
+     */
+    select?: EmployeeScheduleSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EmployeeSchedule
+     */
+    omit?: EmployeeScheduleOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeScheduleInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model EmployeeException
+   */
+
+  export type AggregateEmployeeException = {
+    _count: EmployeeExceptionCountAggregateOutputType | null
+    _min: EmployeeExceptionMinAggregateOutputType | null
+    _max: EmployeeExceptionMaxAggregateOutputType | null
+  }
+
+  export type EmployeeExceptionMinAggregateOutputType = {
+    id: string | null
+    employeeId: string | null
+    salonId: string | null
+    date: Date | null
+    endDate: Date | null
+    type: string | null
+    reason: string | null
+    startTime: string | null
+    endTime: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type EmployeeExceptionMaxAggregateOutputType = {
+    id: string | null
+    employeeId: string | null
+    salonId: string | null
+    date: Date | null
+    endDate: Date | null
+    type: string | null
+    reason: string | null
+    startTime: string | null
+    endTime: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type EmployeeExceptionCountAggregateOutputType = {
+    id: number
+    employeeId: number
+    salonId: number
+    date: number
+    endDate: number
+    type: number
+    reason: number
+    startTime: number
+    endTime: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type EmployeeExceptionMinAggregateInputType = {
+    id?: true
+    employeeId?: true
+    salonId?: true
+    date?: true
+    endDate?: true
+    type?: true
+    reason?: true
+    startTime?: true
+    endTime?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type EmployeeExceptionMaxAggregateInputType = {
+    id?: true
+    employeeId?: true
+    salonId?: true
+    date?: true
+    endDate?: true
+    type?: true
+    reason?: true
+    startTime?: true
+    endTime?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type EmployeeExceptionCountAggregateInputType = {
+    id?: true
+    employeeId?: true
+    salonId?: true
+    date?: true
+    endDate?: true
+    type?: true
+    reason?: true
+    startTime?: true
+    endTime?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type EmployeeExceptionAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which EmployeeException to aggregate.
+     */
+    where?: EmployeeExceptionWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of EmployeeExceptions to fetch.
+     */
+    orderBy?: EmployeeExceptionOrderByWithRelationInput | EmployeeExceptionOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: EmployeeExceptionWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` EmployeeExceptions from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` EmployeeExceptions.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned EmployeeExceptions
+    **/
+    _count?: true | EmployeeExceptionCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: EmployeeExceptionMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: EmployeeExceptionMaxAggregateInputType
+  }
+
+  export type GetEmployeeExceptionAggregateType<T extends EmployeeExceptionAggregateArgs> = {
+        [P in keyof T & keyof AggregateEmployeeException]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateEmployeeException[P]>
+      : GetScalarType<T[P], AggregateEmployeeException[P]>
+  }
+
+
+
+
+  export type EmployeeExceptionGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: EmployeeExceptionWhereInput
+    orderBy?: EmployeeExceptionOrderByWithAggregationInput | EmployeeExceptionOrderByWithAggregationInput[]
+    by: EmployeeExceptionScalarFieldEnum[] | EmployeeExceptionScalarFieldEnum
+    having?: EmployeeExceptionScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: EmployeeExceptionCountAggregateInputType | true
+    _min?: EmployeeExceptionMinAggregateInputType
+    _max?: EmployeeExceptionMaxAggregateInputType
+  }
+
+  export type EmployeeExceptionGroupByOutputType = {
+    id: string
+    employeeId: string
+    salonId: string
+    date: Date
+    endDate: Date | null
+    type: string
+    reason: string | null
+    startTime: string | null
+    endTime: string | null
+    createdAt: Date
+    updatedAt: Date
+    _count: EmployeeExceptionCountAggregateOutputType | null
+    _min: EmployeeExceptionMinAggregateOutputType | null
+    _max: EmployeeExceptionMaxAggregateOutputType | null
+  }
+
+  type GetEmployeeExceptionGroupByPayload<T extends EmployeeExceptionGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<EmployeeExceptionGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof EmployeeExceptionGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], EmployeeExceptionGroupByOutputType[P]>
+            : GetScalarType<T[P], EmployeeExceptionGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type EmployeeExceptionSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    employeeId?: boolean
+    salonId?: boolean
+    date?: boolean
+    endDate?: boolean
+    type?: boolean
+    reason?: boolean
+    startTime?: boolean
+    endTime?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    employee?: boolean | EmployeeDefaultArgs<ExtArgs>
+    salon?: boolean | SalonDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["employeeException"]>
+
+  export type EmployeeExceptionSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    employeeId?: boolean
+    salonId?: boolean
+    date?: boolean
+    endDate?: boolean
+    type?: boolean
+    reason?: boolean
+    startTime?: boolean
+    endTime?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    employee?: boolean | EmployeeDefaultArgs<ExtArgs>
+    salon?: boolean | SalonDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["employeeException"]>
+
+  export type EmployeeExceptionSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    employeeId?: boolean
+    salonId?: boolean
+    date?: boolean
+    endDate?: boolean
+    type?: boolean
+    reason?: boolean
+    startTime?: boolean
+    endTime?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    employee?: boolean | EmployeeDefaultArgs<ExtArgs>
+    salon?: boolean | SalonDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["employeeException"]>
+
+  export type EmployeeExceptionSelectScalar = {
+    id?: boolean
+    employeeId?: boolean
+    salonId?: boolean
+    date?: boolean
+    endDate?: boolean
+    type?: boolean
+    reason?: boolean
+    startTime?: boolean
+    endTime?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type EmployeeExceptionOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "employeeId" | "salonId" | "date" | "endDate" | "type" | "reason" | "startTime" | "endTime" | "createdAt" | "updatedAt", ExtArgs["result"]["employeeException"]>
+  export type EmployeeExceptionInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    employee?: boolean | EmployeeDefaultArgs<ExtArgs>
+    salon?: boolean | SalonDefaultArgs<ExtArgs>
+  }
+  export type EmployeeExceptionIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    employee?: boolean | EmployeeDefaultArgs<ExtArgs>
+    salon?: boolean | SalonDefaultArgs<ExtArgs>
+  }
+  export type EmployeeExceptionIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    employee?: boolean | EmployeeDefaultArgs<ExtArgs>
+    salon?: boolean | SalonDefaultArgs<ExtArgs>
+  }
+
+  export type $EmployeeExceptionPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "EmployeeException"
+    objects: {
+      employee: Prisma.$EmployeePayload<ExtArgs>
+      salon: Prisma.$SalonPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      employeeId: string
+      salonId: string
+      date: Date
+      endDate: Date | null
+      type: string
+      reason: string | null
+      startTime: string | null
+      endTime: string | null
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["employeeException"]>
+    composites: {}
+  }
+
+  type EmployeeExceptionGetPayload<S extends boolean | null | undefined | EmployeeExceptionDefaultArgs> = $Result.GetResult<Prisma.$EmployeeExceptionPayload, S>
+
+  type EmployeeExceptionCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<EmployeeExceptionFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: EmployeeExceptionCountAggregateInputType | true
+    }
+
+  export interface EmployeeExceptionDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['EmployeeException'], meta: { name: 'EmployeeException' } }
+    /**
+     * Find zero or one EmployeeException that matches the filter.
+     * @param {EmployeeExceptionFindUniqueArgs} args - Arguments to find a EmployeeException
+     * @example
+     * // Get one EmployeeException
+     * const employeeException = await prisma.employeeException.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends EmployeeExceptionFindUniqueArgs>(args: SelectSubset<T, EmployeeExceptionFindUniqueArgs<ExtArgs>>): Prisma__EmployeeExceptionClient<$Result.GetResult<Prisma.$EmployeeExceptionPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one EmployeeException that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {EmployeeExceptionFindUniqueOrThrowArgs} args - Arguments to find a EmployeeException
+     * @example
+     * // Get one EmployeeException
+     * const employeeException = await prisma.employeeException.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends EmployeeExceptionFindUniqueOrThrowArgs>(args: SelectSubset<T, EmployeeExceptionFindUniqueOrThrowArgs<ExtArgs>>): Prisma__EmployeeExceptionClient<$Result.GetResult<Prisma.$EmployeeExceptionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first EmployeeException that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {EmployeeExceptionFindFirstArgs} args - Arguments to find a EmployeeException
+     * @example
+     * // Get one EmployeeException
+     * const employeeException = await prisma.employeeException.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends EmployeeExceptionFindFirstArgs>(args?: SelectSubset<T, EmployeeExceptionFindFirstArgs<ExtArgs>>): Prisma__EmployeeExceptionClient<$Result.GetResult<Prisma.$EmployeeExceptionPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first EmployeeException that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {EmployeeExceptionFindFirstOrThrowArgs} args - Arguments to find a EmployeeException
+     * @example
+     * // Get one EmployeeException
+     * const employeeException = await prisma.employeeException.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends EmployeeExceptionFindFirstOrThrowArgs>(args?: SelectSubset<T, EmployeeExceptionFindFirstOrThrowArgs<ExtArgs>>): Prisma__EmployeeExceptionClient<$Result.GetResult<Prisma.$EmployeeExceptionPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more EmployeeExceptions that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {EmployeeExceptionFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all EmployeeExceptions
+     * const employeeExceptions = await prisma.employeeException.findMany()
+     * 
+     * // Get first 10 EmployeeExceptions
+     * const employeeExceptions = await prisma.employeeException.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const employeeExceptionWithIdOnly = await prisma.employeeException.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends EmployeeExceptionFindManyArgs>(args?: SelectSubset<T, EmployeeExceptionFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$EmployeeExceptionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a EmployeeException.
+     * @param {EmployeeExceptionCreateArgs} args - Arguments to create a EmployeeException.
+     * @example
+     * // Create one EmployeeException
+     * const EmployeeException = await prisma.employeeException.create({
+     *   data: {
+     *     // ... data to create a EmployeeException
+     *   }
+     * })
+     * 
+     */
+    create<T extends EmployeeExceptionCreateArgs>(args: SelectSubset<T, EmployeeExceptionCreateArgs<ExtArgs>>): Prisma__EmployeeExceptionClient<$Result.GetResult<Prisma.$EmployeeExceptionPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many EmployeeExceptions.
+     * @param {EmployeeExceptionCreateManyArgs} args - Arguments to create many EmployeeExceptions.
+     * @example
+     * // Create many EmployeeExceptions
+     * const employeeException = await prisma.employeeException.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends EmployeeExceptionCreateManyArgs>(args?: SelectSubset<T, EmployeeExceptionCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many EmployeeExceptions and returns the data saved in the database.
+     * @param {EmployeeExceptionCreateManyAndReturnArgs} args - Arguments to create many EmployeeExceptions.
+     * @example
+     * // Create many EmployeeExceptions
+     * const employeeException = await prisma.employeeException.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many EmployeeExceptions and only return the `id`
+     * const employeeExceptionWithIdOnly = await prisma.employeeException.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends EmployeeExceptionCreateManyAndReturnArgs>(args?: SelectSubset<T, EmployeeExceptionCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$EmployeeExceptionPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a EmployeeException.
+     * @param {EmployeeExceptionDeleteArgs} args - Arguments to delete one EmployeeException.
+     * @example
+     * // Delete one EmployeeException
+     * const EmployeeException = await prisma.employeeException.delete({
+     *   where: {
+     *     // ... filter to delete one EmployeeException
+     *   }
+     * })
+     * 
+     */
+    delete<T extends EmployeeExceptionDeleteArgs>(args: SelectSubset<T, EmployeeExceptionDeleteArgs<ExtArgs>>): Prisma__EmployeeExceptionClient<$Result.GetResult<Prisma.$EmployeeExceptionPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one EmployeeException.
+     * @param {EmployeeExceptionUpdateArgs} args - Arguments to update one EmployeeException.
+     * @example
+     * // Update one EmployeeException
+     * const employeeException = await prisma.employeeException.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends EmployeeExceptionUpdateArgs>(args: SelectSubset<T, EmployeeExceptionUpdateArgs<ExtArgs>>): Prisma__EmployeeExceptionClient<$Result.GetResult<Prisma.$EmployeeExceptionPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more EmployeeExceptions.
+     * @param {EmployeeExceptionDeleteManyArgs} args - Arguments to filter EmployeeExceptions to delete.
+     * @example
+     * // Delete a few EmployeeExceptions
+     * const { count } = await prisma.employeeException.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends EmployeeExceptionDeleteManyArgs>(args?: SelectSubset<T, EmployeeExceptionDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more EmployeeExceptions.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {EmployeeExceptionUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many EmployeeExceptions
+     * const employeeException = await prisma.employeeException.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends EmployeeExceptionUpdateManyArgs>(args: SelectSubset<T, EmployeeExceptionUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more EmployeeExceptions and returns the data updated in the database.
+     * @param {EmployeeExceptionUpdateManyAndReturnArgs} args - Arguments to update many EmployeeExceptions.
+     * @example
+     * // Update many EmployeeExceptions
+     * const employeeException = await prisma.employeeException.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more EmployeeExceptions and only return the `id`
+     * const employeeExceptionWithIdOnly = await prisma.employeeException.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends EmployeeExceptionUpdateManyAndReturnArgs>(args: SelectSubset<T, EmployeeExceptionUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$EmployeeExceptionPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one EmployeeException.
+     * @param {EmployeeExceptionUpsertArgs} args - Arguments to update or create a EmployeeException.
+     * @example
+     * // Update or create a EmployeeException
+     * const employeeException = await prisma.employeeException.upsert({
+     *   create: {
+     *     // ... data to create a EmployeeException
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the EmployeeException we want to update
+     *   }
+     * })
+     */
+    upsert<T extends EmployeeExceptionUpsertArgs>(args: SelectSubset<T, EmployeeExceptionUpsertArgs<ExtArgs>>): Prisma__EmployeeExceptionClient<$Result.GetResult<Prisma.$EmployeeExceptionPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of EmployeeExceptions.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {EmployeeExceptionCountArgs} args - Arguments to filter EmployeeExceptions to count.
+     * @example
+     * // Count the number of EmployeeExceptions
+     * const count = await prisma.employeeException.count({
+     *   where: {
+     *     // ... the filter for the EmployeeExceptions we want to count
+     *   }
+     * })
+    **/
+    count<T extends EmployeeExceptionCountArgs>(
+      args?: Subset<T, EmployeeExceptionCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], EmployeeExceptionCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a EmployeeException.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {EmployeeExceptionAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends EmployeeExceptionAggregateArgs>(args: Subset<T, EmployeeExceptionAggregateArgs>): Prisma.PrismaPromise<GetEmployeeExceptionAggregateType<T>>
+
+    /**
+     * Group by EmployeeException.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {EmployeeExceptionGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends EmployeeExceptionGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: EmployeeExceptionGroupByArgs['orderBy'] }
+        : { orderBy?: EmployeeExceptionGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, EmployeeExceptionGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetEmployeeExceptionGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the EmployeeException model
+   */
+  readonly fields: EmployeeExceptionFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for EmployeeException.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__EmployeeExceptionClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    employee<T extends EmployeeDefaultArgs<ExtArgs> = {}>(args?: Subset<T, EmployeeDefaultArgs<ExtArgs>>): Prisma__EmployeeClient<$Result.GetResult<Prisma.$EmployeePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    salon<T extends SalonDefaultArgs<ExtArgs> = {}>(args?: Subset<T, SalonDefaultArgs<ExtArgs>>): Prisma__SalonClient<$Result.GetResult<Prisma.$SalonPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the EmployeeException model
+   */
+  interface EmployeeExceptionFieldRefs {
+    readonly id: FieldRef<"EmployeeException", 'String'>
+    readonly employeeId: FieldRef<"EmployeeException", 'String'>
+    readonly salonId: FieldRef<"EmployeeException", 'String'>
+    readonly date: FieldRef<"EmployeeException", 'DateTime'>
+    readonly endDate: FieldRef<"EmployeeException", 'DateTime'>
+    readonly type: FieldRef<"EmployeeException", 'String'>
+    readonly reason: FieldRef<"EmployeeException", 'String'>
+    readonly startTime: FieldRef<"EmployeeException", 'String'>
+    readonly endTime: FieldRef<"EmployeeException", 'String'>
+    readonly createdAt: FieldRef<"EmployeeException", 'DateTime'>
+    readonly updatedAt: FieldRef<"EmployeeException", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * EmployeeException findUnique
+   */
+  export type EmployeeExceptionFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EmployeeException
+     */
+    select?: EmployeeExceptionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EmployeeException
+     */
+    omit?: EmployeeExceptionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeExceptionInclude<ExtArgs> | null
+    /**
+     * Filter, which EmployeeException to fetch.
+     */
+    where: EmployeeExceptionWhereUniqueInput
+  }
+
+  /**
+   * EmployeeException findUniqueOrThrow
+   */
+  export type EmployeeExceptionFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EmployeeException
+     */
+    select?: EmployeeExceptionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EmployeeException
+     */
+    omit?: EmployeeExceptionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeExceptionInclude<ExtArgs> | null
+    /**
+     * Filter, which EmployeeException to fetch.
+     */
+    where: EmployeeExceptionWhereUniqueInput
+  }
+
+  /**
+   * EmployeeException findFirst
+   */
+  export type EmployeeExceptionFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EmployeeException
+     */
+    select?: EmployeeExceptionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EmployeeException
+     */
+    omit?: EmployeeExceptionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeExceptionInclude<ExtArgs> | null
+    /**
+     * Filter, which EmployeeException to fetch.
+     */
+    where?: EmployeeExceptionWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of EmployeeExceptions to fetch.
+     */
+    orderBy?: EmployeeExceptionOrderByWithRelationInput | EmployeeExceptionOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for EmployeeExceptions.
+     */
+    cursor?: EmployeeExceptionWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` EmployeeExceptions from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` EmployeeExceptions.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of EmployeeExceptions.
+     */
+    distinct?: EmployeeExceptionScalarFieldEnum | EmployeeExceptionScalarFieldEnum[]
+  }
+
+  /**
+   * EmployeeException findFirstOrThrow
+   */
+  export type EmployeeExceptionFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EmployeeException
+     */
+    select?: EmployeeExceptionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EmployeeException
+     */
+    omit?: EmployeeExceptionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeExceptionInclude<ExtArgs> | null
+    /**
+     * Filter, which EmployeeException to fetch.
+     */
+    where?: EmployeeExceptionWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of EmployeeExceptions to fetch.
+     */
+    orderBy?: EmployeeExceptionOrderByWithRelationInput | EmployeeExceptionOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for EmployeeExceptions.
+     */
+    cursor?: EmployeeExceptionWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` EmployeeExceptions from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` EmployeeExceptions.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of EmployeeExceptions.
+     */
+    distinct?: EmployeeExceptionScalarFieldEnum | EmployeeExceptionScalarFieldEnum[]
+  }
+
+  /**
+   * EmployeeException findMany
+   */
+  export type EmployeeExceptionFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EmployeeException
+     */
+    select?: EmployeeExceptionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EmployeeException
+     */
+    omit?: EmployeeExceptionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeExceptionInclude<ExtArgs> | null
+    /**
+     * Filter, which EmployeeExceptions to fetch.
+     */
+    where?: EmployeeExceptionWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of EmployeeExceptions to fetch.
+     */
+    orderBy?: EmployeeExceptionOrderByWithRelationInput | EmployeeExceptionOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing EmployeeExceptions.
+     */
+    cursor?: EmployeeExceptionWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` EmployeeExceptions from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` EmployeeExceptions.
+     */
+    skip?: number
+    distinct?: EmployeeExceptionScalarFieldEnum | EmployeeExceptionScalarFieldEnum[]
+  }
+
+  /**
+   * EmployeeException create
+   */
+  export type EmployeeExceptionCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EmployeeException
+     */
+    select?: EmployeeExceptionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EmployeeException
+     */
+    omit?: EmployeeExceptionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeExceptionInclude<ExtArgs> | null
+    /**
+     * The data needed to create a EmployeeException.
+     */
+    data: XOR<EmployeeExceptionCreateInput, EmployeeExceptionUncheckedCreateInput>
+  }
+
+  /**
+   * EmployeeException createMany
+   */
+  export type EmployeeExceptionCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many EmployeeExceptions.
+     */
+    data: EmployeeExceptionCreateManyInput | EmployeeExceptionCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * EmployeeException createManyAndReturn
+   */
+  export type EmployeeExceptionCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EmployeeException
+     */
+    select?: EmployeeExceptionSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the EmployeeException
+     */
+    omit?: EmployeeExceptionOmit<ExtArgs> | null
+    /**
+     * The data used to create many EmployeeExceptions.
+     */
+    data: EmployeeExceptionCreateManyInput | EmployeeExceptionCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeExceptionIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * EmployeeException update
+   */
+  export type EmployeeExceptionUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EmployeeException
+     */
+    select?: EmployeeExceptionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EmployeeException
+     */
+    omit?: EmployeeExceptionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeExceptionInclude<ExtArgs> | null
+    /**
+     * The data needed to update a EmployeeException.
+     */
+    data: XOR<EmployeeExceptionUpdateInput, EmployeeExceptionUncheckedUpdateInput>
+    /**
+     * Choose, which EmployeeException to update.
+     */
+    where: EmployeeExceptionWhereUniqueInput
+  }
+
+  /**
+   * EmployeeException updateMany
+   */
+  export type EmployeeExceptionUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update EmployeeExceptions.
+     */
+    data: XOR<EmployeeExceptionUpdateManyMutationInput, EmployeeExceptionUncheckedUpdateManyInput>
+    /**
+     * Filter which EmployeeExceptions to update
+     */
+    where?: EmployeeExceptionWhereInput
+    /**
+     * Limit how many EmployeeExceptions to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * EmployeeException updateManyAndReturn
+   */
+  export type EmployeeExceptionUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EmployeeException
+     */
+    select?: EmployeeExceptionSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the EmployeeException
+     */
+    omit?: EmployeeExceptionOmit<ExtArgs> | null
+    /**
+     * The data used to update EmployeeExceptions.
+     */
+    data: XOR<EmployeeExceptionUpdateManyMutationInput, EmployeeExceptionUncheckedUpdateManyInput>
+    /**
+     * Filter which EmployeeExceptions to update
+     */
+    where?: EmployeeExceptionWhereInput
+    /**
+     * Limit how many EmployeeExceptions to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeExceptionIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * EmployeeException upsert
+   */
+  export type EmployeeExceptionUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EmployeeException
+     */
+    select?: EmployeeExceptionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EmployeeException
+     */
+    omit?: EmployeeExceptionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeExceptionInclude<ExtArgs> | null
+    /**
+     * The filter to search for the EmployeeException to update in case it exists.
+     */
+    where: EmployeeExceptionWhereUniqueInput
+    /**
+     * In case the EmployeeException found by the `where` argument doesn't exist, create a new EmployeeException with this data.
+     */
+    create: XOR<EmployeeExceptionCreateInput, EmployeeExceptionUncheckedCreateInput>
+    /**
+     * In case the EmployeeException was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<EmployeeExceptionUpdateInput, EmployeeExceptionUncheckedUpdateInput>
+  }
+
+  /**
+   * EmployeeException delete
+   */
+  export type EmployeeExceptionDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EmployeeException
+     */
+    select?: EmployeeExceptionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EmployeeException
+     */
+    omit?: EmployeeExceptionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeExceptionInclude<ExtArgs> | null
+    /**
+     * Filter which EmployeeException to delete.
+     */
+    where: EmployeeExceptionWhereUniqueInput
+  }
+
+  /**
+   * EmployeeException deleteMany
+   */
+  export type EmployeeExceptionDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which EmployeeExceptions to delete
+     */
+    where?: EmployeeExceptionWhereInput
+    /**
+     * Limit how many EmployeeExceptions to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * EmployeeException without action
+   */
+  export type EmployeeExceptionDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EmployeeException
+     */
+    select?: EmployeeExceptionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EmployeeException
+     */
+    omit?: EmployeeExceptionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeExceptionInclude<ExtArgs> | null
+  }
+
+
+  /**
    * Enums
    */
 
@@ -35997,6 +38773,9 @@ export namespace Prisma {
     phone: 'phone',
     email: 'email',
     openingHours: 'openingHours',
+    timezone: 'timezone',
+    industry: 'industry',
+    defaultBuffer: 'defaultBuffer',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt',
     features: 'features'
@@ -36041,6 +38820,9 @@ export namespace Prisma {
     description: 'description',
     duration: 'duration',
     price: 'price',
+    bufferBefore: 'bufferBefore',
+    bufferAfter: 'bufferAfter',
+    capacity: 'capacity',
     image: 'image',
     categoryId: 'categoryId',
     createdAt: 'createdAt',
@@ -36264,6 +39046,7 @@ export namespace Prisma {
     employeeId: 'employeeId',
     salonId: 'salonId',
     isPrimary: 'isPrimary',
+    scheduleMode: 'scheduleMode',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt',
     workingHours: 'workingHours'
@@ -36390,6 +39173,37 @@ export namespace Prisma {
   export type InventoryTransactionScalarFieldEnum = (typeof InventoryTransactionScalarFieldEnum)[keyof typeof InventoryTransactionScalarFieldEnum]
 
 
+  export const EmployeeScheduleScalarFieldEnum: {
+    id: 'id',
+    employeeId: 'employeeId',
+    salonId: 'salonId',
+    dayOfWeek: 'dayOfWeek',
+    startTime: 'startTime',
+    endTime: 'endTime',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type EmployeeScheduleScalarFieldEnum = (typeof EmployeeScheduleScalarFieldEnum)[keyof typeof EmployeeScheduleScalarFieldEnum]
+
+
+  export const EmployeeExceptionScalarFieldEnum: {
+    id: 'id',
+    employeeId: 'employeeId',
+    salonId: 'salonId',
+    date: 'date',
+    endDate: 'endDate',
+    type: 'type',
+    reason: 'reason',
+    startTime: 'startTime',
+    endTime: 'endTime',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type EmployeeExceptionScalarFieldEnum = (typeof EmployeeExceptionScalarFieldEnum)[keyof typeof EmployeeExceptionScalarFieldEnum]
+
+
   export const SortOrder: {
     asc: 'asc',
     desc: 'desc'
@@ -36514,6 +39328,20 @@ export namespace Prisma {
 
 
   /**
+   * Reference to a field of type 'Industry'
+   */
+  export type EnumIndustryFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Industry'>
+    
+
+
+  /**
+   * Reference to a field of type 'Industry[]'
+   */
+  export type ListEnumIndustryFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Industry[]'>
+    
+
+
+  /**
    * Reference to a field of type 'Int'
    */
   export type IntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int'>
@@ -36573,6 +39401,20 @@ export namespace Prisma {
    * Reference to a field of type 'DiscountType[]'
    */
   export type ListEnumDiscountTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DiscountType[]'>
+    
+
+
+  /**
+   * Reference to a field of type 'ScheduleMode'
+   */
+  export type EnumScheduleModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ScheduleMode'>
+    
+
+
+  /**
+   * Reference to a field of type 'ScheduleMode[]'
+   */
+  export type ListEnumScheduleModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ScheduleMode[]'>
     
 
 
@@ -36715,6 +39557,9 @@ export namespace Prisma {
     phone?: StringFilter<"Salon"> | string
     email?: StringNullableFilter<"Salon"> | string | null
     openingHours?: JsonNullableFilter<"Salon">
+    timezone?: StringFilter<"Salon"> | string
+    industry?: EnumIndustryFilter<"Salon"> | $Enums.Industry
+    defaultBuffer?: IntFilter<"Salon"> | number
     createdAt?: DateTimeFilter<"Salon"> | Date | string
     updatedAt?: DateTimeFilter<"Salon"> | Date | string
     features?: StringNullableListFilter<"Salon">
@@ -36723,6 +39568,8 @@ export namespace Prisma {
     salonServices?: SalonServiceListRelationFilter
     inventoryItems?: InventoryItemListRelationFilter
     inventoryTransactions?: InventoryTransactionListRelationFilter
+    employeeSchedules?: EmployeeScheduleListRelationFilter
+    employeeExceptions?: EmployeeExceptionListRelationFilter
   }
 
   export type SalonOrderByWithRelationInput = {
@@ -36734,6 +39581,9 @@ export namespace Prisma {
     phone?: SortOrder
     email?: SortOrderInput | SortOrder
     openingHours?: SortOrderInput | SortOrder
+    timezone?: SortOrder
+    industry?: SortOrder
+    defaultBuffer?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     features?: SortOrder
@@ -36742,6 +39592,8 @@ export namespace Prisma {
     salonServices?: SalonServiceOrderByRelationAggregateInput
     inventoryItems?: InventoryItemOrderByRelationAggregateInput
     inventoryTransactions?: InventoryTransactionOrderByRelationAggregateInput
+    employeeSchedules?: EmployeeScheduleOrderByRelationAggregateInput
+    employeeExceptions?: EmployeeExceptionOrderByRelationAggregateInput
   }
 
   export type SalonWhereUniqueInput = Prisma.AtLeast<{
@@ -36756,6 +39608,9 @@ export namespace Prisma {
     phone?: StringFilter<"Salon"> | string
     email?: StringNullableFilter<"Salon"> | string | null
     openingHours?: JsonNullableFilter<"Salon">
+    timezone?: StringFilter<"Salon"> | string
+    industry?: EnumIndustryFilter<"Salon"> | $Enums.Industry
+    defaultBuffer?: IntFilter<"Salon"> | number
     createdAt?: DateTimeFilter<"Salon"> | Date | string
     updatedAt?: DateTimeFilter<"Salon"> | Date | string
     features?: StringNullableListFilter<"Salon">
@@ -36764,6 +39619,8 @@ export namespace Prisma {
     salonServices?: SalonServiceListRelationFilter
     inventoryItems?: InventoryItemListRelationFilter
     inventoryTransactions?: InventoryTransactionListRelationFilter
+    employeeSchedules?: EmployeeScheduleListRelationFilter
+    employeeExceptions?: EmployeeExceptionListRelationFilter
   }, "id">
 
   export type SalonOrderByWithAggregationInput = {
@@ -36775,12 +39632,17 @@ export namespace Prisma {
     phone?: SortOrder
     email?: SortOrderInput | SortOrder
     openingHours?: SortOrderInput | SortOrder
+    timezone?: SortOrder
+    industry?: SortOrder
+    defaultBuffer?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     features?: SortOrder
     _count?: SalonCountOrderByAggregateInput
+    _avg?: SalonAvgOrderByAggregateInput
     _max?: SalonMaxOrderByAggregateInput
     _min?: SalonMinOrderByAggregateInput
+    _sum?: SalonSumOrderByAggregateInput
   }
 
   export type SalonScalarWhereWithAggregatesInput = {
@@ -36795,6 +39657,9 @@ export namespace Prisma {
     phone?: StringWithAggregatesFilter<"Salon"> | string
     email?: StringNullableWithAggregatesFilter<"Salon"> | string | null
     openingHours?: JsonNullableWithAggregatesFilter<"Salon">
+    timezone?: StringWithAggregatesFilter<"Salon"> | string
+    industry?: EnumIndustryWithAggregatesFilter<"Salon"> | $Enums.Industry
+    defaultBuffer?: IntWithAggregatesFilter<"Salon"> | number
     createdAt?: DateTimeWithAggregatesFilter<"Salon"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"Salon"> | Date | string
     features?: StringNullableListFilter<"Salon">
@@ -36823,6 +39688,8 @@ export namespace Prisma {
     employeeSalons?: EmployeeSalonListRelationFilter
     employeeServices?: EmployeeServiceListRelationFilter
     employeeKPIs?: EmployeeKPIListRelationFilter
+    schedules?: EmployeeScheduleListRelationFilter
+    exceptions?: EmployeeExceptionListRelationFilter
   }
 
   export type EmployeeOrderByWithRelationInput = {
@@ -36845,6 +39712,8 @@ export namespace Prisma {
     employeeSalons?: EmployeeSalonOrderByRelationAggregateInput
     employeeServices?: EmployeeServiceOrderByRelationAggregateInput
     employeeKPIs?: EmployeeKPIOrderByRelationAggregateInput
+    schedules?: EmployeeScheduleOrderByRelationAggregateInput
+    exceptions?: EmployeeExceptionOrderByRelationAggregateInput
   }
 
   export type EmployeeWhereUniqueInput = Prisma.AtLeast<{
@@ -36870,6 +39739,8 @@ export namespace Prisma {
     employeeSalons?: EmployeeSalonListRelationFilter
     employeeServices?: EmployeeServiceListRelationFilter
     employeeKPIs?: EmployeeKPIListRelationFilter
+    schedules?: EmployeeScheduleListRelationFilter
+    exceptions?: EmployeeExceptionListRelationFilter
   }, "id" | "userId">
 
   export type EmployeeOrderByWithAggregationInput = {
@@ -36976,6 +39847,9 @@ export namespace Prisma {
     description?: StringNullableFilter<"Service"> | string | null
     duration?: IntFilter<"Service"> | number
     price?: FloatFilter<"Service"> | number
+    bufferBefore?: IntFilter<"Service"> | number
+    bufferAfter?: IntFilter<"Service"> | number
+    capacity?: IntFilter<"Service"> | number
     image?: StringNullableFilter<"Service"> | string | null
     categoryId?: StringNullableFilter<"Service"> | string | null
     createdAt?: DateTimeFilter<"Service"> | Date | string
@@ -36991,6 +39865,9 @@ export namespace Prisma {
     description?: SortOrderInput | SortOrder
     duration?: SortOrder
     price?: SortOrder
+    bufferBefore?: SortOrder
+    bufferAfter?: SortOrder
+    capacity?: SortOrder
     image?: SortOrderInput | SortOrder
     categoryId?: SortOrderInput | SortOrder
     createdAt?: SortOrder
@@ -37009,6 +39886,9 @@ export namespace Prisma {
     description?: StringNullableFilter<"Service"> | string | null
     duration?: IntFilter<"Service"> | number
     price?: FloatFilter<"Service"> | number
+    bufferBefore?: IntFilter<"Service"> | number
+    bufferAfter?: IntFilter<"Service"> | number
+    capacity?: IntFilter<"Service"> | number
     image?: StringNullableFilter<"Service"> | string | null
     categoryId?: StringNullableFilter<"Service"> | string | null
     createdAt?: DateTimeFilter<"Service"> | Date | string
@@ -37024,6 +39904,9 @@ export namespace Prisma {
     description?: SortOrderInput | SortOrder
     duration?: SortOrder
     price?: SortOrder
+    bufferBefore?: SortOrder
+    bufferAfter?: SortOrder
+    capacity?: SortOrder
     image?: SortOrderInput | SortOrder
     categoryId?: SortOrderInput | SortOrder
     createdAt?: SortOrder
@@ -37044,6 +39927,9 @@ export namespace Prisma {
     description?: StringNullableWithAggregatesFilter<"Service"> | string | null
     duration?: IntWithAggregatesFilter<"Service"> | number
     price?: FloatWithAggregatesFilter<"Service"> | number
+    bufferBefore?: IntWithAggregatesFilter<"Service"> | number
+    bufferAfter?: IntWithAggregatesFilter<"Service"> | number
+    capacity?: IntWithAggregatesFilter<"Service"> | number
     image?: StringNullableWithAggregatesFilter<"Service"> | string | null
     categoryId?: StringNullableWithAggregatesFilter<"Service"> | string | null
     createdAt?: DateTimeWithAggregatesFilter<"Service"> | Date | string
@@ -38137,6 +41023,7 @@ export namespace Prisma {
     employeeId?: StringFilter<"EmployeeSalon"> | string
     salonId?: StringFilter<"EmployeeSalon"> | string
     isPrimary?: BoolFilter<"EmployeeSalon"> | boolean
+    scheduleMode?: EnumScheduleModeFilter<"EmployeeSalon"> | $Enums.ScheduleMode
     createdAt?: DateTimeFilter<"EmployeeSalon"> | Date | string
     updatedAt?: DateTimeFilter<"EmployeeSalon"> | Date | string
     workingHours?: JsonNullableFilter<"EmployeeSalon">
@@ -38149,6 +41036,7 @@ export namespace Prisma {
     employeeId?: SortOrder
     salonId?: SortOrder
     isPrimary?: SortOrder
+    scheduleMode?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     workingHours?: SortOrderInput | SortOrder
@@ -38165,6 +41053,7 @@ export namespace Prisma {
     employeeId?: StringFilter<"EmployeeSalon"> | string
     salonId?: StringFilter<"EmployeeSalon"> | string
     isPrimary?: BoolFilter<"EmployeeSalon"> | boolean
+    scheduleMode?: EnumScheduleModeFilter<"EmployeeSalon"> | $Enums.ScheduleMode
     createdAt?: DateTimeFilter<"EmployeeSalon"> | Date | string
     updatedAt?: DateTimeFilter<"EmployeeSalon"> | Date | string
     workingHours?: JsonNullableFilter<"EmployeeSalon">
@@ -38177,6 +41066,7 @@ export namespace Prisma {
     employeeId?: SortOrder
     salonId?: SortOrder
     isPrimary?: SortOrder
+    scheduleMode?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     workingHours?: SortOrderInput | SortOrder
@@ -38193,6 +41083,7 @@ export namespace Prisma {
     employeeId?: StringWithAggregatesFilter<"EmployeeSalon"> | string
     salonId?: StringWithAggregatesFilter<"EmployeeSalon"> | string
     isPrimary?: BoolWithAggregatesFilter<"EmployeeSalon"> | boolean
+    scheduleMode?: EnumScheduleModeWithAggregatesFilter<"EmployeeSalon"> | $Enums.ScheduleMode
     createdAt?: DateTimeWithAggregatesFilter<"EmployeeSalon"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"EmployeeSalon"> | Date | string
     workingHours?: JsonNullableWithAggregatesFilter<"EmployeeSalon">
@@ -38819,6 +41710,170 @@ export namespace Prisma {
     date?: DateTimeWithAggregatesFilter<"InventoryTransaction"> | Date | string
   }
 
+  export type EmployeeScheduleWhereInput = {
+    AND?: EmployeeScheduleWhereInput | EmployeeScheduleWhereInput[]
+    OR?: EmployeeScheduleWhereInput[]
+    NOT?: EmployeeScheduleWhereInput | EmployeeScheduleWhereInput[]
+    id?: StringFilter<"EmployeeSchedule"> | string
+    employeeId?: StringFilter<"EmployeeSchedule"> | string
+    salonId?: StringFilter<"EmployeeSchedule"> | string
+    dayOfWeek?: IntFilter<"EmployeeSchedule"> | number
+    startTime?: StringFilter<"EmployeeSchedule"> | string
+    endTime?: StringFilter<"EmployeeSchedule"> | string
+    createdAt?: DateTimeFilter<"EmployeeSchedule"> | Date | string
+    updatedAt?: DateTimeFilter<"EmployeeSchedule"> | Date | string
+    employee?: XOR<EmployeeScalarRelationFilter, EmployeeWhereInput>
+    salon?: XOR<SalonScalarRelationFilter, SalonWhereInput>
+  }
+
+  export type EmployeeScheduleOrderByWithRelationInput = {
+    id?: SortOrder
+    employeeId?: SortOrder
+    salonId?: SortOrder
+    dayOfWeek?: SortOrder
+    startTime?: SortOrder
+    endTime?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    employee?: EmployeeOrderByWithRelationInput
+    salon?: SalonOrderByWithRelationInput
+  }
+
+  export type EmployeeScheduleWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    employeeId_salonId_dayOfWeek?: EmployeeScheduleEmployeeIdSalonIdDayOfWeekCompoundUniqueInput
+    AND?: EmployeeScheduleWhereInput | EmployeeScheduleWhereInput[]
+    OR?: EmployeeScheduleWhereInput[]
+    NOT?: EmployeeScheduleWhereInput | EmployeeScheduleWhereInput[]
+    employeeId?: StringFilter<"EmployeeSchedule"> | string
+    salonId?: StringFilter<"EmployeeSchedule"> | string
+    dayOfWeek?: IntFilter<"EmployeeSchedule"> | number
+    startTime?: StringFilter<"EmployeeSchedule"> | string
+    endTime?: StringFilter<"EmployeeSchedule"> | string
+    createdAt?: DateTimeFilter<"EmployeeSchedule"> | Date | string
+    updatedAt?: DateTimeFilter<"EmployeeSchedule"> | Date | string
+    employee?: XOR<EmployeeScalarRelationFilter, EmployeeWhereInput>
+    salon?: XOR<SalonScalarRelationFilter, SalonWhereInput>
+  }, "id" | "employeeId_salonId_dayOfWeek">
+
+  export type EmployeeScheduleOrderByWithAggregationInput = {
+    id?: SortOrder
+    employeeId?: SortOrder
+    salonId?: SortOrder
+    dayOfWeek?: SortOrder
+    startTime?: SortOrder
+    endTime?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: EmployeeScheduleCountOrderByAggregateInput
+    _avg?: EmployeeScheduleAvgOrderByAggregateInput
+    _max?: EmployeeScheduleMaxOrderByAggregateInput
+    _min?: EmployeeScheduleMinOrderByAggregateInput
+    _sum?: EmployeeScheduleSumOrderByAggregateInput
+  }
+
+  export type EmployeeScheduleScalarWhereWithAggregatesInput = {
+    AND?: EmployeeScheduleScalarWhereWithAggregatesInput | EmployeeScheduleScalarWhereWithAggregatesInput[]
+    OR?: EmployeeScheduleScalarWhereWithAggregatesInput[]
+    NOT?: EmployeeScheduleScalarWhereWithAggregatesInput | EmployeeScheduleScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"EmployeeSchedule"> | string
+    employeeId?: StringWithAggregatesFilter<"EmployeeSchedule"> | string
+    salonId?: StringWithAggregatesFilter<"EmployeeSchedule"> | string
+    dayOfWeek?: IntWithAggregatesFilter<"EmployeeSchedule"> | number
+    startTime?: StringWithAggregatesFilter<"EmployeeSchedule"> | string
+    endTime?: StringWithAggregatesFilter<"EmployeeSchedule"> | string
+    createdAt?: DateTimeWithAggregatesFilter<"EmployeeSchedule"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"EmployeeSchedule"> | Date | string
+  }
+
+  export type EmployeeExceptionWhereInput = {
+    AND?: EmployeeExceptionWhereInput | EmployeeExceptionWhereInput[]
+    OR?: EmployeeExceptionWhereInput[]
+    NOT?: EmployeeExceptionWhereInput | EmployeeExceptionWhereInput[]
+    id?: StringFilter<"EmployeeException"> | string
+    employeeId?: StringFilter<"EmployeeException"> | string
+    salonId?: StringFilter<"EmployeeException"> | string
+    date?: DateTimeFilter<"EmployeeException"> | Date | string
+    endDate?: DateTimeNullableFilter<"EmployeeException"> | Date | string | null
+    type?: StringFilter<"EmployeeException"> | string
+    reason?: StringNullableFilter<"EmployeeException"> | string | null
+    startTime?: StringNullableFilter<"EmployeeException"> | string | null
+    endTime?: StringNullableFilter<"EmployeeException"> | string | null
+    createdAt?: DateTimeFilter<"EmployeeException"> | Date | string
+    updatedAt?: DateTimeFilter<"EmployeeException"> | Date | string
+    employee?: XOR<EmployeeScalarRelationFilter, EmployeeWhereInput>
+    salon?: XOR<SalonScalarRelationFilter, SalonWhereInput>
+  }
+
+  export type EmployeeExceptionOrderByWithRelationInput = {
+    id?: SortOrder
+    employeeId?: SortOrder
+    salonId?: SortOrder
+    date?: SortOrder
+    endDate?: SortOrderInput | SortOrder
+    type?: SortOrder
+    reason?: SortOrderInput | SortOrder
+    startTime?: SortOrderInput | SortOrder
+    endTime?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    employee?: EmployeeOrderByWithRelationInput
+    salon?: SalonOrderByWithRelationInput
+  }
+
+  export type EmployeeExceptionWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: EmployeeExceptionWhereInput | EmployeeExceptionWhereInput[]
+    OR?: EmployeeExceptionWhereInput[]
+    NOT?: EmployeeExceptionWhereInput | EmployeeExceptionWhereInput[]
+    employeeId?: StringFilter<"EmployeeException"> | string
+    salonId?: StringFilter<"EmployeeException"> | string
+    date?: DateTimeFilter<"EmployeeException"> | Date | string
+    endDate?: DateTimeNullableFilter<"EmployeeException"> | Date | string | null
+    type?: StringFilter<"EmployeeException"> | string
+    reason?: StringNullableFilter<"EmployeeException"> | string | null
+    startTime?: StringNullableFilter<"EmployeeException"> | string | null
+    endTime?: StringNullableFilter<"EmployeeException"> | string | null
+    createdAt?: DateTimeFilter<"EmployeeException"> | Date | string
+    updatedAt?: DateTimeFilter<"EmployeeException"> | Date | string
+    employee?: XOR<EmployeeScalarRelationFilter, EmployeeWhereInput>
+    salon?: XOR<SalonScalarRelationFilter, SalonWhereInput>
+  }, "id">
+
+  export type EmployeeExceptionOrderByWithAggregationInput = {
+    id?: SortOrder
+    employeeId?: SortOrder
+    salonId?: SortOrder
+    date?: SortOrder
+    endDate?: SortOrderInput | SortOrder
+    type?: SortOrder
+    reason?: SortOrderInput | SortOrder
+    startTime?: SortOrderInput | SortOrder
+    endTime?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: EmployeeExceptionCountOrderByAggregateInput
+    _max?: EmployeeExceptionMaxOrderByAggregateInput
+    _min?: EmployeeExceptionMinOrderByAggregateInput
+  }
+
+  export type EmployeeExceptionScalarWhereWithAggregatesInput = {
+    AND?: EmployeeExceptionScalarWhereWithAggregatesInput | EmployeeExceptionScalarWhereWithAggregatesInput[]
+    OR?: EmployeeExceptionScalarWhereWithAggregatesInput[]
+    NOT?: EmployeeExceptionScalarWhereWithAggregatesInput | EmployeeExceptionScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"EmployeeException"> | string
+    employeeId?: StringWithAggregatesFilter<"EmployeeException"> | string
+    salonId?: StringWithAggregatesFilter<"EmployeeException"> | string
+    date?: DateTimeWithAggregatesFilter<"EmployeeException"> | Date | string
+    endDate?: DateTimeNullableWithAggregatesFilter<"EmployeeException"> | Date | string | null
+    type?: StringWithAggregatesFilter<"EmployeeException"> | string
+    reason?: StringNullableWithAggregatesFilter<"EmployeeException"> | string | null
+    startTime?: StringNullableWithAggregatesFilter<"EmployeeException"> | string | null
+    endTime?: StringNullableWithAggregatesFilter<"EmployeeException"> | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"EmployeeException"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"EmployeeException"> | Date | string
+  }
+
   export type UserCreateInput = {
     id?: string
     name?: string | null
@@ -38961,6 +42016,9 @@ export namespace Prisma {
     phone: string
     email?: string | null
     openingHours?: NullableJsonNullValueInput | InputJsonValue
+    timezone?: string
+    industry?: $Enums.Industry
+    defaultBuffer?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     features?: SalonCreatefeaturesInput | string[]
@@ -38969,6 +42027,8 @@ export namespace Prisma {
     salonServices?: SalonServiceCreateNestedManyWithoutSalonInput
     inventoryItems?: InventoryItemCreateNestedManyWithoutSalonInput
     inventoryTransactions?: InventoryTransactionCreateNestedManyWithoutSalonInput
+    employeeSchedules?: EmployeeScheduleCreateNestedManyWithoutSalonInput
+    employeeExceptions?: EmployeeExceptionCreateNestedManyWithoutSalonInput
   }
 
   export type SalonUncheckedCreateInput = {
@@ -38980,6 +42040,9 @@ export namespace Prisma {
     phone: string
     email?: string | null
     openingHours?: NullableJsonNullValueInput | InputJsonValue
+    timezone?: string
+    industry?: $Enums.Industry
+    defaultBuffer?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     features?: SalonCreatefeaturesInput | string[]
@@ -38988,6 +42051,8 @@ export namespace Prisma {
     salonServices?: SalonServiceUncheckedCreateNestedManyWithoutSalonInput
     inventoryItems?: InventoryItemUncheckedCreateNestedManyWithoutSalonInput
     inventoryTransactions?: InventoryTransactionUncheckedCreateNestedManyWithoutSalonInput
+    employeeSchedules?: EmployeeScheduleUncheckedCreateNestedManyWithoutSalonInput
+    employeeExceptions?: EmployeeExceptionUncheckedCreateNestedManyWithoutSalonInput
   }
 
   export type SalonUpdateInput = {
@@ -38999,6 +42064,9 @@ export namespace Prisma {
     phone?: StringFieldUpdateOperationsInput | string
     email?: NullableStringFieldUpdateOperationsInput | string | null
     openingHours?: NullableJsonNullValueInput | InputJsonValue
+    timezone?: StringFieldUpdateOperationsInput | string
+    industry?: EnumIndustryFieldUpdateOperationsInput | $Enums.Industry
+    defaultBuffer?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     features?: SalonUpdatefeaturesInput | string[]
@@ -39007,6 +42075,8 @@ export namespace Prisma {
     salonServices?: SalonServiceUpdateManyWithoutSalonNestedInput
     inventoryItems?: InventoryItemUpdateManyWithoutSalonNestedInput
     inventoryTransactions?: InventoryTransactionUpdateManyWithoutSalonNestedInput
+    employeeSchedules?: EmployeeScheduleUpdateManyWithoutSalonNestedInput
+    employeeExceptions?: EmployeeExceptionUpdateManyWithoutSalonNestedInput
   }
 
   export type SalonUncheckedUpdateInput = {
@@ -39018,6 +42088,9 @@ export namespace Prisma {
     phone?: StringFieldUpdateOperationsInput | string
     email?: NullableStringFieldUpdateOperationsInput | string | null
     openingHours?: NullableJsonNullValueInput | InputJsonValue
+    timezone?: StringFieldUpdateOperationsInput | string
+    industry?: EnumIndustryFieldUpdateOperationsInput | $Enums.Industry
+    defaultBuffer?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     features?: SalonUpdatefeaturesInput | string[]
@@ -39026,6 +42099,8 @@ export namespace Prisma {
     salonServices?: SalonServiceUncheckedUpdateManyWithoutSalonNestedInput
     inventoryItems?: InventoryItemUncheckedUpdateManyWithoutSalonNestedInput
     inventoryTransactions?: InventoryTransactionUncheckedUpdateManyWithoutSalonNestedInput
+    employeeSchedules?: EmployeeScheduleUncheckedUpdateManyWithoutSalonNestedInput
+    employeeExceptions?: EmployeeExceptionUncheckedUpdateManyWithoutSalonNestedInput
   }
 
   export type SalonCreateManyInput = {
@@ -39037,6 +42112,9 @@ export namespace Prisma {
     phone: string
     email?: string | null
     openingHours?: NullableJsonNullValueInput | InputJsonValue
+    timezone?: string
+    industry?: $Enums.Industry
+    defaultBuffer?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     features?: SalonCreatefeaturesInput | string[]
@@ -39051,6 +42129,9 @@ export namespace Prisma {
     phone?: StringFieldUpdateOperationsInput | string
     email?: NullableStringFieldUpdateOperationsInput | string | null
     openingHours?: NullableJsonNullValueInput | InputJsonValue
+    timezone?: StringFieldUpdateOperationsInput | string
+    industry?: EnumIndustryFieldUpdateOperationsInput | $Enums.Industry
+    defaultBuffer?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     features?: SalonUpdatefeaturesInput | string[]
@@ -39065,6 +42146,9 @@ export namespace Prisma {
     phone?: StringFieldUpdateOperationsInput | string
     email?: NullableStringFieldUpdateOperationsInput | string | null
     openingHours?: NullableJsonNullValueInput | InputJsonValue
+    timezone?: StringFieldUpdateOperationsInput | string
+    industry?: EnumIndustryFieldUpdateOperationsInput | $Enums.Industry
+    defaultBuffer?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     features?: SalonUpdatefeaturesInput | string[]
@@ -39089,6 +42173,8 @@ export namespace Prisma {
     employeeSalons?: EmployeeSalonCreateNestedManyWithoutEmployeeInput
     employeeServices?: EmployeeServiceCreateNestedManyWithoutEmployeeInput
     employeeKPIs?: EmployeeKPICreateNestedManyWithoutEmployeeInput
+    schedules?: EmployeeScheduleCreateNestedManyWithoutEmployeeInput
+    exceptions?: EmployeeExceptionCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateInput = {
@@ -39110,6 +42196,8 @@ export namespace Prisma {
     employeeSalons?: EmployeeSalonUncheckedCreateNestedManyWithoutEmployeeInput
     employeeServices?: EmployeeServiceUncheckedCreateNestedManyWithoutEmployeeInput
     employeeKPIs?: EmployeeKPIUncheckedCreateNestedManyWithoutEmployeeInput
+    schedules?: EmployeeScheduleUncheckedCreateNestedManyWithoutEmployeeInput
+    exceptions?: EmployeeExceptionUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUpdateInput = {
@@ -39131,6 +42219,8 @@ export namespace Prisma {
     employeeSalons?: EmployeeSalonUpdateManyWithoutEmployeeNestedInput
     employeeServices?: EmployeeServiceUpdateManyWithoutEmployeeNestedInput
     employeeKPIs?: EmployeeKPIUpdateManyWithoutEmployeeNestedInput
+    schedules?: EmployeeScheduleUpdateManyWithoutEmployeeNestedInput
+    exceptions?: EmployeeExceptionUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateInput = {
@@ -39152,6 +42242,8 @@ export namespace Prisma {
     employeeSalons?: EmployeeSalonUncheckedUpdateManyWithoutEmployeeNestedInput
     employeeServices?: EmployeeServiceUncheckedUpdateManyWithoutEmployeeNestedInput
     employeeKPIs?: EmployeeKPIUncheckedUpdateManyWithoutEmployeeNestedInput
+    schedules?: EmployeeScheduleUncheckedUpdateManyWithoutEmployeeNestedInput
+    exceptions?: EmployeeExceptionUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeCreateManyInput = {
@@ -39267,6 +42359,9 @@ export namespace Prisma {
     description?: string | null
     duration: number
     price: number
+    bufferBefore?: number
+    bufferAfter?: number
+    capacity?: number
     image?: string | null
     categoryId?: string | null
     createdAt?: Date | string
@@ -39282,6 +42377,9 @@ export namespace Prisma {
     description?: string | null
     duration: number
     price: number
+    bufferBefore?: number
+    bufferAfter?: number
+    capacity?: number
     image?: string | null
     categoryId?: string | null
     createdAt?: Date | string
@@ -39297,6 +42395,9 @@ export namespace Prisma {
     description?: NullableStringFieldUpdateOperationsInput | string | null
     duration?: IntFieldUpdateOperationsInput | number
     price?: FloatFieldUpdateOperationsInput | number
+    bufferBefore?: IntFieldUpdateOperationsInput | number
+    bufferAfter?: IntFieldUpdateOperationsInput | number
+    capacity?: IntFieldUpdateOperationsInput | number
     image?: NullableStringFieldUpdateOperationsInput | string | null
     categoryId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -39312,6 +42413,9 @@ export namespace Prisma {
     description?: NullableStringFieldUpdateOperationsInput | string | null
     duration?: IntFieldUpdateOperationsInput | number
     price?: FloatFieldUpdateOperationsInput | number
+    bufferBefore?: IntFieldUpdateOperationsInput | number
+    bufferAfter?: IntFieldUpdateOperationsInput | number
+    capacity?: IntFieldUpdateOperationsInput | number
     image?: NullableStringFieldUpdateOperationsInput | string | null
     categoryId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -39327,6 +42431,9 @@ export namespace Prisma {
     description?: string | null
     duration: number
     price: number
+    bufferBefore?: number
+    bufferAfter?: number
+    capacity?: number
     image?: string | null
     categoryId?: string | null
     createdAt?: Date | string
@@ -39339,6 +42446,9 @@ export namespace Prisma {
     description?: NullableStringFieldUpdateOperationsInput | string | null
     duration?: IntFieldUpdateOperationsInput | number
     price?: FloatFieldUpdateOperationsInput | number
+    bufferBefore?: IntFieldUpdateOperationsInput | number
+    bufferAfter?: IntFieldUpdateOperationsInput | number
+    capacity?: IntFieldUpdateOperationsInput | number
     image?: NullableStringFieldUpdateOperationsInput | string | null
     categoryId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -39351,6 +42461,9 @@ export namespace Prisma {
     description?: NullableStringFieldUpdateOperationsInput | string | null
     duration?: IntFieldUpdateOperationsInput | number
     price?: FloatFieldUpdateOperationsInput | number
+    bufferBefore?: IntFieldUpdateOperationsInput | number
+    bufferAfter?: IntFieldUpdateOperationsInput | number
+    capacity?: IntFieldUpdateOperationsInput | number
     image?: NullableStringFieldUpdateOperationsInput | string | null
     categoryId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -40525,6 +43638,7 @@ export namespace Prisma {
   export type EmployeeSalonCreateInput = {
     id?: string
     isPrimary?: boolean
+    scheduleMode?: $Enums.ScheduleMode
     createdAt?: Date | string
     updatedAt?: Date | string
     workingHours?: NullableJsonNullValueInput | InputJsonValue
@@ -40537,6 +43651,7 @@ export namespace Prisma {
     employeeId: string
     salonId: string
     isPrimary?: boolean
+    scheduleMode?: $Enums.ScheduleMode
     createdAt?: Date | string
     updatedAt?: Date | string
     workingHours?: NullableJsonNullValueInput | InputJsonValue
@@ -40545,6 +43660,7 @@ export namespace Prisma {
   export type EmployeeSalonUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
     isPrimary?: BoolFieldUpdateOperationsInput | boolean
+    scheduleMode?: EnumScheduleModeFieldUpdateOperationsInput | $Enums.ScheduleMode
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     workingHours?: NullableJsonNullValueInput | InputJsonValue
@@ -40557,6 +43673,7 @@ export namespace Prisma {
     employeeId?: StringFieldUpdateOperationsInput | string
     salonId?: StringFieldUpdateOperationsInput | string
     isPrimary?: BoolFieldUpdateOperationsInput | boolean
+    scheduleMode?: EnumScheduleModeFieldUpdateOperationsInput | $Enums.ScheduleMode
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     workingHours?: NullableJsonNullValueInput | InputJsonValue
@@ -40567,6 +43684,7 @@ export namespace Prisma {
     employeeId: string
     salonId: string
     isPrimary?: boolean
+    scheduleMode?: $Enums.ScheduleMode
     createdAt?: Date | string
     updatedAt?: Date | string
     workingHours?: NullableJsonNullValueInput | InputJsonValue
@@ -40575,6 +43693,7 @@ export namespace Prisma {
   export type EmployeeSalonUpdateManyMutationInput = {
     id?: StringFieldUpdateOperationsInput | string
     isPrimary?: BoolFieldUpdateOperationsInput | boolean
+    scheduleMode?: EnumScheduleModeFieldUpdateOperationsInput | $Enums.ScheduleMode
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     workingHours?: NullableJsonNullValueInput | InputJsonValue
@@ -40585,6 +43704,7 @@ export namespace Prisma {
     employeeId?: StringFieldUpdateOperationsInput | string
     salonId?: StringFieldUpdateOperationsInput | string
     isPrimary?: BoolFieldUpdateOperationsInput | boolean
+    scheduleMode?: EnumScheduleModeFieldUpdateOperationsInput | $Enums.ScheduleMode
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     workingHours?: NullableJsonNullValueInput | InputJsonValue
@@ -41255,6 +44375,177 @@ export namespace Prisma {
     date?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type EmployeeScheduleCreateInput = {
+    id?: string
+    dayOfWeek: number
+    startTime: string
+    endTime: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    employee: EmployeeCreateNestedOneWithoutSchedulesInput
+    salon: SalonCreateNestedOneWithoutEmployeeSchedulesInput
+  }
+
+  export type EmployeeScheduleUncheckedCreateInput = {
+    id?: string
+    employeeId: string
+    salonId: string
+    dayOfWeek: number
+    startTime: string
+    endTime: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type EmployeeScheduleUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    dayOfWeek?: IntFieldUpdateOperationsInput | number
+    startTime?: StringFieldUpdateOperationsInput | string
+    endTime?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    employee?: EmployeeUpdateOneRequiredWithoutSchedulesNestedInput
+    salon?: SalonUpdateOneRequiredWithoutEmployeeSchedulesNestedInput
+  }
+
+  export type EmployeeScheduleUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    employeeId?: StringFieldUpdateOperationsInput | string
+    salonId?: StringFieldUpdateOperationsInput | string
+    dayOfWeek?: IntFieldUpdateOperationsInput | number
+    startTime?: StringFieldUpdateOperationsInput | string
+    endTime?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type EmployeeScheduleCreateManyInput = {
+    id?: string
+    employeeId: string
+    salonId: string
+    dayOfWeek: number
+    startTime: string
+    endTime: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type EmployeeScheduleUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    dayOfWeek?: IntFieldUpdateOperationsInput | number
+    startTime?: StringFieldUpdateOperationsInput | string
+    endTime?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type EmployeeScheduleUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    employeeId?: StringFieldUpdateOperationsInput | string
+    salonId?: StringFieldUpdateOperationsInput | string
+    dayOfWeek?: IntFieldUpdateOperationsInput | number
+    startTime?: StringFieldUpdateOperationsInput | string
+    endTime?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type EmployeeExceptionCreateInput = {
+    id?: string
+    date: Date | string
+    endDate?: Date | string | null
+    type: string
+    reason?: string | null
+    startTime?: string | null
+    endTime?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    employee: EmployeeCreateNestedOneWithoutExceptionsInput
+    salon: SalonCreateNestedOneWithoutEmployeeExceptionsInput
+  }
+
+  export type EmployeeExceptionUncheckedCreateInput = {
+    id?: string
+    employeeId: string
+    salonId: string
+    date: Date | string
+    endDate?: Date | string | null
+    type: string
+    reason?: string | null
+    startTime?: string | null
+    endTime?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type EmployeeExceptionUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
+    endDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    type?: StringFieldUpdateOperationsInput | string
+    reason?: NullableStringFieldUpdateOperationsInput | string | null
+    startTime?: NullableStringFieldUpdateOperationsInput | string | null
+    endTime?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    employee?: EmployeeUpdateOneRequiredWithoutExceptionsNestedInput
+    salon?: SalonUpdateOneRequiredWithoutEmployeeExceptionsNestedInput
+  }
+
+  export type EmployeeExceptionUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    employeeId?: StringFieldUpdateOperationsInput | string
+    salonId?: StringFieldUpdateOperationsInput | string
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
+    endDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    type?: StringFieldUpdateOperationsInput | string
+    reason?: NullableStringFieldUpdateOperationsInput | string | null
+    startTime?: NullableStringFieldUpdateOperationsInput | string | null
+    endTime?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type EmployeeExceptionCreateManyInput = {
+    id?: string
+    employeeId: string
+    salonId: string
+    date: Date | string
+    endDate?: Date | string | null
+    type: string
+    reason?: string | null
+    startTime?: string | null
+    endTime?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type EmployeeExceptionUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
+    endDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    type?: StringFieldUpdateOperationsInput | string
+    reason?: NullableStringFieldUpdateOperationsInput | string | null
+    startTime?: NullableStringFieldUpdateOperationsInput | string | null
+    endTime?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type EmployeeExceptionUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    employeeId?: StringFieldUpdateOperationsInput | string
+    salonId?: StringFieldUpdateOperationsInput | string
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
+    endDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    type?: StringFieldUpdateOperationsInput | string
+    reason?: NullableStringFieldUpdateOperationsInput | string | null
+    startTime?: NullableStringFieldUpdateOperationsInput | string | null
+    endTime?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type StringFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[] | ListStringFieldRefInput<$PrismaModel>
@@ -41560,6 +44851,24 @@ export namespace Prisma {
     _max?: NestedJsonNullableFilter<$PrismaModel>
   }
 
+  export type EnumIndustryFilter<$PrismaModel = never> = {
+    equals?: $Enums.Industry | EnumIndustryFieldRefInput<$PrismaModel>
+    in?: $Enums.Industry[] | ListEnumIndustryFieldRefInput<$PrismaModel>
+    notIn?: $Enums.Industry[] | ListEnumIndustryFieldRefInput<$PrismaModel>
+    not?: NestedEnumIndustryFilter<$PrismaModel> | $Enums.Industry
+  }
+
+  export type IntFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel>
+    in?: number[] | ListIntFieldRefInput<$PrismaModel>
+    notIn?: number[] | ListIntFieldRefInput<$PrismaModel>
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntFilter<$PrismaModel> | number
+  }
+
   export type StringNullableListFilter<$PrismaModel = never> = {
     equals?: string[] | ListStringFieldRefInput<$PrismaModel> | null
     has?: string | StringFieldRefInput<$PrismaModel> | null
@@ -41592,6 +44901,18 @@ export namespace Prisma {
     none?: InventoryTransactionWhereInput
   }
 
+  export type EmployeeScheduleListRelationFilter = {
+    every?: EmployeeScheduleWhereInput
+    some?: EmployeeScheduleWhereInput
+    none?: EmployeeScheduleWhereInput
+  }
+
+  export type EmployeeExceptionListRelationFilter = {
+    every?: EmployeeExceptionWhereInput
+    some?: EmployeeExceptionWhereInput
+    none?: EmployeeExceptionWhereInput
+  }
+
   export type EmployeeSalonOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
@@ -41608,6 +44929,14 @@ export namespace Prisma {
     _count?: SortOrder
   }
 
+  export type EmployeeScheduleOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type EmployeeExceptionOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
   export type SalonCountOrderByAggregateInput = {
     id?: SortOrder
     name?: SortOrder
@@ -41617,9 +44946,16 @@ export namespace Prisma {
     phone?: SortOrder
     email?: SortOrder
     openingHours?: SortOrder
+    timezone?: SortOrder
+    industry?: SortOrder
+    defaultBuffer?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     features?: SortOrder
+  }
+
+  export type SalonAvgOrderByAggregateInput = {
+    defaultBuffer?: SortOrder
   }
 
   export type SalonMaxOrderByAggregateInput = {
@@ -41630,6 +44966,9 @@ export namespace Prisma {
     image?: SortOrder
     phone?: SortOrder
     email?: SortOrder
+    timezone?: SortOrder
+    industry?: SortOrder
+    defaultBuffer?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -41642,8 +44981,41 @@ export namespace Prisma {
     image?: SortOrder
     phone?: SortOrder
     email?: SortOrder
+    timezone?: SortOrder
+    industry?: SortOrder
+    defaultBuffer?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
+  }
+
+  export type SalonSumOrderByAggregateInput = {
+    defaultBuffer?: SortOrder
+  }
+
+  export type EnumIndustryWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.Industry | EnumIndustryFieldRefInput<$PrismaModel>
+    in?: $Enums.Industry[] | ListEnumIndustryFieldRefInput<$PrismaModel>
+    notIn?: $Enums.Industry[] | ListEnumIndustryFieldRefInput<$PrismaModel>
+    not?: NestedEnumIndustryWithAggregatesFilter<$PrismaModel> | $Enums.Industry
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumIndustryFilter<$PrismaModel>
+    _max?: NestedEnumIndustryFilter<$PrismaModel>
+  }
+
+  export type IntWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel>
+    in?: number[] | ListIntFieldRefInput<$PrismaModel>
+    notIn?: number[] | ListIntFieldRefInput<$PrismaModel>
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntWithAggregatesFilter<$PrismaModel> | number
+    _count?: NestedIntFilter<$PrismaModel>
+    _avg?: NestedFloatFilter<$PrismaModel>
+    _sum?: NestedIntFilter<$PrismaModel>
+    _min?: NestedIntFilter<$PrismaModel>
+    _max?: NestedIntFilter<$PrismaModel>
   }
 
   export type UserNullableScalarRelationFilter = {
@@ -41768,23 +45140,15 @@ export namespace Prisma {
     iconName?: SortOrder
   }
 
-  export type IntFilter<$PrismaModel = never> = {
-    equals?: number | IntFieldRefInput<$PrismaModel>
-    in?: number[] | ListIntFieldRefInput<$PrismaModel>
-    notIn?: number[] | ListIntFieldRefInput<$PrismaModel>
-    lt?: number | IntFieldRefInput<$PrismaModel>
-    lte?: number | IntFieldRefInput<$PrismaModel>
-    gt?: number | IntFieldRefInput<$PrismaModel>
-    gte?: number | IntFieldRefInput<$PrismaModel>
-    not?: NestedIntFilter<$PrismaModel> | number
-  }
-
   export type ServiceCountOrderByAggregateInput = {
     id?: SortOrder
     name?: SortOrder
     description?: SortOrder
     duration?: SortOrder
     price?: SortOrder
+    bufferBefore?: SortOrder
+    bufferAfter?: SortOrder
+    capacity?: SortOrder
     image?: SortOrder
     categoryId?: SortOrder
     createdAt?: SortOrder
@@ -41794,6 +45158,9 @@ export namespace Prisma {
   export type ServiceAvgOrderByAggregateInput = {
     duration?: SortOrder
     price?: SortOrder
+    bufferBefore?: SortOrder
+    bufferAfter?: SortOrder
+    capacity?: SortOrder
   }
 
   export type ServiceMaxOrderByAggregateInput = {
@@ -41802,6 +45169,9 @@ export namespace Prisma {
     description?: SortOrder
     duration?: SortOrder
     price?: SortOrder
+    bufferBefore?: SortOrder
+    bufferAfter?: SortOrder
+    capacity?: SortOrder
     image?: SortOrder
     categoryId?: SortOrder
     createdAt?: SortOrder
@@ -41814,6 +45184,9 @@ export namespace Prisma {
     description?: SortOrder
     duration?: SortOrder
     price?: SortOrder
+    bufferBefore?: SortOrder
+    bufferAfter?: SortOrder
+    capacity?: SortOrder
     image?: SortOrder
     categoryId?: SortOrder
     createdAt?: SortOrder
@@ -41823,22 +45196,9 @@ export namespace Prisma {
   export type ServiceSumOrderByAggregateInput = {
     duration?: SortOrder
     price?: SortOrder
-  }
-
-  export type IntWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: number | IntFieldRefInput<$PrismaModel>
-    in?: number[] | ListIntFieldRefInput<$PrismaModel>
-    notIn?: number[] | ListIntFieldRefInput<$PrismaModel>
-    lt?: number | IntFieldRefInput<$PrismaModel>
-    lte?: number | IntFieldRefInput<$PrismaModel>
-    gt?: number | IntFieldRefInput<$PrismaModel>
-    gte?: number | IntFieldRefInput<$PrismaModel>
-    not?: NestedIntWithAggregatesFilter<$PrismaModel> | number
-    _count?: NestedIntFilter<$PrismaModel>
-    _avg?: NestedFloatFilter<$PrismaModel>
-    _sum?: NestedIntFilter<$PrismaModel>
-    _min?: NestedIntFilter<$PrismaModel>
-    _max?: NestedIntFilter<$PrismaModel>
+    bufferBefore?: SortOrder
+    bufferAfter?: SortOrder
+    capacity?: SortOrder
   }
 
   export type FloatNullableFilter<$PrismaModel = never> = {
@@ -42651,6 +46011,13 @@ export namespace Prisma {
     assignedAt?: SortOrder
   }
 
+  export type EnumScheduleModeFilter<$PrismaModel = never> = {
+    equals?: $Enums.ScheduleMode | EnumScheduleModeFieldRefInput<$PrismaModel>
+    in?: $Enums.ScheduleMode[] | ListEnumScheduleModeFieldRefInput<$PrismaModel>
+    notIn?: $Enums.ScheduleMode[] | ListEnumScheduleModeFieldRefInput<$PrismaModel>
+    not?: NestedEnumScheduleModeFilter<$PrismaModel> | $Enums.ScheduleMode
+  }
+
   export type EmployeeSalonEmployeeIdSalonIdCompoundUniqueInput = {
     employeeId: string
     salonId: string
@@ -42661,6 +46028,7 @@ export namespace Prisma {
     employeeId?: SortOrder
     salonId?: SortOrder
     isPrimary?: SortOrder
+    scheduleMode?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     workingHours?: SortOrder
@@ -42671,6 +46039,7 @@ export namespace Prisma {
     employeeId?: SortOrder
     salonId?: SortOrder
     isPrimary?: SortOrder
+    scheduleMode?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -42680,8 +46049,19 @@ export namespace Prisma {
     employeeId?: SortOrder
     salonId?: SortOrder
     isPrimary?: SortOrder
+    scheduleMode?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
+  }
+
+  export type EnumScheduleModeWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.ScheduleMode | EnumScheduleModeFieldRefInput<$PrismaModel>
+    in?: $Enums.ScheduleMode[] | ListEnumScheduleModeFieldRefInput<$PrismaModel>
+    notIn?: $Enums.ScheduleMode[] | ListEnumScheduleModeFieldRefInput<$PrismaModel>
+    not?: NestedEnumScheduleModeWithAggregatesFilter<$PrismaModel> | $Enums.ScheduleMode
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumScheduleModeFilter<$PrismaModel>
+    _max?: NestedEnumScheduleModeFilter<$PrismaModel>
   }
 
   export type SalonServiceServiceIdSalonIdCompoundUniqueInput = {
@@ -43095,6 +46475,95 @@ export namespace Prisma {
     _max?: NestedEnumInventoryTransactionTypeFilter<$PrismaModel>
   }
 
+  export type EmployeeScheduleEmployeeIdSalonIdDayOfWeekCompoundUniqueInput = {
+    employeeId: string
+    salonId: string
+    dayOfWeek: number
+  }
+
+  export type EmployeeScheduleCountOrderByAggregateInput = {
+    id?: SortOrder
+    employeeId?: SortOrder
+    salonId?: SortOrder
+    dayOfWeek?: SortOrder
+    startTime?: SortOrder
+    endTime?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type EmployeeScheduleAvgOrderByAggregateInput = {
+    dayOfWeek?: SortOrder
+  }
+
+  export type EmployeeScheduleMaxOrderByAggregateInput = {
+    id?: SortOrder
+    employeeId?: SortOrder
+    salonId?: SortOrder
+    dayOfWeek?: SortOrder
+    startTime?: SortOrder
+    endTime?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type EmployeeScheduleMinOrderByAggregateInput = {
+    id?: SortOrder
+    employeeId?: SortOrder
+    salonId?: SortOrder
+    dayOfWeek?: SortOrder
+    startTime?: SortOrder
+    endTime?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type EmployeeScheduleSumOrderByAggregateInput = {
+    dayOfWeek?: SortOrder
+  }
+
+  export type EmployeeExceptionCountOrderByAggregateInput = {
+    id?: SortOrder
+    employeeId?: SortOrder
+    salonId?: SortOrder
+    date?: SortOrder
+    endDate?: SortOrder
+    type?: SortOrder
+    reason?: SortOrder
+    startTime?: SortOrder
+    endTime?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type EmployeeExceptionMaxOrderByAggregateInput = {
+    id?: SortOrder
+    employeeId?: SortOrder
+    salonId?: SortOrder
+    date?: SortOrder
+    endDate?: SortOrder
+    type?: SortOrder
+    reason?: SortOrder
+    startTime?: SortOrder
+    endTime?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type EmployeeExceptionMinOrderByAggregateInput = {
+    id?: SortOrder
+    employeeId?: SortOrder
+    salonId?: SortOrder
+    date?: SortOrder
+    endDate?: SortOrder
+    type?: SortOrder
+    reason?: SortOrder
+    startTime?: SortOrder
+    endTime?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
   export type AccountCreateNestedManyWithoutUserInput = {
     create?: XOR<AccountCreateWithoutUserInput, AccountUncheckedCreateWithoutUserInput> | AccountCreateWithoutUserInput[] | AccountUncheckedCreateWithoutUserInput[]
     connectOrCreate?: AccountCreateOrConnectWithoutUserInput | AccountCreateOrConnectWithoutUserInput[]
@@ -43442,6 +46911,20 @@ export namespace Prisma {
     connect?: InventoryTransactionWhereUniqueInput | InventoryTransactionWhereUniqueInput[]
   }
 
+  export type EmployeeScheduleCreateNestedManyWithoutSalonInput = {
+    create?: XOR<EmployeeScheduleCreateWithoutSalonInput, EmployeeScheduleUncheckedCreateWithoutSalonInput> | EmployeeScheduleCreateWithoutSalonInput[] | EmployeeScheduleUncheckedCreateWithoutSalonInput[]
+    connectOrCreate?: EmployeeScheduleCreateOrConnectWithoutSalonInput | EmployeeScheduleCreateOrConnectWithoutSalonInput[]
+    createMany?: EmployeeScheduleCreateManySalonInputEnvelope
+    connect?: EmployeeScheduleWhereUniqueInput | EmployeeScheduleWhereUniqueInput[]
+  }
+
+  export type EmployeeExceptionCreateNestedManyWithoutSalonInput = {
+    create?: XOR<EmployeeExceptionCreateWithoutSalonInput, EmployeeExceptionUncheckedCreateWithoutSalonInput> | EmployeeExceptionCreateWithoutSalonInput[] | EmployeeExceptionUncheckedCreateWithoutSalonInput[]
+    connectOrCreate?: EmployeeExceptionCreateOrConnectWithoutSalonInput | EmployeeExceptionCreateOrConnectWithoutSalonInput[]
+    createMany?: EmployeeExceptionCreateManySalonInputEnvelope
+    connect?: EmployeeExceptionWhereUniqueInput | EmployeeExceptionWhereUniqueInput[]
+  }
+
   export type AppointmentUncheckedCreateNestedManyWithoutSalonInput = {
     create?: XOR<AppointmentCreateWithoutSalonInput, AppointmentUncheckedCreateWithoutSalonInput> | AppointmentCreateWithoutSalonInput[] | AppointmentUncheckedCreateWithoutSalonInput[]
     connectOrCreate?: AppointmentCreateOrConnectWithoutSalonInput | AppointmentCreateOrConnectWithoutSalonInput[]
@@ -43475,6 +46958,32 @@ export namespace Prisma {
     connectOrCreate?: InventoryTransactionCreateOrConnectWithoutSalonInput | InventoryTransactionCreateOrConnectWithoutSalonInput[]
     createMany?: InventoryTransactionCreateManySalonInputEnvelope
     connect?: InventoryTransactionWhereUniqueInput | InventoryTransactionWhereUniqueInput[]
+  }
+
+  export type EmployeeScheduleUncheckedCreateNestedManyWithoutSalonInput = {
+    create?: XOR<EmployeeScheduleCreateWithoutSalonInput, EmployeeScheduleUncheckedCreateWithoutSalonInput> | EmployeeScheduleCreateWithoutSalonInput[] | EmployeeScheduleUncheckedCreateWithoutSalonInput[]
+    connectOrCreate?: EmployeeScheduleCreateOrConnectWithoutSalonInput | EmployeeScheduleCreateOrConnectWithoutSalonInput[]
+    createMany?: EmployeeScheduleCreateManySalonInputEnvelope
+    connect?: EmployeeScheduleWhereUniqueInput | EmployeeScheduleWhereUniqueInput[]
+  }
+
+  export type EmployeeExceptionUncheckedCreateNestedManyWithoutSalonInput = {
+    create?: XOR<EmployeeExceptionCreateWithoutSalonInput, EmployeeExceptionUncheckedCreateWithoutSalonInput> | EmployeeExceptionCreateWithoutSalonInput[] | EmployeeExceptionUncheckedCreateWithoutSalonInput[]
+    connectOrCreate?: EmployeeExceptionCreateOrConnectWithoutSalonInput | EmployeeExceptionCreateOrConnectWithoutSalonInput[]
+    createMany?: EmployeeExceptionCreateManySalonInputEnvelope
+    connect?: EmployeeExceptionWhereUniqueInput | EmployeeExceptionWhereUniqueInput[]
+  }
+
+  export type EnumIndustryFieldUpdateOperationsInput = {
+    set?: $Enums.Industry
+  }
+
+  export type IntFieldUpdateOperationsInput = {
+    set?: number
+    increment?: number
+    decrement?: number
+    multiply?: number
+    divide?: number
   }
 
   export type SalonUpdatefeaturesInput = {
@@ -43552,6 +47061,34 @@ export namespace Prisma {
     deleteMany?: InventoryTransactionScalarWhereInput | InventoryTransactionScalarWhereInput[]
   }
 
+  export type EmployeeScheduleUpdateManyWithoutSalonNestedInput = {
+    create?: XOR<EmployeeScheduleCreateWithoutSalonInput, EmployeeScheduleUncheckedCreateWithoutSalonInput> | EmployeeScheduleCreateWithoutSalonInput[] | EmployeeScheduleUncheckedCreateWithoutSalonInput[]
+    connectOrCreate?: EmployeeScheduleCreateOrConnectWithoutSalonInput | EmployeeScheduleCreateOrConnectWithoutSalonInput[]
+    upsert?: EmployeeScheduleUpsertWithWhereUniqueWithoutSalonInput | EmployeeScheduleUpsertWithWhereUniqueWithoutSalonInput[]
+    createMany?: EmployeeScheduleCreateManySalonInputEnvelope
+    set?: EmployeeScheduleWhereUniqueInput | EmployeeScheduleWhereUniqueInput[]
+    disconnect?: EmployeeScheduleWhereUniqueInput | EmployeeScheduleWhereUniqueInput[]
+    delete?: EmployeeScheduleWhereUniqueInput | EmployeeScheduleWhereUniqueInput[]
+    connect?: EmployeeScheduleWhereUniqueInput | EmployeeScheduleWhereUniqueInput[]
+    update?: EmployeeScheduleUpdateWithWhereUniqueWithoutSalonInput | EmployeeScheduleUpdateWithWhereUniqueWithoutSalonInput[]
+    updateMany?: EmployeeScheduleUpdateManyWithWhereWithoutSalonInput | EmployeeScheduleUpdateManyWithWhereWithoutSalonInput[]
+    deleteMany?: EmployeeScheduleScalarWhereInput | EmployeeScheduleScalarWhereInput[]
+  }
+
+  export type EmployeeExceptionUpdateManyWithoutSalonNestedInput = {
+    create?: XOR<EmployeeExceptionCreateWithoutSalonInput, EmployeeExceptionUncheckedCreateWithoutSalonInput> | EmployeeExceptionCreateWithoutSalonInput[] | EmployeeExceptionUncheckedCreateWithoutSalonInput[]
+    connectOrCreate?: EmployeeExceptionCreateOrConnectWithoutSalonInput | EmployeeExceptionCreateOrConnectWithoutSalonInput[]
+    upsert?: EmployeeExceptionUpsertWithWhereUniqueWithoutSalonInput | EmployeeExceptionUpsertWithWhereUniqueWithoutSalonInput[]
+    createMany?: EmployeeExceptionCreateManySalonInputEnvelope
+    set?: EmployeeExceptionWhereUniqueInput | EmployeeExceptionWhereUniqueInput[]
+    disconnect?: EmployeeExceptionWhereUniqueInput | EmployeeExceptionWhereUniqueInput[]
+    delete?: EmployeeExceptionWhereUniqueInput | EmployeeExceptionWhereUniqueInput[]
+    connect?: EmployeeExceptionWhereUniqueInput | EmployeeExceptionWhereUniqueInput[]
+    update?: EmployeeExceptionUpdateWithWhereUniqueWithoutSalonInput | EmployeeExceptionUpdateWithWhereUniqueWithoutSalonInput[]
+    updateMany?: EmployeeExceptionUpdateManyWithWhereWithoutSalonInput | EmployeeExceptionUpdateManyWithWhereWithoutSalonInput[]
+    deleteMany?: EmployeeExceptionScalarWhereInput | EmployeeExceptionScalarWhereInput[]
+  }
+
   export type AppointmentUncheckedUpdateManyWithoutSalonNestedInput = {
     create?: XOR<AppointmentCreateWithoutSalonInput, AppointmentUncheckedCreateWithoutSalonInput> | AppointmentCreateWithoutSalonInput[] | AppointmentUncheckedCreateWithoutSalonInput[]
     connectOrCreate?: AppointmentCreateOrConnectWithoutSalonInput | AppointmentCreateOrConnectWithoutSalonInput[]
@@ -43622,6 +47159,34 @@ export namespace Prisma {
     deleteMany?: InventoryTransactionScalarWhereInput | InventoryTransactionScalarWhereInput[]
   }
 
+  export type EmployeeScheduleUncheckedUpdateManyWithoutSalonNestedInput = {
+    create?: XOR<EmployeeScheduleCreateWithoutSalonInput, EmployeeScheduleUncheckedCreateWithoutSalonInput> | EmployeeScheduleCreateWithoutSalonInput[] | EmployeeScheduleUncheckedCreateWithoutSalonInput[]
+    connectOrCreate?: EmployeeScheduleCreateOrConnectWithoutSalonInput | EmployeeScheduleCreateOrConnectWithoutSalonInput[]
+    upsert?: EmployeeScheduleUpsertWithWhereUniqueWithoutSalonInput | EmployeeScheduleUpsertWithWhereUniqueWithoutSalonInput[]
+    createMany?: EmployeeScheduleCreateManySalonInputEnvelope
+    set?: EmployeeScheduleWhereUniqueInput | EmployeeScheduleWhereUniqueInput[]
+    disconnect?: EmployeeScheduleWhereUniqueInput | EmployeeScheduleWhereUniqueInput[]
+    delete?: EmployeeScheduleWhereUniqueInput | EmployeeScheduleWhereUniqueInput[]
+    connect?: EmployeeScheduleWhereUniqueInput | EmployeeScheduleWhereUniqueInput[]
+    update?: EmployeeScheduleUpdateWithWhereUniqueWithoutSalonInput | EmployeeScheduleUpdateWithWhereUniqueWithoutSalonInput[]
+    updateMany?: EmployeeScheduleUpdateManyWithWhereWithoutSalonInput | EmployeeScheduleUpdateManyWithWhereWithoutSalonInput[]
+    deleteMany?: EmployeeScheduleScalarWhereInput | EmployeeScheduleScalarWhereInput[]
+  }
+
+  export type EmployeeExceptionUncheckedUpdateManyWithoutSalonNestedInput = {
+    create?: XOR<EmployeeExceptionCreateWithoutSalonInput, EmployeeExceptionUncheckedCreateWithoutSalonInput> | EmployeeExceptionCreateWithoutSalonInput[] | EmployeeExceptionUncheckedCreateWithoutSalonInput[]
+    connectOrCreate?: EmployeeExceptionCreateOrConnectWithoutSalonInput | EmployeeExceptionCreateOrConnectWithoutSalonInput[]
+    upsert?: EmployeeExceptionUpsertWithWhereUniqueWithoutSalonInput | EmployeeExceptionUpsertWithWhereUniqueWithoutSalonInput[]
+    createMany?: EmployeeExceptionCreateManySalonInputEnvelope
+    set?: EmployeeExceptionWhereUniqueInput | EmployeeExceptionWhereUniqueInput[]
+    disconnect?: EmployeeExceptionWhereUniqueInput | EmployeeExceptionWhereUniqueInput[]
+    delete?: EmployeeExceptionWhereUniqueInput | EmployeeExceptionWhereUniqueInput[]
+    connect?: EmployeeExceptionWhereUniqueInput | EmployeeExceptionWhereUniqueInput[]
+    update?: EmployeeExceptionUpdateWithWhereUniqueWithoutSalonInput | EmployeeExceptionUpdateWithWhereUniqueWithoutSalonInput[]
+    updateMany?: EmployeeExceptionUpdateManyWithWhereWithoutSalonInput | EmployeeExceptionUpdateManyWithWhereWithoutSalonInput[]
+    deleteMany?: EmployeeExceptionScalarWhereInput | EmployeeExceptionScalarWhereInput[]
+  }
+
   export type AppointmentCreateNestedManyWithoutEmployeeInput = {
     create?: XOR<AppointmentCreateWithoutEmployeeInput, AppointmentUncheckedCreateWithoutEmployeeInput> | AppointmentCreateWithoutEmployeeInput[] | AppointmentUncheckedCreateWithoutEmployeeInput[]
     connectOrCreate?: AppointmentCreateOrConnectWithoutEmployeeInput | AppointmentCreateOrConnectWithoutEmployeeInput[]
@@ -43669,6 +47234,20 @@ export namespace Prisma {
     connect?: EmployeeKPIWhereUniqueInput | EmployeeKPIWhereUniqueInput[]
   }
 
+  export type EmployeeScheduleCreateNestedManyWithoutEmployeeInput = {
+    create?: XOR<EmployeeScheduleCreateWithoutEmployeeInput, EmployeeScheduleUncheckedCreateWithoutEmployeeInput> | EmployeeScheduleCreateWithoutEmployeeInput[] | EmployeeScheduleUncheckedCreateWithoutEmployeeInput[]
+    connectOrCreate?: EmployeeScheduleCreateOrConnectWithoutEmployeeInput | EmployeeScheduleCreateOrConnectWithoutEmployeeInput[]
+    createMany?: EmployeeScheduleCreateManyEmployeeInputEnvelope
+    connect?: EmployeeScheduleWhereUniqueInput | EmployeeScheduleWhereUniqueInput[]
+  }
+
+  export type EmployeeExceptionCreateNestedManyWithoutEmployeeInput = {
+    create?: XOR<EmployeeExceptionCreateWithoutEmployeeInput, EmployeeExceptionUncheckedCreateWithoutEmployeeInput> | EmployeeExceptionCreateWithoutEmployeeInput[] | EmployeeExceptionUncheckedCreateWithoutEmployeeInput[]
+    connectOrCreate?: EmployeeExceptionCreateOrConnectWithoutEmployeeInput | EmployeeExceptionCreateOrConnectWithoutEmployeeInput[]
+    createMany?: EmployeeExceptionCreateManyEmployeeInputEnvelope
+    connect?: EmployeeExceptionWhereUniqueInput | EmployeeExceptionWhereUniqueInput[]
+  }
+
   export type AppointmentUncheckedCreateNestedManyWithoutEmployeeInput = {
     create?: XOR<AppointmentCreateWithoutEmployeeInput, AppointmentUncheckedCreateWithoutEmployeeInput> | AppointmentCreateWithoutEmployeeInput[] | AppointmentUncheckedCreateWithoutEmployeeInput[]
     connectOrCreate?: AppointmentCreateOrConnectWithoutEmployeeInput | AppointmentCreateOrConnectWithoutEmployeeInput[]
@@ -43708,6 +47287,20 @@ export namespace Prisma {
     connectOrCreate?: EmployeeKPICreateOrConnectWithoutEmployeeInput | EmployeeKPICreateOrConnectWithoutEmployeeInput[]
     createMany?: EmployeeKPICreateManyEmployeeInputEnvelope
     connect?: EmployeeKPIWhereUniqueInput | EmployeeKPIWhereUniqueInput[]
+  }
+
+  export type EmployeeScheduleUncheckedCreateNestedManyWithoutEmployeeInput = {
+    create?: XOR<EmployeeScheduleCreateWithoutEmployeeInput, EmployeeScheduleUncheckedCreateWithoutEmployeeInput> | EmployeeScheduleCreateWithoutEmployeeInput[] | EmployeeScheduleUncheckedCreateWithoutEmployeeInput[]
+    connectOrCreate?: EmployeeScheduleCreateOrConnectWithoutEmployeeInput | EmployeeScheduleCreateOrConnectWithoutEmployeeInput[]
+    createMany?: EmployeeScheduleCreateManyEmployeeInputEnvelope
+    connect?: EmployeeScheduleWhereUniqueInput | EmployeeScheduleWhereUniqueInput[]
+  }
+
+  export type EmployeeExceptionUncheckedCreateNestedManyWithoutEmployeeInput = {
+    create?: XOR<EmployeeExceptionCreateWithoutEmployeeInput, EmployeeExceptionUncheckedCreateWithoutEmployeeInput> | EmployeeExceptionCreateWithoutEmployeeInput[] | EmployeeExceptionUncheckedCreateWithoutEmployeeInput[]
+    connectOrCreate?: EmployeeExceptionCreateOrConnectWithoutEmployeeInput | EmployeeExceptionCreateOrConnectWithoutEmployeeInput[]
+    createMany?: EmployeeExceptionCreateManyEmployeeInputEnvelope
+    connect?: EmployeeExceptionWhereUniqueInput | EmployeeExceptionWhereUniqueInput[]
   }
 
   export type AppointmentUpdateManyWithoutEmployeeNestedInput = {
@@ -43800,6 +47393,34 @@ export namespace Prisma {
     deleteMany?: EmployeeKPIScalarWhereInput | EmployeeKPIScalarWhereInput[]
   }
 
+  export type EmployeeScheduleUpdateManyWithoutEmployeeNestedInput = {
+    create?: XOR<EmployeeScheduleCreateWithoutEmployeeInput, EmployeeScheduleUncheckedCreateWithoutEmployeeInput> | EmployeeScheduleCreateWithoutEmployeeInput[] | EmployeeScheduleUncheckedCreateWithoutEmployeeInput[]
+    connectOrCreate?: EmployeeScheduleCreateOrConnectWithoutEmployeeInput | EmployeeScheduleCreateOrConnectWithoutEmployeeInput[]
+    upsert?: EmployeeScheduleUpsertWithWhereUniqueWithoutEmployeeInput | EmployeeScheduleUpsertWithWhereUniqueWithoutEmployeeInput[]
+    createMany?: EmployeeScheduleCreateManyEmployeeInputEnvelope
+    set?: EmployeeScheduleWhereUniqueInput | EmployeeScheduleWhereUniqueInput[]
+    disconnect?: EmployeeScheduleWhereUniqueInput | EmployeeScheduleWhereUniqueInput[]
+    delete?: EmployeeScheduleWhereUniqueInput | EmployeeScheduleWhereUniqueInput[]
+    connect?: EmployeeScheduleWhereUniqueInput | EmployeeScheduleWhereUniqueInput[]
+    update?: EmployeeScheduleUpdateWithWhereUniqueWithoutEmployeeInput | EmployeeScheduleUpdateWithWhereUniqueWithoutEmployeeInput[]
+    updateMany?: EmployeeScheduleUpdateManyWithWhereWithoutEmployeeInput | EmployeeScheduleUpdateManyWithWhereWithoutEmployeeInput[]
+    deleteMany?: EmployeeScheduleScalarWhereInput | EmployeeScheduleScalarWhereInput[]
+  }
+
+  export type EmployeeExceptionUpdateManyWithoutEmployeeNestedInput = {
+    create?: XOR<EmployeeExceptionCreateWithoutEmployeeInput, EmployeeExceptionUncheckedCreateWithoutEmployeeInput> | EmployeeExceptionCreateWithoutEmployeeInput[] | EmployeeExceptionUncheckedCreateWithoutEmployeeInput[]
+    connectOrCreate?: EmployeeExceptionCreateOrConnectWithoutEmployeeInput | EmployeeExceptionCreateOrConnectWithoutEmployeeInput[]
+    upsert?: EmployeeExceptionUpsertWithWhereUniqueWithoutEmployeeInput | EmployeeExceptionUpsertWithWhereUniqueWithoutEmployeeInput[]
+    createMany?: EmployeeExceptionCreateManyEmployeeInputEnvelope
+    set?: EmployeeExceptionWhereUniqueInput | EmployeeExceptionWhereUniqueInput[]
+    disconnect?: EmployeeExceptionWhereUniqueInput | EmployeeExceptionWhereUniqueInput[]
+    delete?: EmployeeExceptionWhereUniqueInput | EmployeeExceptionWhereUniqueInput[]
+    connect?: EmployeeExceptionWhereUniqueInput | EmployeeExceptionWhereUniqueInput[]
+    update?: EmployeeExceptionUpdateWithWhereUniqueWithoutEmployeeInput | EmployeeExceptionUpdateWithWhereUniqueWithoutEmployeeInput[]
+    updateMany?: EmployeeExceptionUpdateManyWithWhereWithoutEmployeeInput | EmployeeExceptionUpdateManyWithWhereWithoutEmployeeInput[]
+    deleteMany?: EmployeeExceptionScalarWhereInput | EmployeeExceptionScalarWhereInput[]
+  }
+
   export type AppointmentUncheckedUpdateManyWithoutEmployeeNestedInput = {
     create?: XOR<AppointmentCreateWithoutEmployeeInput, AppointmentUncheckedCreateWithoutEmployeeInput> | AppointmentCreateWithoutEmployeeInput[] | AppointmentUncheckedCreateWithoutEmployeeInput[]
     connectOrCreate?: AppointmentCreateOrConnectWithoutEmployeeInput | AppointmentCreateOrConnectWithoutEmployeeInput[]
@@ -43880,6 +47501,34 @@ export namespace Prisma {
     deleteMany?: EmployeeKPIScalarWhereInput | EmployeeKPIScalarWhereInput[]
   }
 
+  export type EmployeeScheduleUncheckedUpdateManyWithoutEmployeeNestedInput = {
+    create?: XOR<EmployeeScheduleCreateWithoutEmployeeInput, EmployeeScheduleUncheckedCreateWithoutEmployeeInput> | EmployeeScheduleCreateWithoutEmployeeInput[] | EmployeeScheduleUncheckedCreateWithoutEmployeeInput[]
+    connectOrCreate?: EmployeeScheduleCreateOrConnectWithoutEmployeeInput | EmployeeScheduleCreateOrConnectWithoutEmployeeInput[]
+    upsert?: EmployeeScheduleUpsertWithWhereUniqueWithoutEmployeeInput | EmployeeScheduleUpsertWithWhereUniqueWithoutEmployeeInput[]
+    createMany?: EmployeeScheduleCreateManyEmployeeInputEnvelope
+    set?: EmployeeScheduleWhereUniqueInput | EmployeeScheduleWhereUniqueInput[]
+    disconnect?: EmployeeScheduleWhereUniqueInput | EmployeeScheduleWhereUniqueInput[]
+    delete?: EmployeeScheduleWhereUniqueInput | EmployeeScheduleWhereUniqueInput[]
+    connect?: EmployeeScheduleWhereUniqueInput | EmployeeScheduleWhereUniqueInput[]
+    update?: EmployeeScheduleUpdateWithWhereUniqueWithoutEmployeeInput | EmployeeScheduleUpdateWithWhereUniqueWithoutEmployeeInput[]
+    updateMany?: EmployeeScheduleUpdateManyWithWhereWithoutEmployeeInput | EmployeeScheduleUpdateManyWithWhereWithoutEmployeeInput[]
+    deleteMany?: EmployeeScheduleScalarWhereInput | EmployeeScheduleScalarWhereInput[]
+  }
+
+  export type EmployeeExceptionUncheckedUpdateManyWithoutEmployeeNestedInput = {
+    create?: XOR<EmployeeExceptionCreateWithoutEmployeeInput, EmployeeExceptionUncheckedCreateWithoutEmployeeInput> | EmployeeExceptionCreateWithoutEmployeeInput[] | EmployeeExceptionUncheckedCreateWithoutEmployeeInput[]
+    connectOrCreate?: EmployeeExceptionCreateOrConnectWithoutEmployeeInput | EmployeeExceptionCreateOrConnectWithoutEmployeeInput[]
+    upsert?: EmployeeExceptionUpsertWithWhereUniqueWithoutEmployeeInput | EmployeeExceptionUpsertWithWhereUniqueWithoutEmployeeInput[]
+    createMany?: EmployeeExceptionCreateManyEmployeeInputEnvelope
+    set?: EmployeeExceptionWhereUniqueInput | EmployeeExceptionWhereUniqueInput[]
+    disconnect?: EmployeeExceptionWhereUniqueInput | EmployeeExceptionWhereUniqueInput[]
+    delete?: EmployeeExceptionWhereUniqueInput | EmployeeExceptionWhereUniqueInput[]
+    connect?: EmployeeExceptionWhereUniqueInput | EmployeeExceptionWhereUniqueInput[]
+    update?: EmployeeExceptionUpdateWithWhereUniqueWithoutEmployeeInput | EmployeeExceptionUpdateWithWhereUniqueWithoutEmployeeInput[]
+    updateMany?: EmployeeExceptionUpdateManyWithWhereWithoutEmployeeInput | EmployeeExceptionUpdateManyWithWhereWithoutEmployeeInput[]
+    deleteMany?: EmployeeExceptionScalarWhereInput | EmployeeExceptionScalarWhereInput[]
+  }
+
   export type AppointmentCreateNestedManyWithoutServiceInput = {
     create?: XOR<AppointmentCreateWithoutServiceInput, AppointmentUncheckedCreateWithoutServiceInput> | AppointmentCreateWithoutServiceInput[] | AppointmentUncheckedCreateWithoutServiceInput[]
     connectOrCreate?: AppointmentCreateOrConnectWithoutServiceInput | AppointmentCreateOrConnectWithoutServiceInput[]
@@ -43920,14 +47569,6 @@ export namespace Prisma {
     connectOrCreate?: SalonServiceCreateOrConnectWithoutServiceInput | SalonServiceCreateOrConnectWithoutServiceInput[]
     createMany?: SalonServiceCreateManyServiceInputEnvelope
     connect?: SalonServiceWhereUniqueInput | SalonServiceWhereUniqueInput[]
-  }
-
-  export type IntFieldUpdateOperationsInput = {
-    set?: number
-    increment?: number
-    decrement?: number
-    multiply?: number
-    divide?: number
   }
 
   export type AppointmentUpdateManyWithoutServiceNestedInput = {
@@ -44414,6 +48055,10 @@ export namespace Prisma {
     connect?: SalonWhereUniqueInput
   }
 
+  export type EnumScheduleModeFieldUpdateOperationsInput = {
+    set?: $Enums.ScheduleMode
+  }
+
   export type EmployeeUpdateOneRequiredWithoutEmployeeSalonsNestedInput = {
     create?: XOR<EmployeeCreateWithoutEmployeeSalonsInput, EmployeeUncheckedCreateWithoutEmployeeSalonsInput>
     connectOrCreate?: EmployeeCreateOrConnectWithoutEmployeeSalonsInput
@@ -44732,6 +48377,62 @@ export namespace Prisma {
     update?: XOR<XOR<SalonUpdateToOneWithWhereWithoutInventoryTransactionsInput, SalonUpdateWithoutInventoryTransactionsInput>, SalonUncheckedUpdateWithoutInventoryTransactionsInput>
   }
 
+  export type EmployeeCreateNestedOneWithoutSchedulesInput = {
+    create?: XOR<EmployeeCreateWithoutSchedulesInput, EmployeeUncheckedCreateWithoutSchedulesInput>
+    connectOrCreate?: EmployeeCreateOrConnectWithoutSchedulesInput
+    connect?: EmployeeWhereUniqueInput
+  }
+
+  export type SalonCreateNestedOneWithoutEmployeeSchedulesInput = {
+    create?: XOR<SalonCreateWithoutEmployeeSchedulesInput, SalonUncheckedCreateWithoutEmployeeSchedulesInput>
+    connectOrCreate?: SalonCreateOrConnectWithoutEmployeeSchedulesInput
+    connect?: SalonWhereUniqueInput
+  }
+
+  export type EmployeeUpdateOneRequiredWithoutSchedulesNestedInput = {
+    create?: XOR<EmployeeCreateWithoutSchedulesInput, EmployeeUncheckedCreateWithoutSchedulesInput>
+    connectOrCreate?: EmployeeCreateOrConnectWithoutSchedulesInput
+    upsert?: EmployeeUpsertWithoutSchedulesInput
+    connect?: EmployeeWhereUniqueInput
+    update?: XOR<XOR<EmployeeUpdateToOneWithWhereWithoutSchedulesInput, EmployeeUpdateWithoutSchedulesInput>, EmployeeUncheckedUpdateWithoutSchedulesInput>
+  }
+
+  export type SalonUpdateOneRequiredWithoutEmployeeSchedulesNestedInput = {
+    create?: XOR<SalonCreateWithoutEmployeeSchedulesInput, SalonUncheckedCreateWithoutEmployeeSchedulesInput>
+    connectOrCreate?: SalonCreateOrConnectWithoutEmployeeSchedulesInput
+    upsert?: SalonUpsertWithoutEmployeeSchedulesInput
+    connect?: SalonWhereUniqueInput
+    update?: XOR<XOR<SalonUpdateToOneWithWhereWithoutEmployeeSchedulesInput, SalonUpdateWithoutEmployeeSchedulesInput>, SalonUncheckedUpdateWithoutEmployeeSchedulesInput>
+  }
+
+  export type EmployeeCreateNestedOneWithoutExceptionsInput = {
+    create?: XOR<EmployeeCreateWithoutExceptionsInput, EmployeeUncheckedCreateWithoutExceptionsInput>
+    connectOrCreate?: EmployeeCreateOrConnectWithoutExceptionsInput
+    connect?: EmployeeWhereUniqueInput
+  }
+
+  export type SalonCreateNestedOneWithoutEmployeeExceptionsInput = {
+    create?: XOR<SalonCreateWithoutEmployeeExceptionsInput, SalonUncheckedCreateWithoutEmployeeExceptionsInput>
+    connectOrCreate?: SalonCreateOrConnectWithoutEmployeeExceptionsInput
+    connect?: SalonWhereUniqueInput
+  }
+
+  export type EmployeeUpdateOneRequiredWithoutExceptionsNestedInput = {
+    create?: XOR<EmployeeCreateWithoutExceptionsInput, EmployeeUncheckedCreateWithoutExceptionsInput>
+    connectOrCreate?: EmployeeCreateOrConnectWithoutExceptionsInput
+    upsert?: EmployeeUpsertWithoutExceptionsInput
+    connect?: EmployeeWhereUniqueInput
+    update?: XOR<XOR<EmployeeUpdateToOneWithWhereWithoutExceptionsInput, EmployeeUpdateWithoutExceptionsInput>, EmployeeUncheckedUpdateWithoutExceptionsInput>
+  }
+
+  export type SalonUpdateOneRequiredWithoutEmployeeExceptionsNestedInput = {
+    create?: XOR<SalonCreateWithoutEmployeeExceptionsInput, SalonUncheckedCreateWithoutEmployeeExceptionsInput>
+    connectOrCreate?: SalonCreateOrConnectWithoutEmployeeExceptionsInput
+    upsert?: SalonUpsertWithoutEmployeeExceptionsInput
+    connect?: SalonWhereUniqueInput
+    update?: XOR<XOR<SalonUpdateToOneWithWhereWithoutEmployeeExceptionsInput, SalonUpdateWithoutEmployeeExceptionsInput>, SalonUncheckedUpdateWithoutEmployeeExceptionsInput>
+  }
+
   export type NestedStringFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[] | ListStringFieldRefInput<$PrismaModel>
@@ -44908,6 +48609,23 @@ export namespace Prisma {
     not?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
   }
 
+  export type NestedEnumIndustryFilter<$PrismaModel = never> = {
+    equals?: $Enums.Industry | EnumIndustryFieldRefInput<$PrismaModel>
+    in?: $Enums.Industry[] | ListEnumIndustryFieldRefInput<$PrismaModel>
+    notIn?: $Enums.Industry[] | ListEnumIndustryFieldRefInput<$PrismaModel>
+    not?: NestedEnumIndustryFilter<$PrismaModel> | $Enums.Industry
+  }
+
+  export type NestedEnumIndustryWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.Industry | EnumIndustryFieldRefInput<$PrismaModel>
+    in?: $Enums.Industry[] | ListEnumIndustryFieldRefInput<$PrismaModel>
+    notIn?: $Enums.Industry[] | ListEnumIndustryFieldRefInput<$PrismaModel>
+    not?: NestedEnumIndustryWithAggregatesFilter<$PrismaModel> | $Enums.Industry
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumIndustryFilter<$PrismaModel>
+    _max?: NestedEnumIndustryFilter<$PrismaModel>
+  }
+
   export type NestedIntWithAggregatesFilter<$PrismaModel = never> = {
     equals?: number | IntFieldRefInput<$PrismaModel>
     in?: number[] | ListIntFieldRefInput<$PrismaModel>
@@ -45079,6 +48797,23 @@ export namespace Prisma {
     _max?: NestedDateTimeNullableFilter<$PrismaModel>
   }
 
+  export type NestedEnumScheduleModeFilter<$PrismaModel = never> = {
+    equals?: $Enums.ScheduleMode | EnumScheduleModeFieldRefInput<$PrismaModel>
+    in?: $Enums.ScheduleMode[] | ListEnumScheduleModeFieldRefInput<$PrismaModel>
+    notIn?: $Enums.ScheduleMode[] | ListEnumScheduleModeFieldRefInput<$PrismaModel>
+    not?: NestedEnumScheduleModeFilter<$PrismaModel> | $Enums.ScheduleMode
+  }
+
+  export type NestedEnumScheduleModeWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.ScheduleMode | EnumScheduleModeFieldRefInput<$PrismaModel>
+    in?: $Enums.ScheduleMode[] | ListEnumScheduleModeFieldRefInput<$PrismaModel>
+    notIn?: $Enums.ScheduleMode[] | ListEnumScheduleModeFieldRefInput<$PrismaModel>
+    not?: NestedEnumScheduleModeWithAggregatesFilter<$PrismaModel> | $Enums.ScheduleMode
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumScheduleModeFilter<$PrismaModel>
+    _max?: NestedEnumScheduleModeFilter<$PrismaModel>
+  }
+
   export type NestedEnumInventoryTransactionTypeFilter<$PrismaModel = never> = {
     equals?: $Enums.InventoryTransactionType | EnumInventoryTransactionTypeFieldRefInput<$PrismaModel>
     in?: $Enums.InventoryTransactionType[] | ListEnumInventoryTransactionTypeFieldRefInput<$PrismaModel>
@@ -45194,6 +48929,8 @@ export namespace Prisma {
     employeeSalons?: EmployeeSalonCreateNestedManyWithoutEmployeeInput
     employeeServices?: EmployeeServiceCreateNestedManyWithoutEmployeeInput
     employeeKPIs?: EmployeeKPICreateNestedManyWithoutEmployeeInput
+    schedules?: EmployeeScheduleCreateNestedManyWithoutEmployeeInput
+    exceptions?: EmployeeExceptionCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutUserInput = {
@@ -45214,6 +48951,8 @@ export namespace Prisma {
     employeeSalons?: EmployeeSalonUncheckedCreateNestedManyWithoutEmployeeInput
     employeeServices?: EmployeeServiceUncheckedCreateNestedManyWithoutEmployeeInput
     employeeKPIs?: EmployeeKPIUncheckedCreateNestedManyWithoutEmployeeInput
+    schedules?: EmployeeScheduleUncheckedCreateNestedManyWithoutEmployeeInput
+    exceptions?: EmployeeExceptionUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutUserInput = {
@@ -45410,6 +49149,8 @@ export namespace Prisma {
     employeeSalons?: EmployeeSalonUpdateManyWithoutEmployeeNestedInput
     employeeServices?: EmployeeServiceUpdateManyWithoutEmployeeNestedInput
     employeeKPIs?: EmployeeKPIUpdateManyWithoutEmployeeNestedInput
+    schedules?: EmployeeScheduleUpdateManyWithoutEmployeeNestedInput
+    exceptions?: EmployeeExceptionUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutUserInput = {
@@ -45430,6 +49171,8 @@ export namespace Prisma {
     employeeSalons?: EmployeeSalonUncheckedUpdateManyWithoutEmployeeNestedInput
     employeeServices?: EmployeeServiceUncheckedUpdateManyWithoutEmployeeNestedInput
     employeeKPIs?: EmployeeKPIUncheckedUpdateManyWithoutEmployeeNestedInput
+    schedules?: EmployeeScheduleUncheckedUpdateManyWithoutEmployeeNestedInput
+    exceptions?: EmployeeExceptionUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type PasswordResetTokenUpsertWithWhereUniqueWithoutUserInput = {
@@ -45582,6 +49325,7 @@ export namespace Prisma {
   export type EmployeeSalonCreateWithoutSalonInput = {
     id?: string
     isPrimary?: boolean
+    scheduleMode?: $Enums.ScheduleMode
     createdAt?: Date | string
     updatedAt?: Date | string
     workingHours?: NullableJsonNullValueInput | InputJsonValue
@@ -45592,6 +49336,7 @@ export namespace Prisma {
     id?: string
     employeeId: string
     isPrimary?: boolean
+    scheduleMode?: $Enums.ScheduleMode
     createdAt?: Date | string
     updatedAt?: Date | string
     workingHours?: NullableJsonNullValueInput | InputJsonValue
@@ -45693,6 +49438,72 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type EmployeeScheduleCreateWithoutSalonInput = {
+    id?: string
+    dayOfWeek: number
+    startTime: string
+    endTime: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    employee: EmployeeCreateNestedOneWithoutSchedulesInput
+  }
+
+  export type EmployeeScheduleUncheckedCreateWithoutSalonInput = {
+    id?: string
+    employeeId: string
+    dayOfWeek: number
+    startTime: string
+    endTime: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type EmployeeScheduleCreateOrConnectWithoutSalonInput = {
+    where: EmployeeScheduleWhereUniqueInput
+    create: XOR<EmployeeScheduleCreateWithoutSalonInput, EmployeeScheduleUncheckedCreateWithoutSalonInput>
+  }
+
+  export type EmployeeScheduleCreateManySalonInputEnvelope = {
+    data: EmployeeScheduleCreateManySalonInput | EmployeeScheduleCreateManySalonInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type EmployeeExceptionCreateWithoutSalonInput = {
+    id?: string
+    date: Date | string
+    endDate?: Date | string | null
+    type: string
+    reason?: string | null
+    startTime?: string | null
+    endTime?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    employee: EmployeeCreateNestedOneWithoutExceptionsInput
+  }
+
+  export type EmployeeExceptionUncheckedCreateWithoutSalonInput = {
+    id?: string
+    employeeId: string
+    date: Date | string
+    endDate?: Date | string | null
+    type: string
+    reason?: string | null
+    startTime?: string | null
+    endTime?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type EmployeeExceptionCreateOrConnectWithoutSalonInput = {
+    where: EmployeeExceptionWhereUniqueInput
+    create: XOR<EmployeeExceptionCreateWithoutSalonInput, EmployeeExceptionUncheckedCreateWithoutSalonInput>
+  }
+
+  export type EmployeeExceptionCreateManySalonInputEnvelope = {
+    data: EmployeeExceptionCreateManySalonInput | EmployeeExceptionCreateManySalonInput[]
+    skipDuplicates?: boolean
+  }
+
   export type AppointmentUpsertWithWhereUniqueWithoutSalonInput = {
     where: AppointmentWhereUniqueInput
     update: XOR<AppointmentUpdateWithoutSalonInput, AppointmentUncheckedUpdateWithoutSalonInput>
@@ -45733,6 +49544,7 @@ export namespace Prisma {
     employeeId?: StringFilter<"EmployeeSalon"> | string
     salonId?: StringFilter<"EmployeeSalon"> | string
     isPrimary?: BoolFilter<"EmployeeSalon"> | boolean
+    scheduleMode?: EnumScheduleModeFilter<"EmployeeSalon"> | $Enums.ScheduleMode
     createdAt?: DateTimeFilter<"EmployeeSalon"> | Date | string
     updatedAt?: DateTimeFilter<"EmployeeSalon"> | Date | string
     workingHours?: JsonNullableFilter<"EmployeeSalon">
@@ -45824,6 +49636,69 @@ export namespace Prisma {
     reason?: StringNullableFilter<"InventoryTransaction"> | string | null
     performedBy?: StringNullableFilter<"InventoryTransaction"> | string | null
     date?: DateTimeFilter<"InventoryTransaction"> | Date | string
+  }
+
+  export type EmployeeScheduleUpsertWithWhereUniqueWithoutSalonInput = {
+    where: EmployeeScheduleWhereUniqueInput
+    update: XOR<EmployeeScheduleUpdateWithoutSalonInput, EmployeeScheduleUncheckedUpdateWithoutSalonInput>
+    create: XOR<EmployeeScheduleCreateWithoutSalonInput, EmployeeScheduleUncheckedCreateWithoutSalonInput>
+  }
+
+  export type EmployeeScheduleUpdateWithWhereUniqueWithoutSalonInput = {
+    where: EmployeeScheduleWhereUniqueInput
+    data: XOR<EmployeeScheduleUpdateWithoutSalonInput, EmployeeScheduleUncheckedUpdateWithoutSalonInput>
+  }
+
+  export type EmployeeScheduleUpdateManyWithWhereWithoutSalonInput = {
+    where: EmployeeScheduleScalarWhereInput
+    data: XOR<EmployeeScheduleUpdateManyMutationInput, EmployeeScheduleUncheckedUpdateManyWithoutSalonInput>
+  }
+
+  export type EmployeeScheduleScalarWhereInput = {
+    AND?: EmployeeScheduleScalarWhereInput | EmployeeScheduleScalarWhereInput[]
+    OR?: EmployeeScheduleScalarWhereInput[]
+    NOT?: EmployeeScheduleScalarWhereInput | EmployeeScheduleScalarWhereInput[]
+    id?: StringFilter<"EmployeeSchedule"> | string
+    employeeId?: StringFilter<"EmployeeSchedule"> | string
+    salonId?: StringFilter<"EmployeeSchedule"> | string
+    dayOfWeek?: IntFilter<"EmployeeSchedule"> | number
+    startTime?: StringFilter<"EmployeeSchedule"> | string
+    endTime?: StringFilter<"EmployeeSchedule"> | string
+    createdAt?: DateTimeFilter<"EmployeeSchedule"> | Date | string
+    updatedAt?: DateTimeFilter<"EmployeeSchedule"> | Date | string
+  }
+
+  export type EmployeeExceptionUpsertWithWhereUniqueWithoutSalonInput = {
+    where: EmployeeExceptionWhereUniqueInput
+    update: XOR<EmployeeExceptionUpdateWithoutSalonInput, EmployeeExceptionUncheckedUpdateWithoutSalonInput>
+    create: XOR<EmployeeExceptionCreateWithoutSalonInput, EmployeeExceptionUncheckedCreateWithoutSalonInput>
+  }
+
+  export type EmployeeExceptionUpdateWithWhereUniqueWithoutSalonInput = {
+    where: EmployeeExceptionWhereUniqueInput
+    data: XOR<EmployeeExceptionUpdateWithoutSalonInput, EmployeeExceptionUncheckedUpdateWithoutSalonInput>
+  }
+
+  export type EmployeeExceptionUpdateManyWithWhereWithoutSalonInput = {
+    where: EmployeeExceptionScalarWhereInput
+    data: XOR<EmployeeExceptionUpdateManyMutationInput, EmployeeExceptionUncheckedUpdateManyWithoutSalonInput>
+  }
+
+  export type EmployeeExceptionScalarWhereInput = {
+    AND?: EmployeeExceptionScalarWhereInput | EmployeeExceptionScalarWhereInput[]
+    OR?: EmployeeExceptionScalarWhereInput[]
+    NOT?: EmployeeExceptionScalarWhereInput | EmployeeExceptionScalarWhereInput[]
+    id?: StringFilter<"EmployeeException"> | string
+    employeeId?: StringFilter<"EmployeeException"> | string
+    salonId?: StringFilter<"EmployeeException"> | string
+    date?: DateTimeFilter<"EmployeeException"> | Date | string
+    endDate?: DateTimeNullableFilter<"EmployeeException"> | Date | string | null
+    type?: StringFilter<"EmployeeException"> | string
+    reason?: StringNullableFilter<"EmployeeException"> | string | null
+    startTime?: StringNullableFilter<"EmployeeException"> | string | null
+    endTime?: StringNullableFilter<"EmployeeException"> | string | null
+    createdAt?: DateTimeFilter<"EmployeeException"> | Date | string
+    updatedAt?: DateTimeFilter<"EmployeeException"> | Date | string
   }
 
   export type AppointmentCreateWithoutEmployeeInput = {
@@ -45987,6 +49862,7 @@ export namespace Prisma {
   export type EmployeeSalonCreateWithoutEmployeeInput = {
     id?: string
     isPrimary?: boolean
+    scheduleMode?: $Enums.ScheduleMode
     createdAt?: Date | string
     updatedAt?: Date | string
     workingHours?: NullableJsonNullValueInput | InputJsonValue
@@ -45997,6 +49873,7 @@ export namespace Prisma {
     id?: string
     salonId: string
     isPrimary?: boolean
+    scheduleMode?: $Enums.ScheduleMode
     createdAt?: Date | string
     updatedAt?: Date | string
     workingHours?: NullableJsonNullValueInput | InputJsonValue
@@ -46071,6 +49948,72 @@ export namespace Prisma {
 
   export type EmployeeKPICreateManyEmployeeInputEnvelope = {
     data: EmployeeKPICreateManyEmployeeInput | EmployeeKPICreateManyEmployeeInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type EmployeeScheduleCreateWithoutEmployeeInput = {
+    id?: string
+    dayOfWeek: number
+    startTime: string
+    endTime: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    salon: SalonCreateNestedOneWithoutEmployeeSchedulesInput
+  }
+
+  export type EmployeeScheduleUncheckedCreateWithoutEmployeeInput = {
+    id?: string
+    salonId: string
+    dayOfWeek: number
+    startTime: string
+    endTime: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type EmployeeScheduleCreateOrConnectWithoutEmployeeInput = {
+    where: EmployeeScheduleWhereUniqueInput
+    create: XOR<EmployeeScheduleCreateWithoutEmployeeInput, EmployeeScheduleUncheckedCreateWithoutEmployeeInput>
+  }
+
+  export type EmployeeScheduleCreateManyEmployeeInputEnvelope = {
+    data: EmployeeScheduleCreateManyEmployeeInput | EmployeeScheduleCreateManyEmployeeInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type EmployeeExceptionCreateWithoutEmployeeInput = {
+    id?: string
+    date: Date | string
+    endDate?: Date | string | null
+    type: string
+    reason?: string | null
+    startTime?: string | null
+    endTime?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    salon: SalonCreateNestedOneWithoutEmployeeExceptionsInput
+  }
+
+  export type EmployeeExceptionUncheckedCreateWithoutEmployeeInput = {
+    id?: string
+    salonId: string
+    date: Date | string
+    endDate?: Date | string | null
+    type: string
+    reason?: string | null
+    startTime?: string | null
+    endTime?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type EmployeeExceptionCreateOrConnectWithoutEmployeeInput = {
+    where: EmployeeExceptionWhereUniqueInput
+    create: XOR<EmployeeExceptionCreateWithoutEmployeeInput, EmployeeExceptionUncheckedCreateWithoutEmployeeInput>
+  }
+
+  export type EmployeeExceptionCreateManyEmployeeInputEnvelope = {
+    data: EmployeeExceptionCreateManyEmployeeInput | EmployeeExceptionCreateManyEmployeeInput[]
     skipDuplicates?: boolean
   }
 
@@ -46293,6 +50236,38 @@ export namespace Prisma {
     updatedAt?: DateTimeFilter<"EmployeeKPI"> | Date | string
   }
 
+  export type EmployeeScheduleUpsertWithWhereUniqueWithoutEmployeeInput = {
+    where: EmployeeScheduleWhereUniqueInput
+    update: XOR<EmployeeScheduleUpdateWithoutEmployeeInput, EmployeeScheduleUncheckedUpdateWithoutEmployeeInput>
+    create: XOR<EmployeeScheduleCreateWithoutEmployeeInput, EmployeeScheduleUncheckedCreateWithoutEmployeeInput>
+  }
+
+  export type EmployeeScheduleUpdateWithWhereUniqueWithoutEmployeeInput = {
+    where: EmployeeScheduleWhereUniqueInput
+    data: XOR<EmployeeScheduleUpdateWithoutEmployeeInput, EmployeeScheduleUncheckedUpdateWithoutEmployeeInput>
+  }
+
+  export type EmployeeScheduleUpdateManyWithWhereWithoutEmployeeInput = {
+    where: EmployeeScheduleScalarWhereInput
+    data: XOR<EmployeeScheduleUpdateManyMutationInput, EmployeeScheduleUncheckedUpdateManyWithoutEmployeeInput>
+  }
+
+  export type EmployeeExceptionUpsertWithWhereUniqueWithoutEmployeeInput = {
+    where: EmployeeExceptionWhereUniqueInput
+    update: XOR<EmployeeExceptionUpdateWithoutEmployeeInput, EmployeeExceptionUncheckedUpdateWithoutEmployeeInput>
+    create: XOR<EmployeeExceptionCreateWithoutEmployeeInput, EmployeeExceptionUncheckedCreateWithoutEmployeeInput>
+  }
+
+  export type EmployeeExceptionUpdateWithWhereUniqueWithoutEmployeeInput = {
+    where: EmployeeExceptionWhereUniqueInput
+    data: XOR<EmployeeExceptionUpdateWithoutEmployeeInput, EmployeeExceptionUncheckedUpdateWithoutEmployeeInput>
+  }
+
+  export type EmployeeExceptionUpdateManyWithWhereWithoutEmployeeInput = {
+    where: EmployeeExceptionScalarWhereInput
+    data: XOR<EmployeeExceptionUpdateManyMutationInput, EmployeeExceptionUncheckedUpdateManyWithoutEmployeeInput>
+  }
+
   export type AppointmentCreateWithoutServiceInput = {
     id?: string
     date: Date | string
@@ -46455,6 +50430,8 @@ export namespace Prisma {
     reviews?: EmployeeReviewCreateNestedManyWithoutEmployeeInput
     employeeSalons?: EmployeeSalonCreateNestedManyWithoutEmployeeInput
     employeeKPIs?: EmployeeKPICreateNestedManyWithoutEmployeeInput
+    schedules?: EmployeeScheduleCreateNestedManyWithoutEmployeeInput
+    exceptions?: EmployeeExceptionCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutEmployeeServicesInput = {
@@ -46475,6 +50452,8 @@ export namespace Prisma {
     reviews?: EmployeeReviewUncheckedCreateNestedManyWithoutEmployeeInput
     employeeSalons?: EmployeeSalonUncheckedCreateNestedManyWithoutEmployeeInput
     employeeKPIs?: EmployeeKPIUncheckedCreateNestedManyWithoutEmployeeInput
+    schedules?: EmployeeScheduleUncheckedCreateNestedManyWithoutEmployeeInput
+    exceptions?: EmployeeExceptionUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutEmployeeServicesInput = {
@@ -46488,6 +50467,9 @@ export namespace Prisma {
     description?: string | null
     duration: number
     price: number
+    bufferBefore?: number
+    bufferAfter?: number
+    capacity?: number
     image?: string | null
     categoryId?: string | null
     createdAt?: Date | string
@@ -46502,6 +50484,9 @@ export namespace Prisma {
     description?: string | null
     duration: number
     price: number
+    bufferBefore?: number
+    bufferAfter?: number
+    capacity?: number
     image?: string | null
     categoryId?: string | null
     createdAt?: Date | string
@@ -46544,6 +50529,8 @@ export namespace Prisma {
     reviews?: EmployeeReviewUpdateManyWithoutEmployeeNestedInput
     employeeSalons?: EmployeeSalonUpdateManyWithoutEmployeeNestedInput
     employeeKPIs?: EmployeeKPIUpdateManyWithoutEmployeeNestedInput
+    schedules?: EmployeeScheduleUpdateManyWithoutEmployeeNestedInput
+    exceptions?: EmployeeExceptionUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutEmployeeServicesInput = {
@@ -46564,6 +50551,8 @@ export namespace Prisma {
     reviews?: EmployeeReviewUncheckedUpdateManyWithoutEmployeeNestedInput
     employeeSalons?: EmployeeSalonUncheckedUpdateManyWithoutEmployeeNestedInput
     employeeKPIs?: EmployeeKPIUncheckedUpdateManyWithoutEmployeeNestedInput
+    schedules?: EmployeeScheduleUncheckedUpdateManyWithoutEmployeeNestedInput
+    exceptions?: EmployeeExceptionUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type ServiceUpsertWithoutEmployeeServicesInput = {
@@ -46583,6 +50572,9 @@ export namespace Prisma {
     description?: NullableStringFieldUpdateOperationsInput | string | null
     duration?: IntFieldUpdateOperationsInput | number
     price?: FloatFieldUpdateOperationsInput | number
+    bufferBefore?: IntFieldUpdateOperationsInput | number
+    bufferAfter?: IntFieldUpdateOperationsInput | number
+    capacity?: IntFieldUpdateOperationsInput | number
     image?: NullableStringFieldUpdateOperationsInput | string | null
     categoryId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -46597,6 +50589,9 @@ export namespace Prisma {
     description?: NullableStringFieldUpdateOperationsInput | string | null
     duration?: IntFieldUpdateOperationsInput | number
     price?: FloatFieldUpdateOperationsInput | number
+    bufferBefore?: IntFieldUpdateOperationsInput | number
+    bufferAfter?: IntFieldUpdateOperationsInput | number
+    capacity?: IntFieldUpdateOperationsInput | number
     image?: NullableStringFieldUpdateOperationsInput | string | null
     categoryId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -46623,6 +50618,8 @@ export namespace Prisma {
     employeeSalons?: EmployeeSalonCreateNestedManyWithoutEmployeeInput
     employeeServices?: EmployeeServiceCreateNestedManyWithoutEmployeeInput
     employeeKPIs?: EmployeeKPICreateNestedManyWithoutEmployeeInput
+    schedules?: EmployeeScheduleCreateNestedManyWithoutEmployeeInput
+    exceptions?: EmployeeExceptionCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutAppointmentsInput = {
@@ -46643,6 +50640,8 @@ export namespace Prisma {
     employeeSalons?: EmployeeSalonUncheckedCreateNestedManyWithoutEmployeeInput
     employeeServices?: EmployeeServiceUncheckedCreateNestedManyWithoutEmployeeInput
     employeeKPIs?: EmployeeKPIUncheckedCreateNestedManyWithoutEmployeeInput
+    schedules?: EmployeeScheduleUncheckedCreateNestedManyWithoutEmployeeInput
+    exceptions?: EmployeeExceptionUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutAppointmentsInput = {
@@ -46700,6 +50699,9 @@ export namespace Prisma {
     phone: string
     email?: string | null
     openingHours?: NullableJsonNullValueInput | InputJsonValue
+    timezone?: string
+    industry?: $Enums.Industry
+    defaultBuffer?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     features?: SalonCreatefeaturesInput | string[]
@@ -46707,6 +50709,8 @@ export namespace Prisma {
     salonServices?: SalonServiceCreateNestedManyWithoutSalonInput
     inventoryItems?: InventoryItemCreateNestedManyWithoutSalonInput
     inventoryTransactions?: InventoryTransactionCreateNestedManyWithoutSalonInput
+    employeeSchedules?: EmployeeScheduleCreateNestedManyWithoutSalonInput
+    employeeExceptions?: EmployeeExceptionCreateNestedManyWithoutSalonInput
   }
 
   export type SalonUncheckedCreateWithoutAppointmentsInput = {
@@ -46718,6 +50722,9 @@ export namespace Prisma {
     phone: string
     email?: string | null
     openingHours?: NullableJsonNullValueInput | InputJsonValue
+    timezone?: string
+    industry?: $Enums.Industry
+    defaultBuffer?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     features?: SalonCreatefeaturesInput | string[]
@@ -46725,6 +50732,8 @@ export namespace Prisma {
     salonServices?: SalonServiceUncheckedCreateNestedManyWithoutSalonInput
     inventoryItems?: InventoryItemUncheckedCreateNestedManyWithoutSalonInput
     inventoryTransactions?: InventoryTransactionUncheckedCreateNestedManyWithoutSalonInput
+    employeeSchedules?: EmployeeScheduleUncheckedCreateNestedManyWithoutSalonInput
+    employeeExceptions?: EmployeeExceptionUncheckedCreateNestedManyWithoutSalonInput
   }
 
   export type SalonCreateOrConnectWithoutAppointmentsInput = {
@@ -46738,6 +50747,9 @@ export namespace Prisma {
     description?: string | null
     duration: number
     price: number
+    bufferBefore?: number
+    bufferAfter?: number
+    capacity?: number
     image?: string | null
     categoryId?: string | null
     createdAt?: Date | string
@@ -46752,6 +50764,9 @@ export namespace Prisma {
     description?: string | null
     duration: number
     price: number
+    bufferBefore?: number
+    bufferAfter?: number
+    capacity?: number
     image?: string | null
     categoryId?: string | null
     createdAt?: Date | string
@@ -46841,6 +50856,8 @@ export namespace Prisma {
     employeeSalons?: EmployeeSalonUpdateManyWithoutEmployeeNestedInput
     employeeServices?: EmployeeServiceUpdateManyWithoutEmployeeNestedInput
     employeeKPIs?: EmployeeKPIUpdateManyWithoutEmployeeNestedInput
+    schedules?: EmployeeScheduleUpdateManyWithoutEmployeeNestedInput
+    exceptions?: EmployeeExceptionUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutAppointmentsInput = {
@@ -46861,6 +50878,8 @@ export namespace Prisma {
     employeeSalons?: EmployeeSalonUncheckedUpdateManyWithoutEmployeeNestedInput
     employeeServices?: EmployeeServiceUncheckedUpdateManyWithoutEmployeeNestedInput
     employeeKPIs?: EmployeeKPIUncheckedUpdateManyWithoutEmployeeNestedInput
+    schedules?: EmployeeScheduleUncheckedUpdateManyWithoutEmployeeNestedInput
+    exceptions?: EmployeeExceptionUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type PromoCodeUpsertWithoutAppointmentsInput = {
@@ -46930,6 +50949,9 @@ export namespace Prisma {
     phone?: StringFieldUpdateOperationsInput | string
     email?: NullableStringFieldUpdateOperationsInput | string | null
     openingHours?: NullableJsonNullValueInput | InputJsonValue
+    timezone?: StringFieldUpdateOperationsInput | string
+    industry?: EnumIndustryFieldUpdateOperationsInput | $Enums.Industry
+    defaultBuffer?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     features?: SalonUpdatefeaturesInput | string[]
@@ -46937,6 +50959,8 @@ export namespace Prisma {
     salonServices?: SalonServiceUpdateManyWithoutSalonNestedInput
     inventoryItems?: InventoryItemUpdateManyWithoutSalonNestedInput
     inventoryTransactions?: InventoryTransactionUpdateManyWithoutSalonNestedInput
+    employeeSchedules?: EmployeeScheduleUpdateManyWithoutSalonNestedInput
+    employeeExceptions?: EmployeeExceptionUpdateManyWithoutSalonNestedInput
   }
 
   export type SalonUncheckedUpdateWithoutAppointmentsInput = {
@@ -46948,6 +50972,9 @@ export namespace Prisma {
     phone?: StringFieldUpdateOperationsInput | string
     email?: NullableStringFieldUpdateOperationsInput | string | null
     openingHours?: NullableJsonNullValueInput | InputJsonValue
+    timezone?: StringFieldUpdateOperationsInput | string
+    industry?: EnumIndustryFieldUpdateOperationsInput | $Enums.Industry
+    defaultBuffer?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     features?: SalonUpdatefeaturesInput | string[]
@@ -46955,6 +50982,8 @@ export namespace Prisma {
     salonServices?: SalonServiceUncheckedUpdateManyWithoutSalonNestedInput
     inventoryItems?: InventoryItemUncheckedUpdateManyWithoutSalonNestedInput
     inventoryTransactions?: InventoryTransactionUncheckedUpdateManyWithoutSalonNestedInput
+    employeeSchedules?: EmployeeScheduleUncheckedUpdateManyWithoutSalonNestedInput
+    employeeExceptions?: EmployeeExceptionUncheckedUpdateManyWithoutSalonNestedInput
   }
 
   export type ServiceUpsertWithoutAppointmentsInput = {
@@ -46974,6 +51003,9 @@ export namespace Prisma {
     description?: NullableStringFieldUpdateOperationsInput | string | null
     duration?: IntFieldUpdateOperationsInput | number
     price?: FloatFieldUpdateOperationsInput | number
+    bufferBefore?: IntFieldUpdateOperationsInput | number
+    bufferAfter?: IntFieldUpdateOperationsInput | number
+    capacity?: IntFieldUpdateOperationsInput | number
     image?: NullableStringFieldUpdateOperationsInput | string | null
     categoryId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -46988,6 +51020,9 @@ export namespace Prisma {
     description?: NullableStringFieldUpdateOperationsInput | string | null
     duration?: IntFieldUpdateOperationsInput | number
     price?: FloatFieldUpdateOperationsInput | number
+    bufferBefore?: IntFieldUpdateOperationsInput | number
+    bufferAfter?: IntFieldUpdateOperationsInput | number
+    capacity?: IntFieldUpdateOperationsInput | number
     image?: NullableStringFieldUpdateOperationsInput | string | null
     categoryId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -47267,6 +51302,8 @@ export namespace Prisma {
     employeeSalons?: EmployeeSalonCreateNestedManyWithoutEmployeeInput
     employeeServices?: EmployeeServiceCreateNestedManyWithoutEmployeeInput
     employeeKPIs?: EmployeeKPICreateNestedManyWithoutEmployeeInput
+    schedules?: EmployeeScheduleCreateNestedManyWithoutEmployeeInput
+    exceptions?: EmployeeExceptionCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutReviewsInput = {
@@ -47287,6 +51324,8 @@ export namespace Prisma {
     employeeSalons?: EmployeeSalonUncheckedCreateNestedManyWithoutEmployeeInput
     employeeServices?: EmployeeServiceUncheckedCreateNestedManyWithoutEmployeeInput
     employeeKPIs?: EmployeeKPIUncheckedCreateNestedManyWithoutEmployeeInput
+    schedules?: EmployeeScheduleUncheckedCreateNestedManyWithoutEmployeeInput
+    exceptions?: EmployeeExceptionUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutReviewsInput = {
@@ -47323,6 +51362,8 @@ export namespace Prisma {
     employeeSalons?: EmployeeSalonUpdateManyWithoutEmployeeNestedInput
     employeeServices?: EmployeeServiceUpdateManyWithoutEmployeeNestedInput
     employeeKPIs?: EmployeeKPIUpdateManyWithoutEmployeeNestedInput
+    schedules?: EmployeeScheduleUpdateManyWithoutEmployeeNestedInput
+    exceptions?: EmployeeExceptionUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutReviewsInput = {
@@ -47343,6 +51384,8 @@ export namespace Prisma {
     employeeSalons?: EmployeeSalonUncheckedUpdateManyWithoutEmployeeNestedInput
     employeeServices?: EmployeeServiceUncheckedUpdateManyWithoutEmployeeNestedInput
     employeeKPIs?: EmployeeKPIUncheckedUpdateManyWithoutEmployeeNestedInput
+    schedules?: EmployeeScheduleUncheckedUpdateManyWithoutEmployeeNestedInput
+    exceptions?: EmployeeExceptionUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type UserCreateWithoutPasswordResetTokensInput = {
@@ -47463,6 +51506,8 @@ export namespace Prisma {
     employeeSalons?: EmployeeSalonCreateNestedManyWithoutEmployeeInput
     employeeServices?: EmployeeServiceCreateNestedManyWithoutEmployeeInput
     employeeKPIs?: EmployeeKPICreateNestedManyWithoutEmployeeInput
+    schedules?: EmployeeScheduleCreateNestedManyWithoutEmployeeInput
+    exceptions?: EmployeeExceptionCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutNotificationSettingsInput = {
@@ -47483,6 +51528,8 @@ export namespace Prisma {
     employeeSalons?: EmployeeSalonUncheckedCreateNestedManyWithoutEmployeeInput
     employeeServices?: EmployeeServiceUncheckedCreateNestedManyWithoutEmployeeInput
     employeeKPIs?: EmployeeKPIUncheckedCreateNestedManyWithoutEmployeeInput
+    schedules?: EmployeeScheduleUncheckedCreateNestedManyWithoutEmployeeInput
+    exceptions?: EmployeeExceptionUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutNotificationSettingsInput = {
@@ -47519,6 +51566,8 @@ export namespace Prisma {
     employeeSalons?: EmployeeSalonUpdateManyWithoutEmployeeNestedInput
     employeeServices?: EmployeeServiceUpdateManyWithoutEmployeeNestedInput
     employeeKPIs?: EmployeeKPIUpdateManyWithoutEmployeeNestedInput
+    schedules?: EmployeeScheduleUpdateManyWithoutEmployeeNestedInput
+    exceptions?: EmployeeExceptionUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutNotificationSettingsInput = {
@@ -47539,6 +51588,8 @@ export namespace Prisma {
     employeeSalons?: EmployeeSalonUncheckedUpdateManyWithoutEmployeeNestedInput
     employeeServices?: EmployeeServiceUncheckedUpdateManyWithoutEmployeeNestedInput
     employeeKPIs?: EmployeeKPIUncheckedUpdateManyWithoutEmployeeNestedInput
+    schedules?: EmployeeScheduleUncheckedUpdateManyWithoutEmployeeNestedInput
+    exceptions?: EmployeeExceptionUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type AppointmentCreateWithoutPromoCodeInput = {
@@ -48069,6 +52120,8 @@ export namespace Prisma {
     reviews?: EmployeeReviewCreateNestedManyWithoutEmployeeInput
     employeeServices?: EmployeeServiceCreateNestedManyWithoutEmployeeInput
     employeeKPIs?: EmployeeKPICreateNestedManyWithoutEmployeeInput
+    schedules?: EmployeeScheduleCreateNestedManyWithoutEmployeeInput
+    exceptions?: EmployeeExceptionCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutEmployeeSalonsInput = {
@@ -48089,6 +52142,8 @@ export namespace Prisma {
     reviews?: EmployeeReviewUncheckedCreateNestedManyWithoutEmployeeInput
     employeeServices?: EmployeeServiceUncheckedCreateNestedManyWithoutEmployeeInput
     employeeKPIs?: EmployeeKPIUncheckedCreateNestedManyWithoutEmployeeInput
+    schedules?: EmployeeScheduleUncheckedCreateNestedManyWithoutEmployeeInput
+    exceptions?: EmployeeExceptionUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutEmployeeSalonsInput = {
@@ -48105,6 +52160,9 @@ export namespace Prisma {
     phone: string
     email?: string | null
     openingHours?: NullableJsonNullValueInput | InputJsonValue
+    timezone?: string
+    industry?: $Enums.Industry
+    defaultBuffer?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     features?: SalonCreatefeaturesInput | string[]
@@ -48112,6 +52170,8 @@ export namespace Prisma {
     salonServices?: SalonServiceCreateNestedManyWithoutSalonInput
     inventoryItems?: InventoryItemCreateNestedManyWithoutSalonInput
     inventoryTransactions?: InventoryTransactionCreateNestedManyWithoutSalonInput
+    employeeSchedules?: EmployeeScheduleCreateNestedManyWithoutSalonInput
+    employeeExceptions?: EmployeeExceptionCreateNestedManyWithoutSalonInput
   }
 
   export type SalonUncheckedCreateWithoutEmployeeSalonsInput = {
@@ -48123,6 +52183,9 @@ export namespace Prisma {
     phone: string
     email?: string | null
     openingHours?: NullableJsonNullValueInput | InputJsonValue
+    timezone?: string
+    industry?: $Enums.Industry
+    defaultBuffer?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     features?: SalonCreatefeaturesInput | string[]
@@ -48130,6 +52193,8 @@ export namespace Prisma {
     salonServices?: SalonServiceUncheckedCreateNestedManyWithoutSalonInput
     inventoryItems?: InventoryItemUncheckedCreateNestedManyWithoutSalonInput
     inventoryTransactions?: InventoryTransactionUncheckedCreateNestedManyWithoutSalonInput
+    employeeSchedules?: EmployeeScheduleUncheckedCreateNestedManyWithoutSalonInput
+    employeeExceptions?: EmployeeExceptionUncheckedCreateNestedManyWithoutSalonInput
   }
 
   export type SalonCreateOrConnectWithoutEmployeeSalonsInput = {
@@ -48166,6 +52231,8 @@ export namespace Prisma {
     reviews?: EmployeeReviewUpdateManyWithoutEmployeeNestedInput
     employeeServices?: EmployeeServiceUpdateManyWithoutEmployeeNestedInput
     employeeKPIs?: EmployeeKPIUpdateManyWithoutEmployeeNestedInput
+    schedules?: EmployeeScheduleUpdateManyWithoutEmployeeNestedInput
+    exceptions?: EmployeeExceptionUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutEmployeeSalonsInput = {
@@ -48186,6 +52253,8 @@ export namespace Prisma {
     reviews?: EmployeeReviewUncheckedUpdateManyWithoutEmployeeNestedInput
     employeeServices?: EmployeeServiceUncheckedUpdateManyWithoutEmployeeNestedInput
     employeeKPIs?: EmployeeKPIUncheckedUpdateManyWithoutEmployeeNestedInput
+    schedules?: EmployeeScheduleUncheckedUpdateManyWithoutEmployeeNestedInput
+    exceptions?: EmployeeExceptionUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type SalonUpsertWithoutEmployeeSalonsInput = {
@@ -48208,6 +52277,9 @@ export namespace Prisma {
     phone?: StringFieldUpdateOperationsInput | string
     email?: NullableStringFieldUpdateOperationsInput | string | null
     openingHours?: NullableJsonNullValueInput | InputJsonValue
+    timezone?: StringFieldUpdateOperationsInput | string
+    industry?: EnumIndustryFieldUpdateOperationsInput | $Enums.Industry
+    defaultBuffer?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     features?: SalonUpdatefeaturesInput | string[]
@@ -48215,6 +52287,8 @@ export namespace Prisma {
     salonServices?: SalonServiceUpdateManyWithoutSalonNestedInput
     inventoryItems?: InventoryItemUpdateManyWithoutSalonNestedInput
     inventoryTransactions?: InventoryTransactionUpdateManyWithoutSalonNestedInput
+    employeeSchedules?: EmployeeScheduleUpdateManyWithoutSalonNestedInput
+    employeeExceptions?: EmployeeExceptionUpdateManyWithoutSalonNestedInput
   }
 
   export type SalonUncheckedUpdateWithoutEmployeeSalonsInput = {
@@ -48226,6 +52300,9 @@ export namespace Prisma {
     phone?: StringFieldUpdateOperationsInput | string
     email?: NullableStringFieldUpdateOperationsInput | string | null
     openingHours?: NullableJsonNullValueInput | InputJsonValue
+    timezone?: StringFieldUpdateOperationsInput | string
+    industry?: EnumIndustryFieldUpdateOperationsInput | $Enums.Industry
+    defaultBuffer?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     features?: SalonUpdatefeaturesInput | string[]
@@ -48233,6 +52310,8 @@ export namespace Prisma {
     salonServices?: SalonServiceUncheckedUpdateManyWithoutSalonNestedInput
     inventoryItems?: InventoryItemUncheckedUpdateManyWithoutSalonNestedInput
     inventoryTransactions?: InventoryTransactionUncheckedUpdateManyWithoutSalonNestedInput
+    employeeSchedules?: EmployeeScheduleUncheckedUpdateManyWithoutSalonNestedInput
+    employeeExceptions?: EmployeeExceptionUncheckedUpdateManyWithoutSalonNestedInput
   }
 
   export type SalonCreateWithoutSalonServicesInput = {
@@ -48244,6 +52323,9 @@ export namespace Prisma {
     phone: string
     email?: string | null
     openingHours?: NullableJsonNullValueInput | InputJsonValue
+    timezone?: string
+    industry?: $Enums.Industry
+    defaultBuffer?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     features?: SalonCreatefeaturesInput | string[]
@@ -48251,6 +52333,8 @@ export namespace Prisma {
     employeeSalons?: EmployeeSalonCreateNestedManyWithoutSalonInput
     inventoryItems?: InventoryItemCreateNestedManyWithoutSalonInput
     inventoryTransactions?: InventoryTransactionCreateNestedManyWithoutSalonInput
+    employeeSchedules?: EmployeeScheduleCreateNestedManyWithoutSalonInput
+    employeeExceptions?: EmployeeExceptionCreateNestedManyWithoutSalonInput
   }
 
   export type SalonUncheckedCreateWithoutSalonServicesInput = {
@@ -48262,6 +52346,9 @@ export namespace Prisma {
     phone: string
     email?: string | null
     openingHours?: NullableJsonNullValueInput | InputJsonValue
+    timezone?: string
+    industry?: $Enums.Industry
+    defaultBuffer?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     features?: SalonCreatefeaturesInput | string[]
@@ -48269,6 +52356,8 @@ export namespace Prisma {
     employeeSalons?: EmployeeSalonUncheckedCreateNestedManyWithoutSalonInput
     inventoryItems?: InventoryItemUncheckedCreateNestedManyWithoutSalonInput
     inventoryTransactions?: InventoryTransactionUncheckedCreateNestedManyWithoutSalonInput
+    employeeSchedules?: EmployeeScheduleUncheckedCreateNestedManyWithoutSalonInput
+    employeeExceptions?: EmployeeExceptionUncheckedCreateNestedManyWithoutSalonInput
   }
 
   export type SalonCreateOrConnectWithoutSalonServicesInput = {
@@ -48282,6 +52371,9 @@ export namespace Prisma {
     description?: string | null
     duration: number
     price: number
+    bufferBefore?: number
+    bufferAfter?: number
+    capacity?: number
     image?: string | null
     categoryId?: string | null
     createdAt?: Date | string
@@ -48296,6 +52388,9 @@ export namespace Prisma {
     description?: string | null
     duration: number
     price: number
+    bufferBefore?: number
+    bufferAfter?: number
+    capacity?: number
     image?: string | null
     categoryId?: string | null
     createdAt?: Date | string
@@ -48329,6 +52424,9 @@ export namespace Prisma {
     phone?: StringFieldUpdateOperationsInput | string
     email?: NullableStringFieldUpdateOperationsInput | string | null
     openingHours?: NullableJsonNullValueInput | InputJsonValue
+    timezone?: StringFieldUpdateOperationsInput | string
+    industry?: EnumIndustryFieldUpdateOperationsInput | $Enums.Industry
+    defaultBuffer?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     features?: SalonUpdatefeaturesInput | string[]
@@ -48336,6 +52434,8 @@ export namespace Prisma {
     employeeSalons?: EmployeeSalonUpdateManyWithoutSalonNestedInput
     inventoryItems?: InventoryItemUpdateManyWithoutSalonNestedInput
     inventoryTransactions?: InventoryTransactionUpdateManyWithoutSalonNestedInput
+    employeeSchedules?: EmployeeScheduleUpdateManyWithoutSalonNestedInput
+    employeeExceptions?: EmployeeExceptionUpdateManyWithoutSalonNestedInput
   }
 
   export type SalonUncheckedUpdateWithoutSalonServicesInput = {
@@ -48347,6 +52447,9 @@ export namespace Prisma {
     phone?: StringFieldUpdateOperationsInput | string
     email?: NullableStringFieldUpdateOperationsInput | string | null
     openingHours?: NullableJsonNullValueInput | InputJsonValue
+    timezone?: StringFieldUpdateOperationsInput | string
+    industry?: EnumIndustryFieldUpdateOperationsInput | $Enums.Industry
+    defaultBuffer?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     features?: SalonUpdatefeaturesInput | string[]
@@ -48354,6 +52457,8 @@ export namespace Prisma {
     employeeSalons?: EmployeeSalonUncheckedUpdateManyWithoutSalonNestedInput
     inventoryItems?: InventoryItemUncheckedUpdateManyWithoutSalonNestedInput
     inventoryTransactions?: InventoryTransactionUncheckedUpdateManyWithoutSalonNestedInput
+    employeeSchedules?: EmployeeScheduleUncheckedUpdateManyWithoutSalonNestedInput
+    employeeExceptions?: EmployeeExceptionUncheckedUpdateManyWithoutSalonNestedInput
   }
 
   export type ServiceUpsertWithoutSalonServicesInput = {
@@ -48373,6 +52478,9 @@ export namespace Prisma {
     description?: NullableStringFieldUpdateOperationsInput | string | null
     duration?: IntFieldUpdateOperationsInput | number
     price?: FloatFieldUpdateOperationsInput | number
+    bufferBefore?: IntFieldUpdateOperationsInput | number
+    bufferAfter?: IntFieldUpdateOperationsInput | number
+    capacity?: IntFieldUpdateOperationsInput | number
     image?: NullableStringFieldUpdateOperationsInput | string | null
     categoryId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -48387,6 +52495,9 @@ export namespace Prisma {
     description?: NullableStringFieldUpdateOperationsInput | string | null
     duration?: IntFieldUpdateOperationsInput | number
     price?: FloatFieldUpdateOperationsInput | number
+    bufferBefore?: IntFieldUpdateOperationsInput | number
+    bufferAfter?: IntFieldUpdateOperationsInput | number
+    capacity?: IntFieldUpdateOperationsInput | number
     image?: NullableStringFieldUpdateOperationsInput | string | null
     categoryId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -48413,6 +52524,8 @@ export namespace Prisma {
     reviews?: EmployeeReviewCreateNestedManyWithoutEmployeeInput
     employeeSalons?: EmployeeSalonCreateNestedManyWithoutEmployeeInput
     employeeServices?: EmployeeServiceCreateNestedManyWithoutEmployeeInput
+    schedules?: EmployeeScheduleCreateNestedManyWithoutEmployeeInput
+    exceptions?: EmployeeExceptionCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutEmployeeKPIsInput = {
@@ -48433,6 +52546,8 @@ export namespace Prisma {
     reviews?: EmployeeReviewUncheckedCreateNestedManyWithoutEmployeeInput
     employeeSalons?: EmployeeSalonUncheckedCreateNestedManyWithoutEmployeeInput
     employeeServices?: EmployeeServiceUncheckedCreateNestedManyWithoutEmployeeInput
+    schedules?: EmployeeScheduleUncheckedCreateNestedManyWithoutEmployeeInput
+    exceptions?: EmployeeExceptionUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutEmployeeKPIsInput = {
@@ -48469,6 +52584,8 @@ export namespace Prisma {
     reviews?: EmployeeReviewUpdateManyWithoutEmployeeNestedInput
     employeeSalons?: EmployeeSalonUpdateManyWithoutEmployeeNestedInput
     employeeServices?: EmployeeServiceUpdateManyWithoutEmployeeNestedInput
+    schedules?: EmployeeScheduleUpdateManyWithoutEmployeeNestedInput
+    exceptions?: EmployeeExceptionUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutEmployeeKPIsInput = {
@@ -48489,6 +52606,8 @@ export namespace Prisma {
     reviews?: EmployeeReviewUncheckedUpdateManyWithoutEmployeeNestedInput
     employeeSalons?: EmployeeSalonUncheckedUpdateManyWithoutEmployeeNestedInput
     employeeServices?: EmployeeServiceUncheckedUpdateManyWithoutEmployeeNestedInput
+    schedules?: EmployeeScheduleUncheckedUpdateManyWithoutEmployeeNestedInput
+    exceptions?: EmployeeExceptionUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type ProductCreateWithoutCategoryInput = {
@@ -48874,6 +52993,9 @@ export namespace Prisma {
     phone: string
     email?: string | null
     openingHours?: NullableJsonNullValueInput | InputJsonValue
+    timezone?: string
+    industry?: $Enums.Industry
+    defaultBuffer?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     features?: SalonCreatefeaturesInput | string[]
@@ -48881,6 +53003,8 @@ export namespace Prisma {
     employeeSalons?: EmployeeSalonCreateNestedManyWithoutSalonInput
     salonServices?: SalonServiceCreateNestedManyWithoutSalonInput
     inventoryTransactions?: InventoryTransactionCreateNestedManyWithoutSalonInput
+    employeeSchedules?: EmployeeScheduleCreateNestedManyWithoutSalonInput
+    employeeExceptions?: EmployeeExceptionCreateNestedManyWithoutSalonInput
   }
 
   export type SalonUncheckedCreateWithoutInventoryItemsInput = {
@@ -48892,6 +53016,9 @@ export namespace Prisma {
     phone: string
     email?: string | null
     openingHours?: NullableJsonNullValueInput | InputJsonValue
+    timezone?: string
+    industry?: $Enums.Industry
+    defaultBuffer?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     features?: SalonCreatefeaturesInput | string[]
@@ -48899,6 +53026,8 @@ export namespace Prisma {
     employeeSalons?: EmployeeSalonUncheckedCreateNestedManyWithoutSalonInput
     salonServices?: SalonServiceUncheckedCreateNestedManyWithoutSalonInput
     inventoryTransactions?: InventoryTransactionUncheckedCreateNestedManyWithoutSalonInput
+    employeeSchedules?: EmployeeScheduleUncheckedCreateNestedManyWithoutSalonInput
+    employeeExceptions?: EmployeeExceptionUncheckedCreateNestedManyWithoutSalonInput
   }
 
   export type SalonCreateOrConnectWithoutInventoryItemsInput = {
@@ -48971,6 +53100,9 @@ export namespace Prisma {
     phone?: StringFieldUpdateOperationsInput | string
     email?: NullableStringFieldUpdateOperationsInput | string | null
     openingHours?: NullableJsonNullValueInput | InputJsonValue
+    timezone?: StringFieldUpdateOperationsInput | string
+    industry?: EnumIndustryFieldUpdateOperationsInput | $Enums.Industry
+    defaultBuffer?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     features?: SalonUpdatefeaturesInput | string[]
@@ -48978,6 +53110,8 @@ export namespace Prisma {
     employeeSalons?: EmployeeSalonUpdateManyWithoutSalonNestedInput
     salonServices?: SalonServiceUpdateManyWithoutSalonNestedInput
     inventoryTransactions?: InventoryTransactionUpdateManyWithoutSalonNestedInput
+    employeeSchedules?: EmployeeScheduleUpdateManyWithoutSalonNestedInput
+    employeeExceptions?: EmployeeExceptionUpdateManyWithoutSalonNestedInput
   }
 
   export type SalonUncheckedUpdateWithoutInventoryItemsInput = {
@@ -48989,6 +53123,9 @@ export namespace Prisma {
     phone?: StringFieldUpdateOperationsInput | string
     email?: NullableStringFieldUpdateOperationsInput | string | null
     openingHours?: NullableJsonNullValueInput | InputJsonValue
+    timezone?: StringFieldUpdateOperationsInput | string
+    industry?: EnumIndustryFieldUpdateOperationsInput | $Enums.Industry
+    defaultBuffer?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     features?: SalonUpdatefeaturesInput | string[]
@@ -48996,6 +53133,8 @@ export namespace Prisma {
     employeeSalons?: EmployeeSalonUncheckedUpdateManyWithoutSalonNestedInput
     salonServices?: SalonServiceUncheckedUpdateManyWithoutSalonNestedInput
     inventoryTransactions?: InventoryTransactionUncheckedUpdateManyWithoutSalonNestedInput
+    employeeSchedules?: EmployeeScheduleUncheckedUpdateManyWithoutSalonNestedInput
+    employeeExceptions?: EmployeeExceptionUncheckedUpdateManyWithoutSalonNestedInput
   }
 
   export type ProductCreateWithoutTransactionsInput = {
@@ -49046,6 +53185,9 @@ export namespace Prisma {
     phone: string
     email?: string | null
     openingHours?: NullableJsonNullValueInput | InputJsonValue
+    timezone?: string
+    industry?: $Enums.Industry
+    defaultBuffer?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     features?: SalonCreatefeaturesInput | string[]
@@ -49053,6 +53195,8 @@ export namespace Prisma {
     employeeSalons?: EmployeeSalonCreateNestedManyWithoutSalonInput
     salonServices?: SalonServiceCreateNestedManyWithoutSalonInput
     inventoryItems?: InventoryItemCreateNestedManyWithoutSalonInput
+    employeeSchedules?: EmployeeScheduleCreateNestedManyWithoutSalonInput
+    employeeExceptions?: EmployeeExceptionCreateNestedManyWithoutSalonInput
   }
 
   export type SalonUncheckedCreateWithoutInventoryTransactionsInput = {
@@ -49064,6 +53208,9 @@ export namespace Prisma {
     phone: string
     email?: string | null
     openingHours?: NullableJsonNullValueInput | InputJsonValue
+    timezone?: string
+    industry?: $Enums.Industry
+    defaultBuffer?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     features?: SalonCreatefeaturesInput | string[]
@@ -49071,6 +53218,8 @@ export namespace Prisma {
     employeeSalons?: EmployeeSalonUncheckedCreateNestedManyWithoutSalonInput
     salonServices?: SalonServiceUncheckedCreateNestedManyWithoutSalonInput
     inventoryItems?: InventoryItemUncheckedCreateNestedManyWithoutSalonInput
+    employeeSchedules?: EmployeeScheduleUncheckedCreateNestedManyWithoutSalonInput
+    employeeExceptions?: EmployeeExceptionUncheckedCreateNestedManyWithoutSalonInput
   }
 
   export type SalonCreateOrConnectWithoutInventoryTransactionsInput = {
@@ -49143,6 +53292,9 @@ export namespace Prisma {
     phone?: StringFieldUpdateOperationsInput | string
     email?: NullableStringFieldUpdateOperationsInput | string | null
     openingHours?: NullableJsonNullValueInput | InputJsonValue
+    timezone?: StringFieldUpdateOperationsInput | string
+    industry?: EnumIndustryFieldUpdateOperationsInput | $Enums.Industry
+    defaultBuffer?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     features?: SalonUpdatefeaturesInput | string[]
@@ -49150,6 +53302,8 @@ export namespace Prisma {
     employeeSalons?: EmployeeSalonUpdateManyWithoutSalonNestedInput
     salonServices?: SalonServiceUpdateManyWithoutSalonNestedInput
     inventoryItems?: InventoryItemUpdateManyWithoutSalonNestedInput
+    employeeSchedules?: EmployeeScheduleUpdateManyWithoutSalonNestedInput
+    employeeExceptions?: EmployeeExceptionUpdateManyWithoutSalonNestedInput
   }
 
   export type SalonUncheckedUpdateWithoutInventoryTransactionsInput = {
@@ -49161,6 +53315,9 @@ export namespace Prisma {
     phone?: StringFieldUpdateOperationsInput | string
     email?: NullableStringFieldUpdateOperationsInput | string | null
     openingHours?: NullableJsonNullValueInput | InputJsonValue
+    timezone?: StringFieldUpdateOperationsInput | string
+    industry?: EnumIndustryFieldUpdateOperationsInput | $Enums.Industry
+    defaultBuffer?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     features?: SalonUpdatefeaturesInput | string[]
@@ -49168,6 +53325,432 @@ export namespace Prisma {
     employeeSalons?: EmployeeSalonUncheckedUpdateManyWithoutSalonNestedInput
     salonServices?: SalonServiceUncheckedUpdateManyWithoutSalonNestedInput
     inventoryItems?: InventoryItemUncheckedUpdateManyWithoutSalonNestedInput
+    employeeSchedules?: EmployeeScheduleUncheckedUpdateManyWithoutSalonNestedInput
+    employeeExceptions?: EmployeeExceptionUncheckedUpdateManyWithoutSalonNestedInput
+  }
+
+  export type EmployeeCreateWithoutSchedulesInput = {
+    id?: string
+    name: string
+    position: string
+    bio?: string | null
+    image?: string | null
+    phone?: string | null
+    email?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    commission?: number
+    rating?: number
+    appointments?: AppointmentCreateNestedManyWithoutEmployeeInput
+    user?: UserCreateNestedOneWithoutEmployeeInput
+    notificationSettings?: EmployeeNotificationSettingsCreateNestedOneWithoutEmployeeInput
+    reviews?: EmployeeReviewCreateNestedManyWithoutEmployeeInput
+    employeeSalons?: EmployeeSalonCreateNestedManyWithoutEmployeeInput
+    employeeServices?: EmployeeServiceCreateNestedManyWithoutEmployeeInput
+    employeeKPIs?: EmployeeKPICreateNestedManyWithoutEmployeeInput
+    exceptions?: EmployeeExceptionCreateNestedManyWithoutEmployeeInput
+  }
+
+  export type EmployeeUncheckedCreateWithoutSchedulesInput = {
+    id?: string
+    userId?: string | null
+    name: string
+    position: string
+    bio?: string | null
+    image?: string | null
+    phone?: string | null
+    email?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    commission?: number
+    rating?: number
+    appointments?: AppointmentUncheckedCreateNestedManyWithoutEmployeeInput
+    notificationSettings?: EmployeeNotificationSettingsUncheckedCreateNestedOneWithoutEmployeeInput
+    reviews?: EmployeeReviewUncheckedCreateNestedManyWithoutEmployeeInput
+    employeeSalons?: EmployeeSalonUncheckedCreateNestedManyWithoutEmployeeInput
+    employeeServices?: EmployeeServiceUncheckedCreateNestedManyWithoutEmployeeInput
+    employeeKPIs?: EmployeeKPIUncheckedCreateNestedManyWithoutEmployeeInput
+    exceptions?: EmployeeExceptionUncheckedCreateNestedManyWithoutEmployeeInput
+  }
+
+  export type EmployeeCreateOrConnectWithoutSchedulesInput = {
+    where: EmployeeWhereUniqueInput
+    create: XOR<EmployeeCreateWithoutSchedulesInput, EmployeeUncheckedCreateWithoutSchedulesInput>
+  }
+
+  export type SalonCreateWithoutEmployeeSchedulesInput = {
+    id?: string
+    name: string
+    address: string
+    description?: string | null
+    image?: string | null
+    phone: string
+    email?: string | null
+    openingHours?: NullableJsonNullValueInput | InputJsonValue
+    timezone?: string
+    industry?: $Enums.Industry
+    defaultBuffer?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    features?: SalonCreatefeaturesInput | string[]
+    appointments?: AppointmentCreateNestedManyWithoutSalonInput
+    employeeSalons?: EmployeeSalonCreateNestedManyWithoutSalonInput
+    salonServices?: SalonServiceCreateNestedManyWithoutSalonInput
+    inventoryItems?: InventoryItemCreateNestedManyWithoutSalonInput
+    inventoryTransactions?: InventoryTransactionCreateNestedManyWithoutSalonInput
+    employeeExceptions?: EmployeeExceptionCreateNestedManyWithoutSalonInput
+  }
+
+  export type SalonUncheckedCreateWithoutEmployeeSchedulesInput = {
+    id?: string
+    name: string
+    address: string
+    description?: string | null
+    image?: string | null
+    phone: string
+    email?: string | null
+    openingHours?: NullableJsonNullValueInput | InputJsonValue
+    timezone?: string
+    industry?: $Enums.Industry
+    defaultBuffer?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    features?: SalonCreatefeaturesInput | string[]
+    appointments?: AppointmentUncheckedCreateNestedManyWithoutSalonInput
+    employeeSalons?: EmployeeSalonUncheckedCreateNestedManyWithoutSalonInput
+    salonServices?: SalonServiceUncheckedCreateNestedManyWithoutSalonInput
+    inventoryItems?: InventoryItemUncheckedCreateNestedManyWithoutSalonInput
+    inventoryTransactions?: InventoryTransactionUncheckedCreateNestedManyWithoutSalonInput
+    employeeExceptions?: EmployeeExceptionUncheckedCreateNestedManyWithoutSalonInput
+  }
+
+  export type SalonCreateOrConnectWithoutEmployeeSchedulesInput = {
+    where: SalonWhereUniqueInput
+    create: XOR<SalonCreateWithoutEmployeeSchedulesInput, SalonUncheckedCreateWithoutEmployeeSchedulesInput>
+  }
+
+  export type EmployeeUpsertWithoutSchedulesInput = {
+    update: XOR<EmployeeUpdateWithoutSchedulesInput, EmployeeUncheckedUpdateWithoutSchedulesInput>
+    create: XOR<EmployeeCreateWithoutSchedulesInput, EmployeeUncheckedCreateWithoutSchedulesInput>
+    where?: EmployeeWhereInput
+  }
+
+  export type EmployeeUpdateToOneWithWhereWithoutSchedulesInput = {
+    where?: EmployeeWhereInput
+    data: XOR<EmployeeUpdateWithoutSchedulesInput, EmployeeUncheckedUpdateWithoutSchedulesInput>
+  }
+
+  export type EmployeeUpdateWithoutSchedulesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    position?: StringFieldUpdateOperationsInput | string
+    bio?: NullableStringFieldUpdateOperationsInput | string | null
+    image?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    commission?: FloatFieldUpdateOperationsInput | number
+    rating?: FloatFieldUpdateOperationsInput | number
+    appointments?: AppointmentUpdateManyWithoutEmployeeNestedInput
+    user?: UserUpdateOneWithoutEmployeeNestedInput
+    notificationSettings?: EmployeeNotificationSettingsUpdateOneWithoutEmployeeNestedInput
+    reviews?: EmployeeReviewUpdateManyWithoutEmployeeNestedInput
+    employeeSalons?: EmployeeSalonUpdateManyWithoutEmployeeNestedInput
+    employeeServices?: EmployeeServiceUpdateManyWithoutEmployeeNestedInput
+    employeeKPIs?: EmployeeKPIUpdateManyWithoutEmployeeNestedInput
+    exceptions?: EmployeeExceptionUpdateManyWithoutEmployeeNestedInput
+  }
+
+  export type EmployeeUncheckedUpdateWithoutSchedulesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
+    name?: StringFieldUpdateOperationsInput | string
+    position?: StringFieldUpdateOperationsInput | string
+    bio?: NullableStringFieldUpdateOperationsInput | string | null
+    image?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    commission?: FloatFieldUpdateOperationsInput | number
+    rating?: FloatFieldUpdateOperationsInput | number
+    appointments?: AppointmentUncheckedUpdateManyWithoutEmployeeNestedInput
+    notificationSettings?: EmployeeNotificationSettingsUncheckedUpdateOneWithoutEmployeeNestedInput
+    reviews?: EmployeeReviewUncheckedUpdateManyWithoutEmployeeNestedInput
+    employeeSalons?: EmployeeSalonUncheckedUpdateManyWithoutEmployeeNestedInput
+    employeeServices?: EmployeeServiceUncheckedUpdateManyWithoutEmployeeNestedInput
+    employeeKPIs?: EmployeeKPIUncheckedUpdateManyWithoutEmployeeNestedInput
+    exceptions?: EmployeeExceptionUncheckedUpdateManyWithoutEmployeeNestedInput
+  }
+
+  export type SalonUpsertWithoutEmployeeSchedulesInput = {
+    update: XOR<SalonUpdateWithoutEmployeeSchedulesInput, SalonUncheckedUpdateWithoutEmployeeSchedulesInput>
+    create: XOR<SalonCreateWithoutEmployeeSchedulesInput, SalonUncheckedCreateWithoutEmployeeSchedulesInput>
+    where?: SalonWhereInput
+  }
+
+  export type SalonUpdateToOneWithWhereWithoutEmployeeSchedulesInput = {
+    where?: SalonWhereInput
+    data: XOR<SalonUpdateWithoutEmployeeSchedulesInput, SalonUncheckedUpdateWithoutEmployeeSchedulesInput>
+  }
+
+  export type SalonUpdateWithoutEmployeeSchedulesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    address?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    image?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: StringFieldUpdateOperationsInput | string
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    openingHours?: NullableJsonNullValueInput | InputJsonValue
+    timezone?: StringFieldUpdateOperationsInput | string
+    industry?: EnumIndustryFieldUpdateOperationsInput | $Enums.Industry
+    defaultBuffer?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    features?: SalonUpdatefeaturesInput | string[]
+    appointments?: AppointmentUpdateManyWithoutSalonNestedInput
+    employeeSalons?: EmployeeSalonUpdateManyWithoutSalonNestedInput
+    salonServices?: SalonServiceUpdateManyWithoutSalonNestedInput
+    inventoryItems?: InventoryItemUpdateManyWithoutSalonNestedInput
+    inventoryTransactions?: InventoryTransactionUpdateManyWithoutSalonNestedInput
+    employeeExceptions?: EmployeeExceptionUpdateManyWithoutSalonNestedInput
+  }
+
+  export type SalonUncheckedUpdateWithoutEmployeeSchedulesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    address?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    image?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: StringFieldUpdateOperationsInput | string
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    openingHours?: NullableJsonNullValueInput | InputJsonValue
+    timezone?: StringFieldUpdateOperationsInput | string
+    industry?: EnumIndustryFieldUpdateOperationsInput | $Enums.Industry
+    defaultBuffer?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    features?: SalonUpdatefeaturesInput | string[]
+    appointments?: AppointmentUncheckedUpdateManyWithoutSalonNestedInput
+    employeeSalons?: EmployeeSalonUncheckedUpdateManyWithoutSalonNestedInput
+    salonServices?: SalonServiceUncheckedUpdateManyWithoutSalonNestedInput
+    inventoryItems?: InventoryItemUncheckedUpdateManyWithoutSalonNestedInput
+    inventoryTransactions?: InventoryTransactionUncheckedUpdateManyWithoutSalonNestedInput
+    employeeExceptions?: EmployeeExceptionUncheckedUpdateManyWithoutSalonNestedInput
+  }
+
+  export type EmployeeCreateWithoutExceptionsInput = {
+    id?: string
+    name: string
+    position: string
+    bio?: string | null
+    image?: string | null
+    phone?: string | null
+    email?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    commission?: number
+    rating?: number
+    appointments?: AppointmentCreateNestedManyWithoutEmployeeInput
+    user?: UserCreateNestedOneWithoutEmployeeInput
+    notificationSettings?: EmployeeNotificationSettingsCreateNestedOneWithoutEmployeeInput
+    reviews?: EmployeeReviewCreateNestedManyWithoutEmployeeInput
+    employeeSalons?: EmployeeSalonCreateNestedManyWithoutEmployeeInput
+    employeeServices?: EmployeeServiceCreateNestedManyWithoutEmployeeInput
+    employeeKPIs?: EmployeeKPICreateNestedManyWithoutEmployeeInput
+    schedules?: EmployeeScheduleCreateNestedManyWithoutEmployeeInput
+  }
+
+  export type EmployeeUncheckedCreateWithoutExceptionsInput = {
+    id?: string
+    userId?: string | null
+    name: string
+    position: string
+    bio?: string | null
+    image?: string | null
+    phone?: string | null
+    email?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    commission?: number
+    rating?: number
+    appointments?: AppointmentUncheckedCreateNestedManyWithoutEmployeeInput
+    notificationSettings?: EmployeeNotificationSettingsUncheckedCreateNestedOneWithoutEmployeeInput
+    reviews?: EmployeeReviewUncheckedCreateNestedManyWithoutEmployeeInput
+    employeeSalons?: EmployeeSalonUncheckedCreateNestedManyWithoutEmployeeInput
+    employeeServices?: EmployeeServiceUncheckedCreateNestedManyWithoutEmployeeInput
+    employeeKPIs?: EmployeeKPIUncheckedCreateNestedManyWithoutEmployeeInput
+    schedules?: EmployeeScheduleUncheckedCreateNestedManyWithoutEmployeeInput
+  }
+
+  export type EmployeeCreateOrConnectWithoutExceptionsInput = {
+    where: EmployeeWhereUniqueInput
+    create: XOR<EmployeeCreateWithoutExceptionsInput, EmployeeUncheckedCreateWithoutExceptionsInput>
+  }
+
+  export type SalonCreateWithoutEmployeeExceptionsInput = {
+    id?: string
+    name: string
+    address: string
+    description?: string | null
+    image?: string | null
+    phone: string
+    email?: string | null
+    openingHours?: NullableJsonNullValueInput | InputJsonValue
+    timezone?: string
+    industry?: $Enums.Industry
+    defaultBuffer?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    features?: SalonCreatefeaturesInput | string[]
+    appointments?: AppointmentCreateNestedManyWithoutSalonInput
+    employeeSalons?: EmployeeSalonCreateNestedManyWithoutSalonInput
+    salonServices?: SalonServiceCreateNestedManyWithoutSalonInput
+    inventoryItems?: InventoryItemCreateNestedManyWithoutSalonInput
+    inventoryTransactions?: InventoryTransactionCreateNestedManyWithoutSalonInput
+    employeeSchedules?: EmployeeScheduleCreateNestedManyWithoutSalonInput
+  }
+
+  export type SalonUncheckedCreateWithoutEmployeeExceptionsInput = {
+    id?: string
+    name: string
+    address: string
+    description?: string | null
+    image?: string | null
+    phone: string
+    email?: string | null
+    openingHours?: NullableJsonNullValueInput | InputJsonValue
+    timezone?: string
+    industry?: $Enums.Industry
+    defaultBuffer?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    features?: SalonCreatefeaturesInput | string[]
+    appointments?: AppointmentUncheckedCreateNestedManyWithoutSalonInput
+    employeeSalons?: EmployeeSalonUncheckedCreateNestedManyWithoutSalonInput
+    salonServices?: SalonServiceUncheckedCreateNestedManyWithoutSalonInput
+    inventoryItems?: InventoryItemUncheckedCreateNestedManyWithoutSalonInput
+    inventoryTransactions?: InventoryTransactionUncheckedCreateNestedManyWithoutSalonInput
+    employeeSchedules?: EmployeeScheduleUncheckedCreateNestedManyWithoutSalonInput
+  }
+
+  export type SalonCreateOrConnectWithoutEmployeeExceptionsInput = {
+    where: SalonWhereUniqueInput
+    create: XOR<SalonCreateWithoutEmployeeExceptionsInput, SalonUncheckedCreateWithoutEmployeeExceptionsInput>
+  }
+
+  export type EmployeeUpsertWithoutExceptionsInput = {
+    update: XOR<EmployeeUpdateWithoutExceptionsInput, EmployeeUncheckedUpdateWithoutExceptionsInput>
+    create: XOR<EmployeeCreateWithoutExceptionsInput, EmployeeUncheckedCreateWithoutExceptionsInput>
+    where?: EmployeeWhereInput
+  }
+
+  export type EmployeeUpdateToOneWithWhereWithoutExceptionsInput = {
+    where?: EmployeeWhereInput
+    data: XOR<EmployeeUpdateWithoutExceptionsInput, EmployeeUncheckedUpdateWithoutExceptionsInput>
+  }
+
+  export type EmployeeUpdateWithoutExceptionsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    position?: StringFieldUpdateOperationsInput | string
+    bio?: NullableStringFieldUpdateOperationsInput | string | null
+    image?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    commission?: FloatFieldUpdateOperationsInput | number
+    rating?: FloatFieldUpdateOperationsInput | number
+    appointments?: AppointmentUpdateManyWithoutEmployeeNestedInput
+    user?: UserUpdateOneWithoutEmployeeNestedInput
+    notificationSettings?: EmployeeNotificationSettingsUpdateOneWithoutEmployeeNestedInput
+    reviews?: EmployeeReviewUpdateManyWithoutEmployeeNestedInput
+    employeeSalons?: EmployeeSalonUpdateManyWithoutEmployeeNestedInput
+    employeeServices?: EmployeeServiceUpdateManyWithoutEmployeeNestedInput
+    employeeKPIs?: EmployeeKPIUpdateManyWithoutEmployeeNestedInput
+    schedules?: EmployeeScheduleUpdateManyWithoutEmployeeNestedInput
+  }
+
+  export type EmployeeUncheckedUpdateWithoutExceptionsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
+    name?: StringFieldUpdateOperationsInput | string
+    position?: StringFieldUpdateOperationsInput | string
+    bio?: NullableStringFieldUpdateOperationsInput | string | null
+    image?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    commission?: FloatFieldUpdateOperationsInput | number
+    rating?: FloatFieldUpdateOperationsInput | number
+    appointments?: AppointmentUncheckedUpdateManyWithoutEmployeeNestedInput
+    notificationSettings?: EmployeeNotificationSettingsUncheckedUpdateOneWithoutEmployeeNestedInput
+    reviews?: EmployeeReviewUncheckedUpdateManyWithoutEmployeeNestedInput
+    employeeSalons?: EmployeeSalonUncheckedUpdateManyWithoutEmployeeNestedInput
+    employeeServices?: EmployeeServiceUncheckedUpdateManyWithoutEmployeeNestedInput
+    employeeKPIs?: EmployeeKPIUncheckedUpdateManyWithoutEmployeeNestedInput
+    schedules?: EmployeeScheduleUncheckedUpdateManyWithoutEmployeeNestedInput
+  }
+
+  export type SalonUpsertWithoutEmployeeExceptionsInput = {
+    update: XOR<SalonUpdateWithoutEmployeeExceptionsInput, SalonUncheckedUpdateWithoutEmployeeExceptionsInput>
+    create: XOR<SalonCreateWithoutEmployeeExceptionsInput, SalonUncheckedCreateWithoutEmployeeExceptionsInput>
+    where?: SalonWhereInput
+  }
+
+  export type SalonUpdateToOneWithWhereWithoutEmployeeExceptionsInput = {
+    where?: SalonWhereInput
+    data: XOR<SalonUpdateWithoutEmployeeExceptionsInput, SalonUncheckedUpdateWithoutEmployeeExceptionsInput>
+  }
+
+  export type SalonUpdateWithoutEmployeeExceptionsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    address?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    image?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: StringFieldUpdateOperationsInput | string
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    openingHours?: NullableJsonNullValueInput | InputJsonValue
+    timezone?: StringFieldUpdateOperationsInput | string
+    industry?: EnumIndustryFieldUpdateOperationsInput | $Enums.Industry
+    defaultBuffer?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    features?: SalonUpdatefeaturesInput | string[]
+    appointments?: AppointmentUpdateManyWithoutSalonNestedInput
+    employeeSalons?: EmployeeSalonUpdateManyWithoutSalonNestedInput
+    salonServices?: SalonServiceUpdateManyWithoutSalonNestedInput
+    inventoryItems?: InventoryItemUpdateManyWithoutSalonNestedInput
+    inventoryTransactions?: InventoryTransactionUpdateManyWithoutSalonNestedInput
+    employeeSchedules?: EmployeeScheduleUpdateManyWithoutSalonNestedInput
+  }
+
+  export type SalonUncheckedUpdateWithoutEmployeeExceptionsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    address?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    image?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: StringFieldUpdateOperationsInput | string
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    openingHours?: NullableJsonNullValueInput | InputJsonValue
+    timezone?: StringFieldUpdateOperationsInput | string
+    industry?: EnumIndustryFieldUpdateOperationsInput | $Enums.Industry
+    defaultBuffer?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    features?: SalonUpdatefeaturesInput | string[]
+    appointments?: AppointmentUncheckedUpdateManyWithoutSalonNestedInput
+    employeeSalons?: EmployeeSalonUncheckedUpdateManyWithoutSalonNestedInput
+    salonServices?: SalonServiceUncheckedUpdateManyWithoutSalonNestedInput
+    inventoryItems?: InventoryItemUncheckedUpdateManyWithoutSalonNestedInput
+    inventoryTransactions?: InventoryTransactionUncheckedUpdateManyWithoutSalonNestedInput
+    employeeSchedules?: EmployeeScheduleUncheckedUpdateManyWithoutSalonNestedInput
   }
 
   export type AccountCreateManyUserInput = {
@@ -49410,6 +53993,7 @@ export namespace Prisma {
     id?: string
     employeeId: string
     isPrimary?: boolean
+    scheduleMode?: $Enums.ScheduleMode
     createdAt?: Date | string
     updatedAt?: Date | string
     workingHours?: NullableJsonNullValueInput | InputJsonValue
@@ -49441,6 +54025,29 @@ export namespace Prisma {
     reason?: string | null
     performedBy?: string | null
     date?: Date | string
+  }
+
+  export type EmployeeScheduleCreateManySalonInput = {
+    id?: string
+    employeeId: string
+    dayOfWeek: number
+    startTime: string
+    endTime: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type EmployeeExceptionCreateManySalonInput = {
+    id?: string
+    employeeId: string
+    date: Date | string
+    endDate?: Date | string | null
+    type: string
+    reason?: string | null
+    startTime?: string | null
+    endTime?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
   }
 
   export type AppointmentUpdateWithoutSalonInput = {
@@ -49494,6 +54101,7 @@ export namespace Prisma {
   export type EmployeeSalonUpdateWithoutSalonInput = {
     id?: StringFieldUpdateOperationsInput | string
     isPrimary?: BoolFieldUpdateOperationsInput | boolean
+    scheduleMode?: EnumScheduleModeFieldUpdateOperationsInput | $Enums.ScheduleMode
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     workingHours?: NullableJsonNullValueInput | InputJsonValue
@@ -49504,6 +54112,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     employeeId?: StringFieldUpdateOperationsInput | string
     isPrimary?: BoolFieldUpdateOperationsInput | boolean
+    scheduleMode?: EnumScheduleModeFieldUpdateOperationsInput | $Enums.ScheduleMode
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     workingHours?: NullableJsonNullValueInput | InputJsonValue
@@ -49513,6 +54122,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     employeeId?: StringFieldUpdateOperationsInput | string
     isPrimary?: BoolFieldUpdateOperationsInput | boolean
+    scheduleMode?: EnumScheduleModeFieldUpdateOperationsInput | $Enums.ScheduleMode
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     workingHours?: NullableJsonNullValueInput | InputJsonValue
@@ -49602,6 +54212,75 @@ export namespace Prisma {
     date?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type EmployeeScheduleUpdateWithoutSalonInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    dayOfWeek?: IntFieldUpdateOperationsInput | number
+    startTime?: StringFieldUpdateOperationsInput | string
+    endTime?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    employee?: EmployeeUpdateOneRequiredWithoutSchedulesNestedInput
+  }
+
+  export type EmployeeScheduleUncheckedUpdateWithoutSalonInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    employeeId?: StringFieldUpdateOperationsInput | string
+    dayOfWeek?: IntFieldUpdateOperationsInput | number
+    startTime?: StringFieldUpdateOperationsInput | string
+    endTime?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type EmployeeScheduleUncheckedUpdateManyWithoutSalonInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    employeeId?: StringFieldUpdateOperationsInput | string
+    dayOfWeek?: IntFieldUpdateOperationsInput | number
+    startTime?: StringFieldUpdateOperationsInput | string
+    endTime?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type EmployeeExceptionUpdateWithoutSalonInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
+    endDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    type?: StringFieldUpdateOperationsInput | string
+    reason?: NullableStringFieldUpdateOperationsInput | string | null
+    startTime?: NullableStringFieldUpdateOperationsInput | string | null
+    endTime?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    employee?: EmployeeUpdateOneRequiredWithoutExceptionsNestedInput
+  }
+
+  export type EmployeeExceptionUncheckedUpdateWithoutSalonInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    employeeId?: StringFieldUpdateOperationsInput | string
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
+    endDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    type?: StringFieldUpdateOperationsInput | string
+    reason?: NullableStringFieldUpdateOperationsInput | string | null
+    startTime?: NullableStringFieldUpdateOperationsInput | string | null
+    endTime?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type EmployeeExceptionUncheckedUpdateManyWithoutSalonInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    employeeId?: StringFieldUpdateOperationsInput | string
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
+    endDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    type?: StringFieldUpdateOperationsInput | string
+    reason?: NullableStringFieldUpdateOperationsInput | string | null
+    startTime?: NullableStringFieldUpdateOperationsInput | string | null
+    endTime?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type AppointmentCreateManyEmployeeInput = {
     id?: string
     date: Date | string
@@ -49634,6 +54313,7 @@ export namespace Prisma {
     id?: string
     salonId: string
     isPrimary?: boolean
+    scheduleMode?: $Enums.ScheduleMode
     createdAt?: Date | string
     updatedAt?: Date | string
     workingHours?: NullableJsonNullValueInput | InputJsonValue
@@ -49656,6 +54336,29 @@ export namespace Prisma {
     period: string
     achievementRate?: number
     notes?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type EmployeeScheduleCreateManyEmployeeInput = {
+    id?: string
+    salonId: string
+    dayOfWeek: number
+    startTime: string
+    endTime: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type EmployeeExceptionCreateManyEmployeeInput = {
+    id?: string
+    salonId: string
+    date: Date | string
+    endDate?: Date | string | null
+    type: string
+    reason?: string | null
+    startTime?: string | null
+    endTime?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -49747,6 +54450,7 @@ export namespace Prisma {
   export type EmployeeSalonUpdateWithoutEmployeeInput = {
     id?: StringFieldUpdateOperationsInput | string
     isPrimary?: BoolFieldUpdateOperationsInput | boolean
+    scheduleMode?: EnumScheduleModeFieldUpdateOperationsInput | $Enums.ScheduleMode
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     workingHours?: NullableJsonNullValueInput | InputJsonValue
@@ -49757,6 +54461,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     salonId?: StringFieldUpdateOperationsInput | string
     isPrimary?: BoolFieldUpdateOperationsInput | boolean
+    scheduleMode?: EnumScheduleModeFieldUpdateOperationsInput | $Enums.ScheduleMode
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     workingHours?: NullableJsonNullValueInput | InputJsonValue
@@ -49766,6 +54471,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     salonId?: StringFieldUpdateOperationsInput | string
     isPrimary?: BoolFieldUpdateOperationsInput | boolean
+    scheduleMode?: EnumScheduleModeFieldUpdateOperationsInput | $Enums.ScheduleMode
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     workingHours?: NullableJsonNullValueInput | InputJsonValue
@@ -49830,6 +54536,75 @@ export namespace Prisma {
     period?: StringFieldUpdateOperationsInput | string
     achievementRate?: FloatFieldUpdateOperationsInput | number
     notes?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type EmployeeScheduleUpdateWithoutEmployeeInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    dayOfWeek?: IntFieldUpdateOperationsInput | number
+    startTime?: StringFieldUpdateOperationsInput | string
+    endTime?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    salon?: SalonUpdateOneRequiredWithoutEmployeeSchedulesNestedInput
+  }
+
+  export type EmployeeScheduleUncheckedUpdateWithoutEmployeeInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    salonId?: StringFieldUpdateOperationsInput | string
+    dayOfWeek?: IntFieldUpdateOperationsInput | number
+    startTime?: StringFieldUpdateOperationsInput | string
+    endTime?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type EmployeeScheduleUncheckedUpdateManyWithoutEmployeeInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    salonId?: StringFieldUpdateOperationsInput | string
+    dayOfWeek?: IntFieldUpdateOperationsInput | number
+    startTime?: StringFieldUpdateOperationsInput | string
+    endTime?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type EmployeeExceptionUpdateWithoutEmployeeInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
+    endDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    type?: StringFieldUpdateOperationsInput | string
+    reason?: NullableStringFieldUpdateOperationsInput | string | null
+    startTime?: NullableStringFieldUpdateOperationsInput | string | null
+    endTime?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    salon?: SalonUpdateOneRequiredWithoutEmployeeExceptionsNestedInput
+  }
+
+  export type EmployeeExceptionUncheckedUpdateWithoutEmployeeInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    salonId?: StringFieldUpdateOperationsInput | string
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
+    endDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    type?: StringFieldUpdateOperationsInput | string
+    reason?: NullableStringFieldUpdateOperationsInput | string | null
+    startTime?: NullableStringFieldUpdateOperationsInput | string | null
+    endTime?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type EmployeeExceptionUncheckedUpdateManyWithoutEmployeeInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    salonId?: StringFieldUpdateOperationsInput | string
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
+    endDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    type?: StringFieldUpdateOperationsInput | string
+    reason?: NullableStringFieldUpdateOperationsInput | string | null
+    startTime?: NullableStringFieldUpdateOperationsInput | string | null
+    endTime?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }

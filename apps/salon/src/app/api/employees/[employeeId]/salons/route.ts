@@ -1,8 +1,8 @@
-// @ts-nocheck - отключаем проверку типов для этого файла
-import { createApiRoute, ApiHandler } from "@/lib/api-route";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
+import { logger } from '@/lib/production-logger';
+
 
 // Add cache control headers
 export const dynamic = 'force-dynamic';
@@ -56,7 +56,7 @@ export async function GET(
 
     return NextResponse.json(employeeSalons);
   } catch (error) {
-    console.error("Error fetching employee-salon relationships:", error);
+    logger.error("Error fetching employee-salon relationships:", error);
     return NextResponse.json(
       { error: "Failed to fetch employee-salon relationships" },
       { status: 500 }

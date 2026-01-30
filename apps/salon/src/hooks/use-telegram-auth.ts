@@ -7,7 +7,6 @@ import { useTelegram } from "@/components/telegram-provider";
 import { toast } from "sonner";
 import { authLogger as logger } from "@/lib/logger";
 import { useRouter, useSearchParams } from 'next/navigation';
-import { TelegramWebApp } from "@/lib/telegram";
 
 export const MANUAL_LOGOUT_KEY = "telegram_manual_logout";
 
@@ -52,7 +51,7 @@ export function useTelegramAuth(options: UseTelegramAuthOptions = {}) {
   const [isLoading, setIsLoading] = useState(false);
   const [isAuthAttempted, setIsAuthAttempted] = useState(false);
   const [isReady, setIsReady] = useState(false);
-  const [tgData, setTgData] = useState<any>(null);
+  const [tgData, setTgData] = useState<unknown>(null);
   const [manualLogout, setManualLogout] = useState<boolean>(false);
   const router = useRouter();
   const searchParams = useSearchParams();

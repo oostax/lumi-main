@@ -1,10 +1,9 @@
-// @ts-nocheck - отключаем проверку типов для этого файла
-import { createApiRoute, ApiHandler } from "@/lib/api-route";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { auth } from "@/lib/auth";
-import { endOfMonth, format, getDaysInMonth, startOfMonth } from "date-fns";
+import { endOfMonth, format, getDaysInMonth } from "date-fns";
 import { NextRequest } from "next/server";
+import { logger } from '@/lib/production-logger';
+
 
 export async function GET(
   request: NextRequest,
@@ -129,7 +128,7 @@ export async function GET(
       } 
       // Check for exceptions in the exceptions array (newer format)
       else if (parsedSchedule.exceptions && Array.isArray(parsedSchedule.exceptions)) {
-        const exception = parsedSchedule.exceptions.find((ex: any) => ex.date === formattedDate);
+        const exception = parsedSchedule.exceptions.find((ex: unknown) => ex.date === formattedDate);
         if (exception && exception.enabled === false) {
           daysOff.push(formattedDate);
           continue;
@@ -170,7 +169,7 @@ export async function GET(
     
     return NextResponse.json({ daysOff });
   } catch (error) {
-    console.error("Error fetching employee days off:", error);
+    logger.error("Error fetching employee days off:", error);
     return NextResponse.json(
       { error: "Failed to fetch employee days off" },
       { status: 500 }

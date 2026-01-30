@@ -1,8 +1,7 @@
 "use client";
 
-// @ts-nocheck - отключаем проверку типов для этого файла
 import { useEffect, useState } from "react";
-import { format, isPast, isToday } from "date-fns";
+import { format } from "date-fns";
 import { ru } from "date-fns/locale";
 import { Header } from "@/components/header";
 import { CancelAppointmentDialog } from "@/components/cancel-appointment-dialog";
@@ -14,16 +13,13 @@ import { motion, AnimatePresence } from "framer-motion";
 import { 
   Clock, 
   Calendar, 
-  ChevronDown, 
   User, 
-  Tag, 
   Scissors, 
   CheckCircle2, 
   XCircle, 
   AlertCircle, 
   RefreshCcw,
   Plus,
-  ArrowRight,
   Store
 } from "lucide-react";
 import { 

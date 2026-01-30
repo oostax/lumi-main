@@ -1,7 +1,7 @@
-// @ts-nocheck - отключаем проверку типов для этого файла
-import { createApiRoute, ApiHandler } from "@/lib/api-route";
 import { NextRequest, NextResponse } from 'next/server';
 import { ImageService } from '@/lib/image-service';
+import { logger } from '@/lib/production-logger';
+
 
 /**
  * GET /api/images
@@ -23,7 +23,7 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json(images);
   } catch (error) {
-    console.error('Error getting images:', error);
+    logger.error('Error getting images:', error);
     return NextResponse.json({ error: 'Не удалось получить список изображений' }, { status: 500 });
   }
 }
@@ -64,7 +64,7 @@ export async function POST(request: NextRequest) {
     
     return NextResponse.json(result);
   } catch (error) {
-    console.error('Error uploading image:', error);
+    logger.error('Error uploading image:', error);
     return NextResponse.json({ error: 'Не удалось загрузить изображение' }, { status: 500 });
   }
 }
@@ -85,7 +85,7 @@ export async function DELETE(request: NextRequest) {
     
     return NextResponse.json({ success: true });
   } catch (error) {
-    console.error('Error deleting image:', error);
+    logger.error('Error deleting image:', error);
     return NextResponse.json({ error: 'Не удалось удалить изображение' }, { status: 500 });
   }
 } 

@@ -1,8 +1,8 @@
-// @ts-nocheck - отключаем проверку типов для этого файла
-import { createApiRoute, ApiHandler } from "@/lib/api-route";
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
+import { logger } from '@/lib/production-logger';
+
 
 /**
  * Получение персональных промокодов пользователя
@@ -91,7 +91,7 @@ export async function GET() {
 
     return NextResponse.json(activePromoCodes);
   } catch (error) {
-    console.error("[PERSONAL_PROMO_CODES]", error);
+    logger.error("[PERSONAL_PROMO_CODES]", error);
     return NextResponse.json(
       { error: "Внутренняя ошибка сервера" },
       { status: 500 }

@@ -1,5 +1,13 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { jwtVerify } from 'jose';
+import { TenantResolver } from '@lumi/tenant-core';
+
+// Initialize tenant resolver
+const tenantResolver = new TenantResolver({
+  strategy: ['subdomain', 'domain', 'header'],
+  baseDomain: process.env.NEXT_PUBLIC_BASE_DOMAIN || 'lumi.app',
+  headerName: 'x-tenant-slug',
+});
 
 // Routes that don't require authentication
 const publicRoutes = ['/', '/login', '/register', '/api/auth', '/reviews'];
@@ -14,19 +22,70 @@ export async function middleware(request: NextRequest) {
   // Get the pathname from the URL
   const path = request.nextUrl.pathname;
   
-  // Skip middleware for bypass routes
-  if (bypassRoutes.some(route => path.startsWith(route))) {
-    return NextResponse.next();
+  // === TENANT RESOLUTION ===
+  // Resolve tenant from request (subdomain, custom domain, or header)
+  const hostname = request.headers.get('host') || '';
+  const { tenantSlug, strategy } = tenantResolver.resolve({
+    hostname,
+    headers: Object.fromEntries(request.headers),
+    pathname: path,
+  });
+
+  // Create response (will be modified)
+  let response = NextResponse.next();
+
+  // Add tenant information to headers for API routes and pages
+  if (tenantSlug) {
+    response.headers.set('x-tenant-slug', tenantSlug);
+    response.headers.set('x-tenant-resolution-strategy', strategy || 'unknown');
+    
+    // Log tenant resolution in development
+    if (process.env.NODE_ENV === 'development') {
+      console.log(`[Tenant] Resolved: ${tenantSlug} via ${strategy} from ${hostname}`);
+    }
+  } else if (!path.startsWith('/_next') && !path.startsWith('/api/health')) {
+    // No tenant found for non-system routes - this might be an error
+    if (process.env.NODE_ENV === 'development') {
+      console.warn(`[Tenant] No tenant resolved for: ${hostname}${path}`);
+    }
   }
   
-  // Skip middleware for public routes
+  // Add CORS headers for API routes
+  if (path.startsWith('/api/')) {
+    // Allow requests from the same origin and configured allowed origins
+    const origin = request.headers.get('origin');
+    const allowedOrigins = process.env.ALLOWED_ORIGINS?.split(',') || [];
+    
+    // In development, allow localhost
+    if (process.env.NODE_ENV === 'development' || !origin) {
+      response.headers.set('Access-Control-Allow-Origin', origin || '*');
+    } else if (allowedOrigins.includes(origin)) {
+      response.headers.set('Access-Control-Allow-Origin', origin);
+    }
+    
+    response.headers.set('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
+    response.headers.set('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Telegram-Bot-Api-Secret-Token, X-Tenant-Slug');
+    response.headers.set('Access-Control-Allow-Credentials', 'true');
+    
+    // Handle preflight requests
+    if (request.method === 'OPTIONS') {
+      return new NextResponse(null, { status: 204, headers: response.headers });
+    }
+  }
+  
+  // Skip middleware for bypass routes
+  if (bypassRoutes.some(route => path.startsWith(route))) {
+    return response;
+  }
+  
+  // Skip middleware for public routes (but keep tenant headers)
   if (publicRoutes.some(route => path.startsWith(route))) {
-    return NextResponse.next();
+    return response;
   }
   
   // Allow phone entry related paths
   if (phoneRoutes.some(route => path.startsWith(route))) {
-    return NextResponse.next();
+    return response;
   }
   
   // Get the session token from cookies
@@ -40,10 +99,15 @@ export async function middleware(request: NextRequest) {
     
     // Prevent redirect loops by checking if already on login page
     if (path.startsWith('/login')) {
-      return NextResponse.next();
+      return response;
     }
     
-    return NextResponse.redirect(url);
+    // Preserve tenant headers in redirect
+    const redirectResponse = NextResponse.redirect(url);
+    if (tenantSlug) {
+      redirectResponse.headers.set('x-tenant-slug', tenantSlug);
+    }
+    return redirectResponse;
   }
   
   try {
@@ -65,8 +129,13 @@ export async function middleware(request: NextRequest) {
         clockTolerance: 15 // 15 seconds tolerance for clock skew
       });
       
-      // Token is valid, proceed
-      return NextResponse.next();
+      // Add tenant headers to response
+      if (tenantSlug) {
+        response.headers.set('x-tenant-slug', tenantSlug);
+      }
+      
+      // Token is valid, proceed with tenant headers
+      return response;
     } catch (jwtError) {
       // Token is invalid or expired
       // Redirect to login

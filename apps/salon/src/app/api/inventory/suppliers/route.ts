@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { auth } from '@/lib/auth';
+import { logger } from '@/lib/production-logger';
+
 
 // GET /api/inventory/suppliers - List all suppliers
 export async function GET(request: NextRequest) {
@@ -23,7 +25,7 @@ export async function GET(request: NextRequest) {
 
         return NextResponse.json(suppliers);
     } catch (error) {
-        console.error("Error fetching suppliers:", error);
+        logger.error("Error fetching suppliers:", error);
         return new NextResponse("Internal Error", { status: 500 });
     }
 }
@@ -55,7 +57,7 @@ export async function POST(request: NextRequest) {
 
         return NextResponse.json(supplier);
     } catch (error) {
-        console.error("Error creating supplier:", error);
+        logger.error("Error creating supplier:", error);
         return new NextResponse("Internal Error", { status: 500 });
     }
 }

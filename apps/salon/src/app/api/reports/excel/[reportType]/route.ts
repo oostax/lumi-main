@@ -1,7 +1,4 @@
-// @ts-nocheck - отключаем проверку типов для этого файла
-import { createApiRoute, ApiHandler } from "@/lib/api-route";
 import { NextRequest, NextResponse } from 'next/server';
-import { redirect } from 'next/navigation';
 
 export async function GET(
   request: NextRequest,

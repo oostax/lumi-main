@@ -1,10 +1,10 @@
-// @ts-nocheck - отключаем проверку типов для этого файла
-import { createApiRoute, ApiHandler } from "@/lib/api-route";
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { db as prisma } from "@/lib/db";
 import * as z from "zod";
 import { Prisma, Employee, EmployeeSalon } from "@/generated/client";
+import { logger } from '@/lib/production-logger';
+
 
 // Define types for our schedule structure
 interface BreakPeriod {
@@ -141,7 +141,7 @@ function convertToUiFormat(dbData: unknown): ScheduleData {
     });
   }
 
-  console.log("Converted to UI format:", JSON.stringify(result).substring(0, 200) + "...");
+  logger.info("Converted to UI format:", JSON.stringify(result).substring(0, 200) + "...");
   return result;
 }
 
@@ -190,11 +190,11 @@ export async function PATCH(req: Request) {
     const body = await req.json();
     const { salonId, workingHours } = workingHoursSchema.parse(body);
     
-    console.log(`Updating schedule for employee ${employee.id} ${employee.name}, salon: ${salonId || 'default'}`);
+    logger.info(`Updating schedule for employee ${employee.id} ${employee.name}, salon: ${salonId || 'default'}`);
     
     // Convert to DB format before saving
     const dbFormatData = convertToDbFormat(workingHours);
-    console.log('Working hours data to save:', JSON.stringify(dbFormatData).substring(0, 200) + '...');
+    logger.info('Working hours data to save:', JSON.stringify(dbFormatData).substring(0, 200) + '...');
     
     // If salonId is provided, update the specific salon schedule
     if (salonId) {
@@ -229,16 +229,16 @@ export async function PATCH(req: Request) {
           },
         });
         
-        console.log(`Successfully updated schedule for employeeId=${employee.id}, salonId=${salonId}`);
+        logger.info(`Successfully updated schedule for employeeId=${employee.id}, salonId=${salonId}`);
       } catch (error) {
-        console.error('Error with Prisma update:', error);
+        logger.error('Error with Prisma update:', error);
         // Fallback to raw SQL if needed
         await prisma.$executeRaw`
           UPDATE "EmployeeSalon"
           SET "workingHours" = ${JSON.stringify(dbFormatData)}::jsonb
           WHERE "employeeId" = ${employee.id} AND "salonId" = ${salonId}
         `;
-        console.log(`Successfully updated schedule using raw SQL for employeeId=${employee.id}, salonId=${salonId}`);
+        logger.info(`Successfully updated schedule using raw SQL for employeeId=${employee.id}, salonId=${salonId}`);
       }
       
       return NextResponse.json({ 
@@ -254,16 +254,16 @@ export async function PATCH(req: Request) {
             workingHours: dbFormatData as Prisma.InputJsonValue,
           } as any, // Type assertion to bypass type checking
         });
-        console.log(`Successfully updated general schedule for employeeId=${employee.id}`);
+        logger.info(`Successfully updated general schedule for employeeId=${employee.id}`);
       } catch (error) {
-        console.error('Error with Prisma update:', error);
+        logger.error('Error with Prisma update:', error);
         // Fallback to raw SQL
         await prisma.$executeRaw`
           UPDATE "Employee"
           SET "workingHours" = ${JSON.stringify(dbFormatData)}::jsonb
           WHERE "id" = ${employee.id}
         `;
-        console.log(`Successfully updated general schedule using raw SQL for employeeId=${employee.id}`);
+        logger.info(`Successfully updated general schedule using raw SQL for employeeId=${employee.id}`);
       }
       
       return NextResponse.json({ 
@@ -271,7 +271,7 @@ export async function PATCH(req: Request) {
       });
     }
   } catch (error) {
-    console.error("Error updating schedule:", error);
+    logger.error("Error updating schedule:", error);
     return NextResponse.json(
       { error: "Ошибка при обновлении расписания" },
       { status: 500 }
@@ -297,7 +297,7 @@ export async function GET(req: Request) {
     const { searchParams } = new URL(req.url);
     const salonId = searchParams.get("salonId");
     
-    console.log(`Fetching schedule for userId=${userId}, salonId=${salonId || 'default'}`);
+    logger.info(`Fetching schedule for userId=${userId}, salonId=${salonId || 'default'}`);
     
     // Find the employee
     const employee = await prisma.employee.findUnique({
@@ -318,19 +318,19 @@ export async function GET(req: Request) {
     }) as EmployeeWithWorkingHours;
     
     if (!employee) {
-      console.log(`Employee not found for userId=${userId}`);
+      logger.info(`Employee not found for userId=${userId}`);
       return NextResponse.json(
         { error: "Сотрудник не найден" },
         { status: 404 }
       );
     }
     
-    console.log(`Found employee ${employee.id} ${employee.name} with ${employee.employeeSalons.length} salons`);
+    logger.info(`Found employee ${employee.id} ${employee.name} with ${employee.employeeSalons.length} salons`);
     
     // If salonId is provided, return schedule for that salon
     if (salonId) {
       if (employee.employeeSalons.length === 0) {
-        console.log(`Employee ${employee.id} doesn't work in salon ${salonId}`);
+        logger.info(`Employee ${employee.id} doesn't work in salon ${salonId}`);
         return NextResponse.json(
           { error: "Сотрудник не работает в указанном салоне" },
           { status: 400 }
@@ -343,8 +343,8 @@ export async function GET(req: Request) {
       let workingHoursData: ScheduleData = defaultSchedule;
       if (employeeSalon.workingHours) {
         try {
-          console.log('Raw workingHours data type:', typeof employeeSalon.workingHours);
-          console.log('Raw workingHours sample:', 
+          logger.info('Raw workingHours data type:', typeof employeeSalon.workingHours);
+          logger.info('Raw workingHours sample:', 
             typeof employeeSalon.workingHours === 'string' 
               ? employeeSalon.workingHours.substring(0, 100) 
               : JSON.stringify(employeeSalon.workingHours).substring(0, 100)
@@ -358,11 +358,11 @@ export async function GET(req: Request) {
           workingHoursData = convertToUiFormat(parsedData);
           
         } catch (e) {
-          console.error("Error parsing working hours:", e);
+          logger.error("Error parsing working hours:", e);
           workingHoursData = defaultSchedule;
         }
       } else {
-        console.log('No working hours found for this salon, using defaults');
+        logger.info('No working hours found for this salon, using defaults');
       }
       
       // Return the salon-specific working hours
@@ -374,7 +374,7 @@ export async function GET(req: Request) {
       let workingHoursData: ScheduleData = defaultSchedule;
       if (employee.workingHours) {
         try {
-          console.log('Raw employee workingHours data type:', typeof employee.workingHours);
+          logger.info('Raw employee workingHours data type:', typeof employee.workingHours);
           const parsedData = typeof employee.workingHours === 'string' 
             ? JSON.parse(employee.workingHours as string) 
             : employee.workingHours;
@@ -383,11 +383,11 @@ export async function GET(req: Request) {
           workingHoursData = convertToUiFormat(parsedData);
           
         } catch (e) {
-          console.error("Error parsing employee working hours:", e);
+          logger.error("Error parsing employee working hours:", e);
           workingHoursData = defaultSchedule;
         }
       } else {
-        console.log('No general working hours found, using defaults');
+        logger.info('No general working hours found, using defaults');
       }
       
       return NextResponse.json({
@@ -395,7 +395,7 @@ export async function GET(req: Request) {
       });
     }
   } catch (error) {
-    console.error("Error fetching schedule:", error);
+    logger.error("Error fetching schedule:", error);
     return NextResponse.json(
       { error: "Ошибка при получении расписания" },
       { status: 500 }

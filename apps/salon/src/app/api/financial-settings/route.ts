@@ -1,8 +1,8 @@
-// @ts-nocheck - отключаем проверку типов для этого файла
-import { createApiRoute, ApiHandler } from "@/lib/api-route";
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { logger } from '@/lib/production-logger';
+
 
 // GET: Получение настроек финансовой отчетности
 export async function GET(request: Request) {
@@ -36,7 +36,7 @@ export async function GET(request: Request) {
 
     return NextResponse.json(settings);
   } catch (error) {
-    console.error("[FINANCIAL_SETTINGS_GET]", error);
+    logger.error("[FINANCIAL_SETTINGS_GET]", error);
     return new NextResponse("Internal error", { status: 500 });
   }
 }
@@ -136,7 +136,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json(settings);
   } catch (error) {
-    console.error("[FINANCIAL_SETTINGS_POST]", error);
+    logger.error("[FINANCIAL_SETTINGS_POST]", error);
     return new NextResponse("Internal error", { status: 500 });
   }
 } 

@@ -1,8 +1,8 @@
-// @ts-nocheck - отключаем проверку типов для этого файла
-import { createApiRoute, ApiHandler } from "@/lib/api-route";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
+import { logger } from '@/lib/production-logger';
+
 
 /**
  * GET /api/reviews/my
@@ -62,7 +62,7 @@ export async function GET(req: NextRequest) {
 
     return NextResponse.json(formattedReviews);
   } catch (error) {
-    console.error("Error fetching user reviews:", error);
+    logger.error("Error fetching user reviews:", error);
     return NextResponse.json(
       { error: "Не удалось получить отзывы пользователя" },
       { status: 500 }

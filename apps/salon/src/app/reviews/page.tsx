@@ -1,6 +1,5 @@
 "use client";
 
-// @ts-nocheck - отключаем проверку типов для этого файла
 import { useState, useEffect, useRef, useCallback } from "react";
 import { StarIcon, MessageSquareIcon, ThumbsUpIcon, UserIcon, CalendarIcon, ShieldCheckIcon } from "lucide-react";
 import Link from "next/link";
@@ -239,7 +238,7 @@ export default function ReviewsPage() {
         
         // Дополнительная фильтрация на клиенте - показываем только одобренные отзывы
         const filteredReviews = Array.isArray(data.reviews) 
-          ? data.reviews.filter((item: any) => item && typeof item === 'object' && item.status === "APPROVED") as Review[]
+          ? data.reviews.filter((item: unknown) => item && typeof item === 'object' && item.status === "APPROVED") as Review[]
           : [];
         
         // Удаляем дубликаты отзывов по ID
@@ -508,7 +507,7 @@ export default function ReviewsPage() {
                               {/* Review content */}
                               <div className="mb-4">
                                 <p className="text-foreground/90 text-base leading-relaxed">
-                                  "{review.content}"
+                                  &quot;{review.content}&quot;
                                 </p>
                               </div>
                             </div>

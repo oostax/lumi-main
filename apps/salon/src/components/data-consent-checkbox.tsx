@@ -7,7 +7,7 @@ import { FormField, FormItem, FormControl, FormLabel, FormMessage } from "@/comp
 import { UseFormReturn } from "react-hook-form";
 
 type DataConsentCheckboxProps = {
-  form: UseFormReturn<any>;
+  form: UseFormReturn<unknown>;
   name: string;
   className?: string;
   labelClassName?: string;

@@ -1,8 +1,8 @@
-// @ts-nocheck - отключаем проверку типов для этого файла
-import { createApiRoute, ApiHandler } from "@/lib/api-route";
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { logger } from '@/lib/production-logger';
+
 
 export async function PATCH(
   request: Request,
@@ -52,7 +52,7 @@ export async function PATCH(
       user: updatedUser
     });
   } catch (error) {
-    console.error("[USER_AVATAR_UPDATE]", error);
+    logger.error("[USER_AVATAR_UPDATE]", error);
     return NextResponse.json(
       { error: "Internal server error" },
       { status: 500 }

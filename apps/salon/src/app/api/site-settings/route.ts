@@ -1,11 +1,11 @@
-// @ts-nocheck - отключаем проверку типов для этого файла
-import { createApiRoute, ApiHandler } from "@/lib/api-route";
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { auth } from '@/lib/auth';
 import { CacheProvider } from '@/lib/cache-provider';
 import { db } from "@/lib/db";
 import { serverCache } from "@/lib/server-cache";
+import { logger } from '@/lib/production-logger';
+
 
 // Тип для настроек сайта
 type SiteSettingsData = Record<string, unknown>;
@@ -21,7 +21,7 @@ export async function GET(request: NextRequest) {
   try {
     // Проверяем кэш
     const settings = await serverCache.get(CACHE_KEY, async () => {
-      console.log("[SITE_SETTINGS_GET] Cache miss, fetching from database");
+      logger.info("[SITE_SETTINGS_GET] Cache miss, fetching from database");
       // Функция для получения данных, если их нет в кэше
       let settings = await db.siteSettings.findUnique({
         where: {
@@ -30,7 +30,7 @@ export async function GET(request: NextRequest) {
       });
 
       if (!settings) {
-        console.log("[SITE_SETTINGS_GET] Settings not found, creating default settings");
+        logger.info("[SITE_SETTINGS_GET] Settings not found, creating default settings");
         // Создаем настройки по умолчанию (без жёсткой привязки к индустрии —
         // индустрию определяем по переменным окружения ниже)
         settings = await db.siteSettings.create({
@@ -95,7 +95,7 @@ export async function GET(request: NextRequest) {
       }
     );
   } catch (error) {
-    console.error("Error fetching site settings:", error);
+    logger.error("Error fetching site settings:", error);
     return NextResponse.json(
       { error: "Failed to fetch site settings" },
       { status: 500 }
@@ -116,7 +116,7 @@ export async function POST(request: Request) {
     // Получаем данные из запроса
     const body = await request.json();
 
-    console.log("[SITE_SETTINGS_POST] Received data:", body);
+    logger.info("[SITE_SETTINGS_POST] Received data:", body);
 
     // Извлекаем все возможные поля, как в методе PUT
     const {
@@ -199,7 +199,7 @@ export async function POST(request: Request) {
       Object.entries(settingsData).filter(([_, v]) => v !== undefined)
     );
 
-    console.log("[SITE_SETTINGS_POST] Updating settings with:", filteredData);
+    logger.info("[SITE_SETTINGS_POST] Updating settings with:", filteredData);
 
     // Сначала получаем текущие настройки
     const currentSettings = await prisma.siteSettings.findUnique({
@@ -217,7 +217,7 @@ export async function POST(request: Request) {
         ...currentSettings.data,
         ...filteredData
       };
-      console.log("[SITE_SETTINGS_POST] Merged with existing settings:", mergedData);
+      logger.info("[SITE_SETTINGS_POST] Merged with existing settings:", mergedData);
     } else {
       // Если настроек нет, используем только новые
       mergedData = filteredData;
@@ -252,7 +252,7 @@ export async function POST(request: Request) {
       }
     );
   } catch (error) {
-    console.error("[SITE_SETTINGS_POST]", error);
+    logger.error("[SITE_SETTINGS_POST]", error);
     return new NextResponse(
       JSON.stringify({ error: "Failed to update site settings" }),
       {
@@ -356,7 +356,7 @@ export async function PUT(request: Request) {
       Object.entries(settingsData).filter(([_, v]) => v !== undefined)
     );
 
-    console.log("[SITE_SETTINGS_PUT] Updating settings with:", filteredData);
+    logger.info("[SITE_SETTINGS_PUT] Updating settings with:", filteredData);
 
     // Обновляем настройки в базе
     const updatedSettings = await prisma.siteSettings.upsert({
@@ -404,7 +404,7 @@ export async function PUT(request: Request) {
 
     return NextResponse.json({ data: responseData });
   } catch (error) {
-    console.error("[SITE_SETTINGS_PUT]", error);
+    logger.error("[SITE_SETTINGS_PUT]", error);
     return new NextResponse("Internal error", { status: 500 });
   }
 }
@@ -437,7 +437,7 @@ export async function PATCH(request: NextRequest) {
       }
     );
   } catch (error) {
-    console.error("Error updating site settings:", error);
+    logger.error("Error updating site settings:", error);
     return NextResponse.json(
       { error: "Failed to update site settings" },
       { status: 500 }

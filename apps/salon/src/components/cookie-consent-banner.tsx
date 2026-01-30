@@ -2,10 +2,9 @@
 
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
-import { ConsentManager, ConsentType } from "@/lib/consent-manager";
+import { ConsentManager } from "@/lib/consent-manager";
 import { X } from "lucide-react";
 import Link from "next/link";
 

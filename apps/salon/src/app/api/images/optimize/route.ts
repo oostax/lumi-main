@@ -1,11 +1,10 @@
-// @ts-nocheck - отключаем проверку типов для этого файла
-import { createApiRoute, ApiHandler } from "@/lib/api-route";
 import { NextRequest, NextResponse } from 'next/server';
-import { ImageService } from '@/lib/image-service';
 import sharp from 'sharp';
 import { put } from '@vercel/blob';
 import { serverCache } from '@/lib/server-cache';
 import crypto from 'crypto';
+import { logger } from '@/lib/production-logger';
+
 
 // Параметры кэша
 const CACHE_KEY_PREFIX = 'optimized_image:';
@@ -54,7 +53,7 @@ export async function GET(request: NextRequest) {
       );
 
       if (cachedImage && cachedImage.url) {
-        console.log(`[IMAGE_OPTIMIZE] Cache hit for ${imageUrl}`);
+        logger.info(`[IMAGE_OPTIMIZE] Cache hit for ${imageUrl}`);
         return NextResponse.json(cachedImage, {
           headers: {
             'Cache-Control': 'public, max-age=604800', // 7 дней
@@ -63,7 +62,7 @@ export async function GET(request: NextRequest) {
       }
     }
 
-    console.log(`[IMAGE_OPTIMIZE] Processing image: ${imageUrl}`);
+    logger.info(`[IMAGE_OPTIMIZE] Processing image: ${imageUrl}`);
     
     // Получаем изображение по URL
     const imageResponse = await fetch(imageUrl);
@@ -164,7 +163,7 @@ export async function GET(request: NextRequest) {
       }
     });
   } catch (error) {
-    console.error('Error optimizing image:', error);
+    logger.error('Error optimizing image:', error);
     return NextResponse.json({ error: 'Не удалось оптимизировать изображение' }, { status: 500 });
   }
 } 

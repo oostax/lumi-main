@@ -1,10 +1,10 @@
-// @ts-nocheck - отключаем проверку типов для этого файла
-import { createApiRoute, ApiHandler } from "@/lib/api-route";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { z } from "zod";
 import { serverCache } from "@/lib/server-cache";
+import { logger } from '@/lib/production-logger';
+
 
 // Ключи и настройки кэша
 const CACHE_KEY = (id: string) => `service_category:${id}`;
@@ -22,7 +22,7 @@ function parseBigInt(data: unknown): any {
   if (Array.isArray(data)) {
     return data.map(item => parseBigInt(item));
   } else if (data && typeof data === 'object') {
-    const result: Record<string, any> = { ...data as object };
+    const result: Record<string, unknown> = { ...data as object };
     for (const key in result) {
       if (typeof result[key] === 'bigint') {
         result[key] = Number(result[key]);
@@ -58,7 +58,7 @@ export async function GET(
     const categoryWithServices = await serverCache.get(
       CACHE_KEY(categoryId),
       async () => {
-        console.log(`[CATEGORY_GET] Cache miss for category ID: ${categoryId}`);
+        logger.info(`[CATEGORY_GET] Cache miss for category ID: ${categoryId}`);
         
         // Fetch category with service count
         const categoryResults = await prisma.$queryRaw`
@@ -114,7 +114,7 @@ export async function GET(
       }
     });
   } catch (error) {
-    console.error("Error fetching category:", error);
+    logger.error("Error fetching category:", error);
     return NextResponse.json({ error: "Failed to fetch category" }, { status: 500 });
   }
 }
@@ -225,7 +225,7 @@ export async function PATCH(
 
     return NextResponse.json(updatedCategory);
   } catch (error) {
-    console.error("Error updating category:", error);
+    logger.error("Error updating category:", error);
     return NextResponse.json({ error: "Failed to update category" }, { status: 500 });
   }
 }
@@ -288,7 +288,7 @@ export async function DELETE(
 
     return NextResponse.json({ success: true });
   } catch (error) {
-    console.error("Error deleting category:", error);
+    logger.error("Error deleting category:", error);
     return NextResponse.json({ error: "Failed to delete category" }, { status: 500 });
   }
 } 

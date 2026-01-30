@@ -5,7 +5,6 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { usePathname } from "next/navigation";
 import { toast } from "sonner";
 import { MANUAL_LOGOUT_KEY } from "@/hooks/use-telegram-auth";
 import { signIn } from "next-auth/react";

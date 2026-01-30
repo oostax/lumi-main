@@ -1,26 +1,19 @@
 "use client";
 
 import { Header } from "@/components/header";
-import { BookingForm } from "@/components/booking-form";
 import { useTelegram } from "@/components/telegram-provider";
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState, useRef, useCallback } from "react";
 import { useSession } from "next-auth/react";
 import { motion, AnimatePresence } from "framer-motion";
 import { 
-  CalendarIcon, 
   Clock, 
   Users, 
   MapPin, 
   Scissors, 
-  Info, 
   ChevronRight,
   BadgeCheck,
-  Calendar,
-  CalendarCheck,
   Star,
   Sparkles,
-  Timer,
-  Banknote,
   Clock4,
   Search,
   Tag,
@@ -32,23 +25,12 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import { toast } from "sonner";
-import { 
-  Card, 
-  CardContent, 
-  CardDescription, 
-  CardFooter, 
-  CardHeader, 
-  CardTitle 
-} from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
+
+
 import { Badge } from "@/components/ui/badge";
-import { logger } from '@/lib/logger';
 import { BentoGrid, BentoItem } from "@/components/ui/bento-grid";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { BookingCalendar } from "@/components/booking-calendar";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import { format } from "date-fns";
 import { ru } from "date-fns/locale";
 import { CoachSchedulingCard } from "@/components/coach-scheduling-card";
@@ -104,8 +86,8 @@ type Employee = {
   position?: string;
   rating?: number;
   bio?: string;
-  services?: any[];
-  reviews?: any[];
+  services?: unknown[];
+  reviews?: unknown[];
 };
 
 export function BookingPageClient({ 
@@ -121,16 +103,19 @@ export function BookingPageClient({
   const [currentStep, setCurrentStep] = useState(1);
   const [selectedServiceId, setSelectedServiceId] = useState<string | null>(serviceId || null);
   const [selectedSalonId, setSelectedSalonId] = useState<string | null>(null);
-  const [showAuthWarning, setShowAuthWarning] = useState(false);
-  const timeChecked = useRef(false);
+  // Removed unused auth warning state (handled by routing / session gating)
+  // const [showAuthWarning, setShowAuthWarning] = useState(false);
+  // const timeChecked = useRef(false);
   const [salonSearchQuery, setSalonSearchQuery] = useState("");
   const [serviceSearchQuery, setServiceSearchQuery] = useState("");
   const [employees, setEmployees] = useState<Employee[]>([]);
   const [selectedEmployeeId, setSelectedEmployeeId] = useState<string | null>(null);
   const [isLoadingEmployees, setIsLoadingEmployees] = useState(false);
   const [selectedDateTime, setSelectedDateTime] = useState<Date | null>(null);
-  const [notes, setNotes] = useState<string>("");
-  const [submitting, setSubmitting] = useState(false);
+  // Notes are not used in current booking flow UI yet.
+  // const [notes, setNotes] = useState<string>("");
+  // Removed unused submitting state
+  // const [submitting, setSubmitting] = useState(false);
   
   // Добавляем состояния для работы с промокодом
   const [promoCode, setPromoCode] = useState<string>("");
@@ -231,32 +216,25 @@ export function BookingPageClient({
             salonsRes.json()
           ]);
 
-          // Log the raw data for debugging
-          console.log('Raw services data:', servicesData);
-
           // Validate and transform services data
-          const validServices = Array.isArray(servicesData) 
+          const validServices = Array.isArray(servicesData)
             ? servicesData
-                .filter((service): service is Service => 
-                  service && 
-                  typeof service === 'object' && 
-                  typeof service.id === 'string' && 
+                .filter((service): service is Service =>
+                  service &&
+                  typeof service === 'object' &&
+                  typeof service.id === 'string' &&
                   typeof service.name === 'string' &&
                   typeof service.duration === 'number' &&
                   typeof service.price === 'number'
                 )
                 .map(service => ({
                   ...service,
-                  // Ensure all required fields have default values
                   description: service.description || "Профессиональная услуга от наших мастеров",
                   category: service.category || "Услуга",
                   duration: service.duration || 0,
                   price: service.price || 0
                 }))
             : [];
-
-          // Log the transformed data for debugging
-          console.log('Transformed services:', validServices);
 
           // Validate and transform salons data
           const validSalons = Array.isArray(salonsData)
@@ -273,10 +251,6 @@ export function BookingPageClient({
           setServices(validServices);
           setSalons(validSalons);
         } else {
-          console.error('Error fetching data:', {
-            services: servicesRes.status,
-            salons: salonsRes.status
-          });
           toast.error('Ошибка при загрузке данных');
         }
       } catch (error) {
@@ -307,9 +281,9 @@ export function BookingPageClient({
         }
       }
     }
-  }, [serviceId, services]);
+  }, [serviceId, services, fetchEmployees]);
 
-  const fetchEmployees = async (serviceId?: string, salonId?: string) => {
+  const fetchEmployees = useCallback(async (serviceId?: string, salonId?: string) => {
     try {
       // Проверяем, что параметры переданы или используем текущие состояния
       const currentServiceId = serviceId || selectedServiceId;
@@ -389,7 +363,7 @@ export function BookingPageClient({
       // В любом случае скрываем индикатор загрузки
       setIsLoadingEmployees(false);
     }
-  };
+  }, [selectedServiceId, selectedSalonId]);
 
   // Эффективнее проверять популярность по полю popularity или на основе количества заказов
   const isServicePopular = (service: Service) => {
@@ -484,74 +458,8 @@ export function BookingPageClient({
     setCurrentStep(2);
   };
 
-  const createServiceBentoItems = (services: Service[], selectedId: string | null = null): BentoItem[] => {
-    if (!Array.isArray(services)) {
-      console.error('Services is not an array:', services);
-      return [];
-    }
+  // Removed unused helper: createServiceBentoItems (dead code removed)
 
-    return services
-      .map(service => {
-        if (!service?.id || !service?.name) {
-          console.error('Invalid service data:', service);
-          return null;
-        }
-
-        try {
-          // Convert all object values to strings to prevent React child errors
-          const formattedPrice = new Intl.NumberFormat('ru-RU', {
-            style: 'currency',
-            currency: 'RUB',
-            maximumFractionDigits: 0
-          }).format(service.price || 0);
-
-          const formattedDuration = `${service.duration || 0} мин`;
-
-          // Get appropriate icon based on service type or use default
-          let iconElement = <Scissors className="w-4 h-4 text-primary" />;
-          if (service.iconName) {
-            try {
-              const iconMap: Record<string, React.ReactElement> = {
-                'spa': <Sparkles className="w-4 h-4 text-purple-500" />,
-                'haircut': <Scissors className="w-4 h-4 text-blue-500" />,
-                'manicure': <Star className="w-4 h-4 text-amber-500" />,
-                'massage': <Sparkles className="w-4 h-4 text-emerald-500" />,
-              };
-              
-              if (service.iconName.toLowerCase() in iconMap) {
-                iconElement = iconMap[service.iconName.toLowerCase()];
-              }
-    } catch (error) {
-              console.error('Error creating icon for service:', service.iconName);
-            }
-          }
-
-          const item: BentoItem = {
-            title: String(service.name),
-            description: "", 
-            icon: iconElement,
-            onClick: () => handleServiceSelect(service.id),
-            extraContent: (
-              <div className="flex justify-between items-center mt-1">
-                <div className="flex items-center gap-1.5">
-                  <Clock4 className="w-3.5 h-3.5 text-muted-foreground" />
-                  <span className="text-xs text-muted-foreground">{formattedDuration}</span>
-                </div>
-                <span className="text-base font-bold text-primary">
-                  {formattedPrice}
-                </span>
-              </div>
-            )
-          };
-
-          return item;
-        } catch (error) {
-          console.error('Error creating bento item for service:', service, error);
-          return null;
-        }
-      })
-      .filter((item): item is BentoItem => item !== null);
-  };
 
   // Filter salons by search query
   const getFilteredSalons = () => {
@@ -613,20 +521,14 @@ export function BookingPageClient({
   };
 
   // Обработчик выбора даты и времени
-  const handleDateTimeSelect = (dateTime: Date | null) => {
-    setSelectedDateTime(dateTime);
-    
-    if (dateTime) {
-      console.log('Выбранные дата и время:', dateTime);
-    }
-  };
+  // Removed unused handler: handleDateTimeSelect (BookingCalendar is commented out)
+  // const handleDateTimeSelect = (dateTime: Date | null) => {
+  //   setSelectedDateTime(dateTime);
+  //   if (dateTime) console.log('Выбранные дата и время:', dateTime);
+  // };
 
   // Новая функция для перехода к итоговой сводке
-  const handleProceedToSummary = () => {
-    if (selectedDateTime) {
-      setCurrentStep(5); // Переход к финальному шагу
-    }
-  };
+  // Removed unused handler: handleProceedToSummary
 
   // Эффект для расчета финальной цены при выборе услуги
   useEffect(() => {
@@ -1069,65 +971,11 @@ export function BookingPageClient({
     );
   };
 
-  // Функция создания записи
-  const handleCreateAppointment = async () => {
-    try {
-      setSubmitting(true);
-      
-      // Подготовка данных для заказа
-      const appointmentData = {
-        date: selectedDateTime?.toISOString(),
-        duration: getSelectedServiceDuration(),
-        price: originalPrice,
-        finalPrice: finalPrice,
-        discountAmount: appliedPromoCode ? appliedPromoCode.discountAmount : 0,
-        promoCode: appliedPromoCode ? appliedPromoCode.code : null,
-        notes: notes || '',
-        userId: session?.user?.id, 
-        serviceId: selectedServiceId,
-        salonId: selectedSalonId,
-        employeeId: selectedEmployeeId,
-      };
-      
-      console.log('Создание записи:', appointmentData);
-      
-      // Здесь будет вызов API для создания записи
-      // const response = await fetch("/api/appointments", {
-      //   method: "POST",
-      //   headers: { "Content-Type": "application/json" },
-      //   body: JSON.stringify(appointmentData),
-      // });
-      
-      // Имитация успешного запроса
-      await new Promise(resolve => setTimeout(resolve, 1500));
-      
-      toast.success('Запись успешно создана!');
-      
-      // Сброс формы
-      setCurrentStep(1);
-      setSelectedServiceId(null);
-      setSelectedSalonId(null);
-      setSelectedEmployeeId(null);
-      setSelectedDateTime(null);
-      setNotes("");
-      setPromoCode("");
-      setAppliedPromoCode(null);
-      
-    } catch (error) {
-      console.error('Ошибка при создании записи:', error);
-      toast.error('Произошла ошибка при создании записи');
-    } finally {
-      setSubmitting(false);
-    }
-  };
+  // Removed unused handler: handleCreateAppointment (dead code removed)
 
-  // Получаем продолжительность выбранной услуги
-  const getSelectedServiceDuration = (): number => {
-    if (!selectedServiceId) return 60; // Значение по умолчанию
-    
-    const service = services.find(s => s.id === selectedServiceId);
-    return service?.duration || 60;
-  };
+
+  // Removed unused helper: getSelectedServiceDuration (not used in current UI)
+
   
   if (status === 'loading' || loading) {
     return (
@@ -1156,35 +1004,8 @@ export function BookingPageClient({
   }
 
   // Animation variants
-  const fadeIn = {
-    hidden: { opacity: 0, y: 20 },
-    visible: { 
-      opacity: 1, 
-      y: 0,
-      transition: {
-        duration: 0.5
-      }
-    }
-  };
+  // Removed unused animation variants (fadeIn/staggerContainer/itemVariant)
 
-  const staggerContainer = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.1
-      }
-    }
-  };
-
-  const itemVariant = {
-    hidden: { opacity: 0, y: 20 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: { duration: 0.4 }
-    }
-  };
 
   // Добавляем типы и функции для интеграции CoachSchedulingCard
   
@@ -1734,9 +1555,26 @@ export function BookingPageClient({
                                 style: 'currency', 
                                 currency: 'RUB',
                                 maximumFractionDigits: 0
-                              }).format(services.find(s => s.id === selectedServiceId)?.price || 0)}
+                              }).format(finalPrice > 0 ? finalPrice : (services.find(s => s.id === selectedServiceId)?.price || 0))}
                             </span>
                           </div>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Promo codes and manual promo input */}
+                    <div className="mt-4">
+                      {renderPromoCodes()}
+                    </div>
+
+                    {selectedDateTime && (
+                      <div className="p-3 bg-muted/30 rounded-lg flex items-center gap-3">
+                        <Clock className="h-4 w-4 text-primary" />
+                        <div>
+                          <p className="font-medium">Вы выбрали время</p>
+                          <p className="text-sm text-muted-foreground">
+                            {format(selectedDateTime, "d MMMM 'в' HH:mm", { locale: ru })}
+                          </p>
                         </div>
                       </div>
                     )}

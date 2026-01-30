@@ -1,9 +1,9 @@
-// @ts-nocheck - отключаем проверку типов для этого файла
-import { createApiRoute, ApiHandler } from "@/lib/api-route";
 import { NextRequest, NextResponse } from "next/server";
 import { generateVerificationCode, normalizePhone, saveVerificationCode } from "@/lib/verification";
 import { bot } from "@/app/api/telegram/webhook/route";
 import { prisma } from "@/lib/prisma";
+import { logger } from '@/lib/production-logger';
+
 
 export async function POST(req: NextRequest) {
   try {
@@ -25,7 +25,7 @@ export async function POST(req: NextRequest) {
     // Сохранение кода в хранилище
     saveVerificationCode(normalizedPhone, code);
     
-    console.log(`Verification code for ${normalizedPhone}: ${code}`);
+    logger.info(`Verification code for ${normalizedPhone}: ${code}`);
     
     // Проверяем, есть ли telegramId для отправки сообщения
     if (telegramId) {
@@ -36,7 +36,7 @@ export async function POST(req: NextRequest) {
           `Ваш код подтверждения: ${code}`
         );
         
-        console.log(`Verification code sent to Telegram user ${telegramId}`);
+        logger.info(`Verification code sent to Telegram user ${telegramId}`);
         
         return NextResponse.json({
           success: true,
@@ -44,7 +44,7 @@ export async function POST(req: NextRequest) {
           sentToTelegram: true
         });
       } catch (telegramError) {
-        console.error("Error sending code via Telegram:", telegramError);
+        logger.error("Error sending code via Telegram:", telegramError);
         
         // Если отправка через Telegram не удалась, возвращаем код в ответе
         return NextResponse.json({
@@ -74,7 +74,7 @@ export async function POST(req: NextRequest) {
               `Ваш код подтверждения: ${code}`
             );
             
-            console.log(`Verification code sent to Telegram user ${user.telegramId} (found by phone)`);
+            logger.info(`Verification code sent to Telegram user ${user.telegramId} (found by phone)`);
             
             return NextResponse.json({
               success: true,
@@ -82,11 +82,11 @@ export async function POST(req: NextRequest) {
               sentToTelegram: true
             });
           } catch (telegramError) {
-            console.error("Error sending code via Telegram (found by phone):", telegramError);
+            logger.error("Error sending code via Telegram (found by phone):", telegramError);
           }
         }
       } catch (dbError) {
-        console.error("Error finding user by phone:", dbError);
+        logger.error("Error finding user by phone:", dbError);
       }
       
       // Возвращаем код в ответе, если не удалось отправить через Telegram
@@ -98,7 +98,7 @@ export async function POST(req: NextRequest) {
     }
     
   } catch (error) {
-    console.error("Error sending verification code:", error);
+    logger.error("Error sending verification code:", error);
     return NextResponse.json(
       { error: "Ошибка при отправке кода подтверждения" },
       { status: 500 }

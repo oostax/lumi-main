@@ -1,9 +1,7 @@
-// @ts-nocheck - отключаем проверку типов для этого файла
-import { createApiRoute, ApiHandler } from "@/lib/api-route";
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { auth } from '@/lib/auth';
-import { WorkingHours, Exception } from '../route';
+import { logger } from '@/lib/production-logger';
+
 
 // GET /api/employees/[employeeId]/schedule/exceptions
 export async function GET(
@@ -47,7 +45,7 @@ export async function GET(
       exceptions: (employeeSalon.workingHours as any).exceptions 
     });
   } catch (error) {
-    console.error("Error fetching employee exceptions:", error);
+    logger.error("Error fetching employee exceptions:", error);
     return NextResponse.json(
       { error: "Failed to fetch employee exceptions" },
       { status: 500 }

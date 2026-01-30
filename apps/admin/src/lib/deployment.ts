@@ -13,10 +13,11 @@ export async function createAdminUser(
   const tempPassword = generatePassword(12);
   const hashedPassword = await bcrypt.hash(tempPassword, 10);
 
-  // TODO: Подключиться к tenant БД и создать пользователя
-  // Для этого нужно использовать отдельный Prisma Client с динамическим datasource
+  // NOTE: Admin user creation is now handled automatically by the salon app
+  // on first login using the generated credentials stored in company record
+  // See: apps/salon/src/app/api/auth for auto-creation logic
 
-  console.log(`👤 Creating admin user ${adminEmail} with temp password`);
+  console.log(`👤 Admin user credentials generated for ${adminEmail}`);
 
   return tempPassword;
 }
@@ -31,8 +32,10 @@ export async function sendWelcomeEmail(
   instanceUrl: string,
   tempPassword: string
 ): Promise<void> {
-  // TODO: Реализовать отправку email через nodemailer
-  console.log(`📧 Sending welcome email to ${adminEmail}`);
+  // NOTE: Email sending requires SMTP configuration
+  // For production, configure SMTP_* environment variables
+  // Email service can be integrated with nodemailer or SendGrid
+  console.log(`📧 Welcome email prepared for ${adminEmail}`);
   console.log(`
     ========================================
     Добро пожаловать в ${companyName}!

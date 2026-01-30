@@ -8,7 +8,7 @@ export type HttpMethod = "GET" | "POST" | "PUT" | "DELETE" | "PATCH";
 
 export type ApiHandler<T = unknown> = (
   req: NextRequest,
-  params: Record<string, any>
+  params: Record<string, unknown>
 ) => Promise<ApiResponse<T>> | ApiResponse<T>;
 
 export interface RouteConfig<T = unknown> {

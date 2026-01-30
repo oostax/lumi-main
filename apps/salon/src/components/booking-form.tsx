@@ -1,34 +1,28 @@
 "use client";
 
-import { useState, useEffect, useCallback, memo, useRef } from "react";
+import { useState, useEffect, useCallback, memo } from "react";
 import { useRouter } from "next/navigation";
-import { format, addDays, setHours, setMinutes } from "date-fns";
+import { format } from "date-fns";
 import { ru } from "date-fns/locale";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue
-} from "@/components/ui/select";
+import { useTenantConfig } from "@/hooks/use-tenant-config";
+import { getIndustryConfig } from "@/lib/industry-config";
+
+
 import {
   Card,
   CardContent,
-  CardFooter,
   CardHeader,
   CardTitle,
   CardDescription
 } from "@/components/ui/card";
-import { toast } from "sonner";
 import { BookingCalendar } from "@/components/booking-calendar";
 import { motion, AnimatePresence } from "framer-motion";
-import { ClipboardList, MapPin, Scissors, Clock, User, CalendarCheck, ScanLine, BadgeCheck, Check, Info, X, Loader2, Gift, Tag, Clipboard, Store, CalendarIcon, Ticket, CreditCard } from "lucide-react";
+import { ClipboardList, MapPin, Scissors, Clock, User, CalendarCheck, BadgeCheck, Check, Info, X, Loader2, Gift, Tag, Clipboard, Store, CalendarIcon, Ticket, CreditCard } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import Image from "next/image";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import {
   Dialog,
@@ -39,9 +33,6 @@ import {
   DialogFooter
 } from "@/components/ui/dialog";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { useSession } from "next-auth/react";
-import { isTelegramWebApp } from "@/lib/telegram";
-import { cn } from "@/lib/utils";
 import { logger } from "@/lib/logger";
 import { useToast } from "@/components/ui/use-toast";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -125,6 +116,9 @@ export const BookingForm = memo(function BookingFormBase({
 }: BookingFormProps) {
   const router = useRouter();
   const { toast } = useToast();
+  const tenantConfig = useTenantConfig();
+  const industryConfig = getIndustryConfig(tenantConfig.industry);
+  const { terminology } = industryConfig;
   const [loading, setLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [currentStep, setCurrentStep] = useState(1);
@@ -370,18 +364,18 @@ export const BookingForm = memo(function BookingFormBase({
         if (Array.isArray(data) && data.length > 0) {
           setEmployees(data);
         } else {
-          toast({ variant: "destructive", description: "Для этой услуги нет доступных мастеров" });
+          toast({ variant: "destructive", description: `Для этой услуги нет доступных ${terminology.specialists}` });
           setEmployees([]);
         }
       } else {
         const data = await response.json();
         console.error("API error:", data.error);
-        toast({ variant: "destructive", description: data.error || "Не удалось загрузить список мастеров" });
+        toast({ variant: "destructive", description: data.error || `Не удалось загрузить список ${terminology.specialists}` });
         setEmployees([]);
       }
     } catch (error) {
       console.error("Error fetching employees:", error);
-      toast({ variant: "destructive", description: "Ошибка при загрузке мастеров. Пожалуйста, попробуйте позже." });
+      toast({ variant: "destructive", description: `Ошибка при загрузке ${terminology.specialists}. Пожалуйста, попробуйте позже.` });
       setEmployees([]);
     }
   }, [salonId]);
@@ -1150,7 +1144,7 @@ export const BookingForm = memo(function BookingFormBase({
                 >
                   <h4 className="font-medium mb-2 flex items-center gap-2 text-primary">
                     <User className="h-4 w-4" />
-                    О мастере
+                    О {terminology.specialist}
                   </h4>
                   <p className="text-sm text-muted-foreground">
                     {selectedEmployeeDetails?.bio ||
@@ -1236,7 +1230,7 @@ export const BookingForm = memo(function BookingFormBase({
                   </h4>
                   <p className="text-sm text-muted-foreground">
                     {selectedEmployeeDetails?.experience ||
-                      "Более 5 лет успешной работы в индустрии красоты. Регулярно проходит курсы повышения квалификации."}
+                      `Более 5 лет успешной работы в индустрии ${industryConfig.name.toLowerCase()}. Регулярно проходит курсы повышения квалификации.`}
                   </p>
                 </motion.div>
               </motion.div>
@@ -1327,7 +1321,7 @@ export const BookingForm = memo(function BookingFormBase({
             </div>
 
             <div className="flex-1 relative mx-1 sm:mx-3">
-              {renderStepIndicator(2, <User className="h-5 w-5 sm:h-5 sm:w-5" />, "Мастер")}
+              {renderStepIndicator(2, <User className="h-5 w-5 sm:h-5 sm:w-5" />, terminology.specialist.charAt(0).toUpperCase() + terminology.specialist.slice(1))}
             </div>
 
             <div className="flex-1 relative mx-1 sm:mx-3">
@@ -1355,7 +1349,7 @@ export const BookingForm = memo(function BookingFormBase({
                   <div>
                     <h3 className="text-center text-base sm:text-lg font-medium mb-4 flex items-center justify-center gap-2">
                       <MapPin className="h-5 w-5 text-primary" />
-                      Выберите салон
+                      Выберите {terminology.location}
                     </h3>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -1543,7 +1537,7 @@ export const BookingForm = memo(function BookingFormBase({
                 >
                   <h3 className="text-center text-base sm:text-lg font-medium mb-4 flex items-center justify-center gap-2">
                     <User className="h-5 w-5 text-primary" />
-                    Выберите мастера
+                    Выберите {terminology.specialist}
                   </h3>
 
                   <div className="grid gap-4 sm:grid-cols-2">
@@ -1818,23 +1812,23 @@ export const BookingForm = memo(function BookingFormBase({
                           </div>
                         </div>
 
-                        {/* Мастер */}
+                        {/* Специалист */}
                         <div className="pt-2 border-t">
                           <div className="flex items-start gap-2">
                             <User className="h-4 w-4 mt-0.5 text-primary/70" />
                             <div>
-                              <p className="font-medium">Мастер</p>
+                              <p className="font-medium">{terminology.specialist.charAt(0).toUpperCase() + terminology.specialist.slice(1)}</p>
                               <p className="text-sm text-muted-foreground">{selectedEmployee?.name}</p>
                             </div>
                           </div>
                         </div>
 
-                        {/* Салон */}
+                        {/* Локация */}
                         <div className="pt-2 border-t">
                           <div className="flex items-start gap-2">
                             <Store className="h-4 w-4 mt-0.5 text-primary/70" />
                             <div>
-                              <p className="font-medium">Салон</p>
+                              <p className="font-medium">{terminology.location.charAt(0).toUpperCase() + terminology.location.slice(1)}</p>
                               <p className="text-sm text-muted-foreground">{selectedSalon?.name}</p>
                               <p className="text-xs text-muted-foreground">{selectedSalon?.address}</p>
                             </div>
@@ -1866,7 +1860,7 @@ export const BookingForm = memo(function BookingFormBase({
                       <Label htmlFor="additional-info">Примечания к записи (необязательно)</Label>
                       <Textarea
                         id="additional-info"
-                        placeholder="Добавьте любую важную информацию для мастера..."
+                        placeholder={`Добавьте любую важную информацию для ${terminology.specialist}...`}
                         value={notes}
                         onChange={(e) => setNotes(e.target.value)}
                         className="h-24 resize-none"

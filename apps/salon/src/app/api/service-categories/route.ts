@@ -1,11 +1,11 @@
-// @ts-nocheck - отключаем проверку типов для этого файла
-import { createApiRoute, ApiHandler } from "@/lib/api-route";
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { z } from "zod";
 import { CacheProvider } from "@/lib/cache-provider";
 import { serverCache } from "@/lib/server-cache";
+import { logger } from '@/lib/production-logger';
+
 
 // Схема валидации данных для категории
 const categorySchema = z.object({
@@ -29,7 +29,7 @@ export async function GET(request: Request) {
     const forceRefresh = url.searchParams.get('refresh') === 'true';
     
     if (forceRefresh) {
-      console.log('[SERVICE_CATEGORIES] Force refreshing cache');
+      logger.info('[SERVICE_CATEGORIES] Force refreshing cache');
       serverCache.invalidate(CACHE_KEY);
       CacheProvider.invalidate?.categories?.();
     }
@@ -38,7 +38,7 @@ export async function GET(request: Request) {
     const categories = await serverCache.get(
       CACHE_KEY,
       async () => {
-        console.log("[CATEGORIES_GET] Cache miss, fetching from database");
+        logger.info("[CATEGORIES_GET] Cache miss, fetching from database");
         
         try {
           // Получаем категории
@@ -75,7 +75,7 @@ export async function GET(request: Request) {
             }
           }));
         } catch (err) {
-          console.error("[CATEGORIES_GET] Error loading categories:", err);
+          logger.error("[CATEGORIES_GET] Error loading categories:", err);
           
           // Получаем просто категории в случае ошибки
           const categoriesWithoutCount = await prisma.serviceCategory.findMany({
@@ -97,7 +97,7 @@ export async function GET(request: Request) {
       _count__services: category._count?.services || 0
     }));
 
-    console.log("[CATEGORIES_GET] Returning categories:", formattedCategories.length);
+    logger.info("[CATEGORIES_GET] Returning categories:", formattedCategories.length);
 
     return NextResponse.json(formattedCategories, {
       headers: {
@@ -105,7 +105,7 @@ export async function GET(request: Request) {
       }
     });
   } catch (error) {
-    console.error("[CATEGORIES_GET]", error);
+    logger.error("[CATEGORIES_GET]", error);
     return new NextResponse("Internal error", { status: 500 });
   }
 }
@@ -156,7 +156,7 @@ export async function POST(req: Request) {
 
     return NextResponse.json(category);
   } catch (error) {
-    console.error("[CATEGORIES_POST]", error);
+    logger.error("[CATEGORIES_POST]", error);
     return new NextResponse("Internal error", { status: 500 });
   }
 }

@@ -1,8 +1,8 @@
-import { createApiRoute, ApiHandler } from "@/lib/api-route";
 import { NextRequest, NextResponse } from "next/server";
-import { Telegraf, Context } from "telegraf";
-import { prisma } from "@/lib/prisma";
+import { Telegraf } from "telegraf";
 import { saveContactFromWebhook } from "./get-contact/route";
+import { logger } from '@/lib/production-logger';
+
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -31,7 +31,7 @@ bot.start(async (ctx) => {
       }
     );
   } catch (error) {
-    console.error("Error handling /start command:", error);
+    logger.error("Error handling /start command:", error);
     ctx.reply("Произошла ошибка. Пожалуйста, попробуйте позже.");
   }
 });
@@ -41,7 +41,7 @@ bot.on("contact", async (ctx) => {
   try {
     if (ctx.message && "contact" in ctx.message) {
       const contact = ctx.message.contact;
-      console.log("Received contact:", contact);
+      logger.info("Received contact:", contact);
       
       if (contact.phone_number && contact.user_id) {
         // Сохраняем номер телефона для последующего использования
@@ -59,19 +59,19 @@ bot.on("contact", async (ctx) => {
           try {
             // Пытаемся удалить сообщение с контактом
             await bot.telegram.deleteMessage(chatId, messageId);
-            console.log(`Successfully deleted contact message ${messageId} in chat ${chatId}`);
+            logger.info(`Successfully deleted contact message ${messageId} in chat ${chatId}`);
           } catch (deleteError) {
-            console.error(`Failed to delete contact message: ${deleteError}`);
+            logger.error(`Failed to delete contact message: ${deleteError}`);
           }
         }, 1000); // 1 секунда (было 30000 - 30 секунд)
       } else {
         // Также убираем сообщение об ошибке
-        console.log("Failed to get phone number from contact");
+        logger.info("Failed to get phone number from contact");
         // await ctx.reply("Не удалось получить номер телефона из контакта.");
       }
     }
   } catch (error) {
-    console.error("Error handling contact:", error);
+    logger.error("Error handling contact:", error);
     // ctx.reply("Произошла ошибка при обработке контакта.");
   }
 });
@@ -83,14 +83,14 @@ bot.on("web_app_data", async (ctx) => {
     if (ctx.webAppData) {
       // В Telegraf, webAppData.data это объект, который имеет метод text() для получения строки
       const dataStr = ctx.webAppData.data.text();
-      console.log("Received web app data:", dataStr);
+      logger.info("Received web app data:", dataStr);
       
       try {
         // Пробуем распарсить как JSON, если это возможно
         const jsonData = ctx.webAppData.data.json();
-        console.log("Parsed web app data:", jsonData);
+        logger.info("Parsed web app data:", jsonData);
       } catch (e) {
-        console.log("Data is not valid JSON");
+        logger.info("Data is not valid JSON");
       }
       
       await ctx.reply("Данные успешно получены!");
@@ -98,7 +98,7 @@ bot.on("web_app_data", async (ctx) => {
       await ctx.reply("Не удалось получить данные из веб-приложения.");
     }
   } catch (error) {
-    console.error("Error handling web app data:", error);
+    logger.error("Error handling web app data:", error);
     ctx.reply("Произошла ошибка при обработке данных.");
   }
 });
@@ -106,8 +106,19 @@ bot.on("web_app_data", async (ctx) => {
 // HTTP обработчик для webhook
 export async function POST(req: NextRequest) {
   try {
+    // Проверка Telegram webhook signature для безопасности
+    const secretToken = req.headers.get('X-Telegram-Bot-Api-Secret-Token');
+    
+    if (secretToken !== process.env.TELEGRAM_WEBHOOK_SECRET) {
+      logger.error('Invalid Telegram webhook secret token');
+      return NextResponse.json(
+        { error: "Unauthorized" },
+        { status: 401 }
+      );
+    }
+    
     const body = await req.json();
-    console.log("Received webhook:", JSON.stringify(body));
+    logger.info("Received webhook:", JSON.stringify(body));
     
     // Проверяем наличие данных контакта напрямую в данных webhook
     try {
@@ -116,7 +127,7 @@ export async function POST(req: NextRequest) {
         const userId = body.message.from?.id || contact.user_id;
         
         if (contact.phone_number && userId) {
-          console.log(`Saving contact from webhook directly: ${userId} -> ${contact.phone_number}`);
+          logger.info(`Saving contact from webhook directly: ${userId} -> ${contact.phone_number}`);
           saveContactFromWebhook(userId.toString(), contact.phone_number);
           
           // Также быстро удаляем сообщение с контактом
@@ -129,19 +140,19 @@ export async function POST(req: NextRequest) {
               setTimeout(async () => {
                 try {
                   await bot.telegram.deleteMessage(chatId, messageId);
-                  console.log(`Deleted contact message ${messageId} in chat ${chatId} from POST handler`);
+                  logger.info(`Deleted contact message ${messageId} in chat ${chatId} from POST handler`);
                 } catch (deleteError) {
-                  console.error(`Failed to delete contact message from POST handler:`, deleteError);
+                  logger.error(`Failed to delete contact message from POST handler:`, deleteError);
                 }
               }, 500); // Минимальная задержка для стабильности
             }
           } catch (deleteError) {
-            console.error("Error while trying to delete contact message:", deleteError);
+            logger.error("Error while trying to delete contact message:", deleteError);
           }
         }
       }
     } catch (e) {
-      console.error("Error processing contact from webhook:", e);
+      logger.error("Error processing contact from webhook:", e);
     }
     
     // Обрабатываем update через телеграф
@@ -149,7 +160,7 @@ export async function POST(req: NextRequest) {
     
     return NextResponse.json({ ok: true });
   } catch (error) {
-    console.error("Error handling webhook:", error);
+    logger.error("Error handling webhook:", error);
     return NextResponse.json(
       { error: "Failed to process webhook" },
       { status: 500 }
@@ -162,7 +173,7 @@ export async function GET(req: NextRequest) {
   const searchParams = req.nextUrl.searchParams;
   const secret = searchParams.get("secret");
   
-  // Простая проверка для безопасности
+  // Проверка secret token для setup операций
   if (secret !== process.env.TELEGRAM_WEBHOOK_SECRET) {
     return NextResponse.json(
       { error: "Unauthorized" },
@@ -184,7 +195,7 @@ export async function GET(req: NextRequest) {
         message: `Webhook set to: ${webhookUrl}` 
       });
     } catch (error) {
-      console.error("Error setting webhook:", error);
+      logger.error("Error setting webhook:", error);
       return NextResponse.json(
         { error: "Failed to set webhook" },
         { status: 500 }

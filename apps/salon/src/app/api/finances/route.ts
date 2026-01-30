@@ -1,10 +1,10 @@
-// @ts-nocheck - отключаем проверку типов для этого файла
-import { createApiRoute, ApiHandler } from "@/lib/api-route";
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { format, subDays, differenceInDays, parseISO } from "date-fns";
+import { format, subDays, differenceInDays } from "date-fns";
 import { AppointmentStatus } from "@/generated/client";
+import { logger } from '@/lib/production-logger';
+
 
 // Define interfaces for KPI and financial data
 interface EmployeeKPI {
@@ -218,7 +218,7 @@ export async function GET(request: Request) {
 
     // Check if dates are valid
     if (isNaN(previousFromDate.getTime()) || isNaN(previousToDate.getTime())) {
-      console.error("Invalid dates for previous period:", { previousFromDate, previousToDate });
+      logger.error("Invalid dates for previous period:", { previousFromDate, previousToDate });
       
       // Use default period instead of invalid dates
       const defaultPreviousToDate = subDays(fromDate, 1);
@@ -268,12 +268,12 @@ export async function GET(request: Request) {
           WHERE table_schema = 'public'
         `;
         
-        // @ts-ignore - Проверка существования таблицы
+        // @ts-expect-error - Проверка существования таблицы
         const employeeKPITableExists = Array.isArray(tablesInDb) && tablesInDb.some((t: unknown) => t.table_name === 'EmployeeKPI');
         
         if (employeeKPITableExists) {
           try {
-            // @ts-ignore - Получаем данные по KPI если таблица существует
+            // @ts-expect-error - Получаем данные по KPI если таблица существует
             employeeKPIs = await prisma.employeeKPI.findMany({
               where: {
                 employeeId,
@@ -285,7 +285,7 @@ export async function GET(request: Request) {
               }
             });
           } catch (error) {
-            console.error("Error fetching EmployeeKPI data:", error);
+            logger.error("Error fetching EmployeeKPI data:", error);
             employeeKPIs = [];
           }
         }
@@ -304,12 +304,12 @@ export async function GET(request: Request) {
           WHERE table_schema = 'public'
         `;
         
-        // @ts-ignore - Проверка существования таблицы
+        // @ts-expect-error - Проверка существования таблицы
         const salonFinancesTableExists = Array.isArray(tablesInDb) && tablesInDb.some((t: unknown) => t.table_name === 'SalonFinances');
         
         if (salonFinancesTableExists) {
           try {
-            // @ts-ignore - Получаем данные по финансам салона если таблица существует
+            // @ts-expect-error - Получаем данные по финансам салона если таблица существует
             salonFinancialData = await prisma.salonFinances.findMany({
               where: {
                 salonId,
@@ -320,7 +320,7 @@ export async function GET(request: Request) {
               }
             });
           } catch (error) {
-            console.error("Error fetching SalonFinances data:", error);
+            logger.error("Error fetching SalonFinances data:", error);
             salonFinancialData = [];
           }
         }
@@ -382,12 +382,12 @@ export async function GET(request: Request) {
         WHERE table_schema = 'public'
       `;
       
-      // @ts-ignore - Проверка существования таблицы
+      // @ts-expect-error - Проверка существования таблицы
       const employeeKPITableExists = Array.isArray(tablesInDb) && tablesInDb.some((t: unknown) => t.table_name === 'EmployeeKPI');
       
       if (employeeKPITableExists) {
         try {
-          // @ts-ignore - Получаем данные по KPI если таблица существует
+          // @ts-expect-error - Получаем данные по KPI если таблица существует
           employeeKPIs = await prisma.employeeKPI.findMany({
             where: {
               employeeId,
@@ -399,7 +399,7 @@ export async function GET(request: Request) {
             }
           });
         } catch (error) {
-          console.error("Error fetching EmployeeKPI data:", error);
+          logger.error("Error fetching EmployeeKPI data:", error);
           employeeKPIs = [];
         }
       }
@@ -418,12 +418,12 @@ export async function GET(request: Request) {
         WHERE table_schema = 'public'
       `;
       
-      // @ts-ignore - Проверка существования таблицы
+      // @ts-expect-error - Проверка существования таблицы
       const salonFinancesTableExists = Array.isArray(tablesInDb) && tablesInDb.some((t: unknown) => t.table_name === 'SalonFinances');
       
       if (salonFinancesTableExists) {
         try {
-          // @ts-ignore - Получаем данные по финансам салона если таблица существует
+          // @ts-expect-error - Получаем данные по финансам салона если таблица существует
           salonFinancialData = await prisma.salonFinances.findMany({
             where: {
               salonId,
@@ -434,7 +434,7 @@ export async function GET(request: Request) {
             }
           });
         } catch (error) {
-          console.error("Error fetching SalonFinances data:", error);
+          logger.error("Error fetching SalonFinances data:", error);
           salonFinancialData = [];
         }
       }
@@ -451,7 +451,7 @@ export async function GET(request: Request) {
       toDate: format(toDate, "yyyy-MM-dd"),
     });
   } catch (error) {
-    console.error("[FINANCES_GET]", error);
+    logger.error("[FINANCES_GET]", error);
     return new NextResponse("Internal error", { status: 500 });
   }
 } 

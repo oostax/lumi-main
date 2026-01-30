@@ -1,8 +1,8 @@
-// @ts-nocheck - отключаем проверку типов для этого файла
-import { createApiRoute, ApiHandler } from "@/lib/api-route";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
+import { logger } from '@/lib/production-logger';
+
 
 export async function GET(
   request: NextRequest,
@@ -33,14 +33,14 @@ export async function GET(
     const session = await auth();
     
     if (!session || !session.user) {
-      console.log("No session found or user not logged in");
+      logger.info("No session found or user not logged in");
       return NextResponse.json(
         { error: "Authentication required" },
         { status: 401 }
       );
     }
 
-    console.log(`Checking reviews for user ID: ${session.user.id}, employee ID: ${employeeId}, appointment ID: ${appointmentId}`);
+    logger.info(`Checking reviews for user ID: ${session.user.id}, employee ID: ${employeeId}, appointment ID: ${appointmentId}`);
 
     // Получаем пользователя
     const user = await prisma.user.findUnique({
@@ -48,14 +48,14 @@ export async function GET(
     });
 
     if (!user || !user.email) {
-      console.log("User not found or email missing");
+      logger.info("User not found or email missing");
       return NextResponse.json(
         { error: "User not found" },
         { status: 404 }
       );
     }
 
-    console.log(`User email: ${user.email}`);
+    logger.info(`User email: ${user.email}`);
 
     // Поскольку в схеме базы данных нет явной связи между отзывами и конкретными записями,
     // мы будем считать, что пользователь НЕ оставил отзыв для данной записи.
@@ -68,7 +68,7 @@ export async function GET(
       userEmail: user.email
     });
   } catch (error) {
-    console.error("Error checking employee reviews:", error);
+    logger.error("Error checking employee reviews:", error);
     return NextResponse.json(
       { error: "Failed to check employee reviews", message: error instanceof Error ? error.message : "Unknown error" },
       { status: 500 }

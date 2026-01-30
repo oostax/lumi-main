@@ -259,7 +259,7 @@ const TestimonialsCarousel: React.FC<TestimonialsCarouselProps> = ({
           <div className="md:h-[280px] h-auto relative">
             <AnimatePresence mode="wait">
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                {getVisibleTestimonials().map((testimonial: any, index) => {
+                {getVisibleTestimonials().map((testimonial: unknown, index) => {
                   const positionStyles = getPositionStyles(testimonial.position);
                   
                   return (
@@ -280,7 +280,7 @@ const TestimonialsCarousel: React.FC<TestimonialsCarouselProps> = ({
                     >
                       {/* Quote Icon */}
                       <div className="absolute top-4 right-4 text-4xl text-muted-foreground/10 font-serif">
-                        "
+                        &quot;
                       </div>
                       
                       {/* Rating */}

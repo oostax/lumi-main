@@ -6,7 +6,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { format } from "date-fns";
 import { ru } from "date-fns/locale";
 import { Header } from "@/components/header";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -16,8 +16,6 @@ import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { 
   User, 
-  Phone, 
-  Calendar, 
   Clock, 
   Shield, 
   LogOut, 
@@ -25,12 +23,7 @@ import {
   Key, 
   Save, 
   Bell,
-  RefreshCcw,
-  UserPlus,
-  BadgeCheck,
-  History,
   Loader2,
-  BellOff,
   MessageSquare,
   BadgeAlert,
   CalendarClock,

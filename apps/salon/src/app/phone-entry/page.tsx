@@ -1,4 +1,3 @@
-// @ts-nocheck - отключаем проверку типов для этого файла
 import { Metadata } from "next";
 import { Suspense } from "react";
 import { auth } from "@/lib/auth";
@@ -39,7 +38,7 @@ export default async function PhoneEntryPage() {
             Для завершения регистрации необходимо указать номер телефона
           </p>
           <p className="text-muted-foreground mb-6 text-center text-blue-500 font-medium">
-            Номер телефона обязателен для записи на услуги в нашем салоне
+            Номер телефона обязателен для записи на услуги
           </p>
           
           <PhoneEntryForm userId={userId} />

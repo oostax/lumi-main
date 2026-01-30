@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { isEncrypted, decrypt } from "@/lib/encryption";
+import { logger } from '@/lib/production-logger';
+
 
 export async function POST(req: NextRequest) {
   try {
@@ -17,15 +19,15 @@ export async function POST(req: NextRequest) {
     let normalizedPhone = phone.replace(/\s+/g, "").replace(/[^\d+]/g, "");
     
     // Расширенная нормализация номера для российских телефонов
+    // Преобразуем номера, начинающиеся с 8, в формат с кодом 7
     if (normalizedPhone.startsWith("8") && normalizedPhone.length === 11) {
-      // Преобразуем 8XXXXXXXXXX в 7XXXXXXXXXX
       normalizedPhone = "7" + normalizedPhone.substring(1);
-      console.log(`Converted phone from 8-format to 7-format: ${normalizedPhone}`);
+      logger.info(`Converted phone from 8-format to 7-format: ${normalizedPhone}`);
     }
     
     // Обеспечиваем, что telegramId — строка
     const telegramIdStr = telegramId ? String(telegramId) : undefined;
-    console.log(`[CHECK API] Checking user with phone: ${normalizedPhone}, telegramId: ${telegramIdStr || 'not provided'} (type: ${typeof telegramIdStr})`);
+    logger.info(`[CHECK API] Checking user with phone: ${normalizedPhone}, telegramId: ${telegramIdStr || 'not provided'} (type: ${typeof telegramIdStr})`);
 
     // Создаем варианты номеров телефона для поиска
     const phoneVariants = [
@@ -36,7 +38,7 @@ export async function POST(req: NextRequest) {
       normalizedPhone.startsWith("+7") && normalizedPhone.length === 12 ? normalizedPhone.substring(1) : normalizedPhone // без + для +7
     ].filter((v, i, a) => a.indexOf(v) === i); // Удаляем дубликаты
     
-    console.log(`[CHECK API] Generated phone variants for search: ${JSON.stringify(phoneVariants)}`);
+    logger.info(`[CHECK API] Generated phone variants for search: ${JSON.stringify(phoneVariants)}`);
 
     // Проверяем существует ли пользователь с таким telegramId
     let user = null;
@@ -47,7 +49,7 @@ export async function POST(req: NextRequest) {
       });
       
       if (user) {
-        console.log(`[CHECK API] User found by telegramId: ${user.id}, ${user.name}`);
+        logger.info(`[CHECK API] User found by telegramId: ${user.id}, ${user.name}`);
         return NextResponse.json({ 
           exists: true,
           userId: user.id,
@@ -84,12 +86,12 @@ export async function POST(req: NextRequest) {
         // Проверяем, соответствует ли телефон одному из вариантов
         if (phoneVariants.some(variant => userPhone === variant)) {
           user = currentUser;
-          console.log(`[CHECK API] User found by phone: ${user.id}, ${user.name}, phone: ${userPhone}`);
+          logger.info(`[CHECK API] User found by phone: ${user.id}, ${user.name}, phone: ${userPhone}`);
           
           // Если пользователь имеет другой telegramId или не имеет его вообще, и новый telegramId предоставлен,
           // обновляем пользователя
           if (telegramIdStr && (!user.telegramId || user.telegramId !== telegramIdStr)) {
-            console.log(`[CHECK API] Updating user ${user.id} with new telegramId: ${telegramIdStr}`);
+            logger.info(`[CHECK API] Updating user ${user.id} with new telegramId: ${telegramIdStr}`);
             await prisma.user.update({
               where: { id: user.id },
               data: { telegramId: telegramIdStr }
@@ -115,7 +117,7 @@ export async function POST(req: NextRequest) {
     });
 
     if (employee) {
-      console.log(`[CHECK API] Employee found without user account: ${employee.id}, name: ${employee.name}, phone: ${employee.phone}`);
+      logger.info(`[CHECK API] Employee found without user account: ${employee.id}, name: ${employee.name}, phone: ${employee.phone}`);
       
       // Создаем пользователя с ролью EMPLOYEE и связываем с найденным сотрудником
       const newUser = await prisma.user.create({
@@ -134,7 +136,7 @@ export async function POST(req: NextRequest) {
         data: { userId: newUser.id }
       });
       
-      console.log(`[CHECK API] Created user account for employee and linked them: userId=${newUser.id}, employeeId=${employee.id}`);
+      logger.info(`[CHECK API] Created user account for employee and linked them: userId=${newUser.id}, employeeId=${employee.id}`);
       
       // Возвращаем информацию о созданном пользователе
       return NextResponse.json({
@@ -145,7 +147,7 @@ export async function POST(req: NextRequest) {
       });
     }
 
-    console.log(`[CHECK API] No user or employee found with phone variants: ${JSON.stringify(phoneVariants)}`);
+    logger.info(`[CHECK API] No user or employee found with phone variants: ${JSON.stringify(phoneVariants)}`);
     
     // Если не найден ни пользователь, ни сотрудник - 404
     return NextResponse.json(
@@ -153,7 +155,7 @@ export async function POST(req: NextRequest) {
       { status: 404 }
     );
   } catch (error) {
-    console.error("[CHECK API] Ошибка при проверке пользователя:", error);
+    logger.error("[CHECK API] Ошибка при проверке пользователя:", error);
     return NextResponse.json(
       { error: "Ошибка на сервере при проверке пользователя" },
       { status: 500 }

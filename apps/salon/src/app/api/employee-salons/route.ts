@@ -1,10 +1,9 @@
-// @ts-nocheck - отключаем проверку типов для этого файла
-import { createApiRoute, ApiHandler } from "@/lib/api-route";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { z } from "zod";
-import { Prisma } from "@/generated/client";
+import { logger } from '@/lib/production-logger';
+
 
 // Схема для создания/обновления связи сотрудника с салоном
 const employeeSalonSchema = z.object({
@@ -63,7 +62,7 @@ export async function GET(request: Request) {
     
     return NextResponse.json(employeeSalons);
   } catch (error) {
-    console.error("GET /api/employee-salons error:", error);
+    logger.error("GET /api/employee-salons error:", error);
     return NextResponse.json({ error: "Ошибка при получении связей сотрудников с салонами" }, { status: 500 });
   }
 }
@@ -168,7 +167,7 @@ export async function POST(request: Request) {
       { status: 201 }
     );
   } catch (error) {
-    console.error("POST /api/employee-salons error:", error);
+    logger.error("POST /api/employee-salons error:", error);
     return NextResponse.json(
       { error: "Ошибка при создании связи между сотрудником и салоном" },
       { status: 500 }
@@ -255,7 +254,7 @@ export async function DELETE(request: Request) {
       { message: "Связь успешно удалена" }
     );
   } catch (error) {
-    console.error("DELETE /api/employee-salons error:", error);
+    logger.error("DELETE /api/employee-salons error:", error);
     return NextResponse.json(
       { error: "Ошибка при удалении связи между сотрудником и салоном" },
       { status: 500 }
@@ -366,7 +365,7 @@ export async function PATCH(request: Request) {
       data: updatedEmployeeSalon,
     });
   } catch (error) {
-    console.error("PATCH /api/employee-salons error:", error);
+    logger.error("PATCH /api/employee-salons error:", error);
     return NextResponse.json(
       { error: "Ошибка при обновлении связи между сотрудником и салоном" },
       { status: 500 }

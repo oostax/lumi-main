@@ -1,9 +1,8 @@
-// @ts-nocheck - отключаем проверку типов для этого файла
-import { createApiRoute, ApiHandler } from "@/lib/api-route";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { auth } from "@/lib/auth";
-import { startOfDay, endOfDay, addMinutes, parse, format } from "date-fns";
+import { startOfDay, endOfDay, format } from "date-fns";
+import { logger } from '@/lib/production-logger';
+
 
 // GET /api/employees/[employeeId]/check-availability
 // This endpoint specifically checks a single time slot's availability
@@ -102,7 +101,7 @@ export async function GET(
       if (!finalSalonId) {
         // If no salonId specified, try to find the relationship between service and employee
         try {
-          // @ts-ignore - модель ServiceEmployee есть в нашей схеме
+          // @ts-expect-error - модель ServiceEmployee есть в нашей схеме
           const serviceEmployee = await prisma.serviceEmployee.findFirst({
             where: {
               employeeId: employeeId,
@@ -115,7 +114,7 @@ export async function GET(
             finalSalonId = serviceEmployee.salonId;
           }
         } catch (error) {
-          console.error("Error finding service employee relationship:", error);
+          logger.error("Error finding service employee relationship:", error);
         }
       }
 
@@ -186,7 +185,7 @@ export async function GET(
       });
       
       // Для дополнительной проверки получаем все записи на этот день и проверяем перекрытия вручную
-      const appointments = await prisma.appointment.findMany({
+      const appointments = await prisma.appointment.findMunknown({
         where: {
           employeeId,
           status: { notIn: ["CANCELLED"] }, // Только отмененные записи не блокируют слоты
@@ -283,7 +282,7 @@ export async function GET(
               : employeeSalon.workingHours;
           }
         } catch (error) {
-          console.error("Error fetching employee salon working hours:", error);
+          logger.error("Error fetching employee salon working hours:", error);
         }
         
         // If we found working hours for this employee
@@ -423,7 +422,7 @@ export async function GET(
       }, { headers });
     } catch (ex) {
       // Handle and log any runtime errors
-      console.error("Error checking employee availability:", ex);
+      logger.error("Error checking employee availability:", ex);
       
       return NextResponse.json({ 
         available: false,

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { format, isSameDay, isAfter, isBefore } from "date-fns";
+import { format, isBefore } from "date-fns";
 import { ru } from "date-fns/locale";
 import { Appointment } from "@/generated/client";
 import { Button } from "@/components/ui/button";

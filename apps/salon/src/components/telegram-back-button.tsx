@@ -1,7 +1,6 @@
 "use client";
 
 import { useTelegramBackButton } from "@/hooks/use-telegram-back-button";
-import { useEffect } from "react";
 
 interface TelegramBackButtonProps {
   homeRoute?: string;

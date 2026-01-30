@@ -10,25 +10,44 @@ datasource db {
 }
 
 model Company {
-  id                       String             @id @default(cuid())
-  name                     String
-  slug                     String             @unique
-  industry                 CompanyIndustry    @default(GENERAL)
-  companyType              CompanyType        @default(SOLO)
-  enabledModules           Json?
-  vercelProjectId          String?
-  vercelDeploymentUrl      String?
-  vercelDeploymentId       String?
-  vercelToken              String?
-  vercelTeamId             String?
-  vpsServerUrl             String?
-  vpsSshHost               String?
-  vpsSshUser               String?
-  vpsSshKey                String?
-  instanceUrl              String?
-  databaseUrl              String?
-  deploymentStatus         DeploymentStatus   @default(PENDING)
-  deploymentTarget         DeploymentTarget   @default(VERCEL)
+  id                  String          @id @default(cuid())
+  name                String
+  slug                String          @unique
+  industry            CompanyIndustry @default(GENERAL)
+  companyType         CompanyType     @default(SOLO)
+  enabledModules      Json?
+  vercelProjectId     String?
+  vercelDeploymentUrl String?
+  vercelDeploymentId  String?
+  vercelToken         String?
+  vercelTeamId        String?
+  vpsServerUrl        String?
+  vpsSshHost          String?
+  vpsSshUser          String?
+  vpsSshKey           String?
+  instanceUrl         String?
+  // Database configuration
+  databaseUrl         String?
+  databaseStrategy    TenantStrategy  @default(SHARED)
+  databaseSchemaName  String?
+
+  // Deployment configuration
+  deploymentStatus DeploymentStatus @default(PENDING)
+  deploymentTarget DeploymentTarget @default(VERCEL)
+  deploymentStage  DeploymentStage  @default(DEMO_PENDING)
+  hostingType      HostingType      @default(VERCEL_DEMO)
+
+  // Demo/Prod specific
+  demoExpiresAt  DateTime? // Demo истекает через 7 дней
+  demoCreatedAt  DateTime? // Когда создано demo
+  prodDeployedAt DateTime? // Когда развёрнуто на prod
+
+  // VPS configuration (для prod)
+  vpsIpAddress             String? // IP адрес VPS
+  vpsProvider              String? // digitalocean, hetzner, vultr
+  vpsRegion                String? // fra1, nyc1, etc
+  vpsPlan                  String? // basic-5, cpu-optimized-10
+  sshKeyId                 String? // ID SSH ключа для доступа
   migrationStatus          Json?
   lastDeployedAt           DateTime?
   lastMigratedAt           DateTime?
@@ -246,10 +265,10 @@ model Usage {
 }
 
 enum Plan {
-  FREE
-  PROFESSIONAL
-  BUSINESS
-  ENTERPRISE
+  FREE // Basic plan - shared DB
+  PROFESSIONAL // Pro plan - schema or dedicated
+  BUSINESS // Business plan - schema or dedicated  
+  ENTERPRISE // Enterprise - dedicated DB
 }
 
 enum Status {
@@ -282,6 +301,28 @@ enum DeploymentStatus {
 enum DeploymentTarget {
   VERCEL
   VPS
+}
+
+enum TenantStrategy {
+  SHARED
+  SCHEMA
+  DEDICATED
+}
+
+enum DeploymentStage {
+  DEMO_PENDING // Создано, ждёт деплоя demo
+  DEMO_DEPLOYING // Demo разворачивается
+  DEMO_ACTIVE // Demo работает
+  DEMO_EXPIRED // Demo истёк (7 дней)
+  MIGRATING // Переносим demo → prod
+  PROD_ACTIVE // Prod работает
+  PROD_SUSPENDED // Prod приостановлен
+  PROD_DELETED // Prod удалён
+}
+
+enum HostingType {
+  VERCEL_DEMO // Demo на Vercel (multi-tenant)
+  VPS_PROD // Prod на отдельном VPS
 }
 
 enum CompanyIndustry {

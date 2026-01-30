@@ -1,9 +1,9 @@
-// @ts-nocheck - отключаем проверку типов для этого файла
-import { createApiRoute, ApiHandler } from "@/lib/api-route";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { NotificationService } from "@/lib/notification-service";
+import { logger } from '@/lib/production-logger';
+
 
 export async function POST(
   request: Request,
@@ -128,7 +128,7 @@ export async function POST(
       const notificationService = new NotificationService({ salonId: updatedAppointment.salonId });
       await notificationService.init();
 
-      console.log("Sending completion notifications for appointment:", appointmentId);
+      logger.info("Sending completion notifications for appointment:", appointmentId);
       
       // Format date and time for messages
       const appointmentDate = new Date(updatedAppointment.date);
@@ -169,7 +169,7 @@ export async function POST(
       
       // Send notifications
       await notificationService.sendMessageToAdmins(adminMessage);
-      console.log("Admin notifications about completion sent");
+      logger.info("Admin notifications about completion sent");
       
       // Notify client if they have telegramId
       if (updatedAppointment.user.telegramId) {
@@ -188,17 +188,17 @@ export async function POST(
             
             const result = await response.json();
             if (response.ok) {
-              console.log("Client notification about completion sent");
+              logger.info("Client notification about completion sent");
             } else {
-              console.error("Failed to send notification to client:", result.description);
+              logger.error("Failed to send notification to client:", result.description);
             }
           }
         } catch (error) {
-          console.error("Failed to send notification to client:", error);
+          logger.error("Failed to send notification to client:", error);
         }
       }
     } catch (error) {
-      console.error("Failed to send completion notifications:", error);
+      logger.error("Failed to send completion notifications:", error);
       // Continue execution even if notifications failed
     }
     
@@ -206,7 +206,7 @@ export async function POST(
     return NextResponse.json(updatedAppointment);
     
   } catch (error) {
-    console.error("Error completing appointment:", error);
+    logger.error("Error completing appointment:", error);
     return NextResponse.json(
       { error: "Failed to complete appointment" },
       { status: 500 }

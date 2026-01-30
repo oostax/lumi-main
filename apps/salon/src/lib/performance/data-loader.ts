@@ -170,7 +170,7 @@ export class DataLoader<K, V> {
 /**
  * Создать DataLoader для загрузки пользователей по ID
  */
-export function createUserLoader(prisma: any): DataLoader<string, any> {
+export function createUserLoader(prisma: unknown): DataLoader<string, unknown> {
   return new DataLoader(async (userIds) => {
     const users = await prisma.user.findMany({
       where: { id: { in: [...userIds] } },
@@ -183,7 +183,7 @@ export function createUserLoader(prisma: any): DataLoader<string, any> {
       }
     });
 
-    const userMap = new Map(users.map((u: any) => [u.id, u]));
+    const userMap = new Map(users.map((u: unknown) => [u.id, u]));
     return userIds.map(id => userMap.get(id) || new Error(`User not found: ${id}`));
   });
 }
@@ -191,7 +191,7 @@ export function createUserLoader(prisma: any): DataLoader<string, any> {
 /**
  * Создать DataLoader для загрузки сотрудников по ID
  */
-export function createEmployeeLoader(prisma: any): DataLoader<string, any> {
+export function createEmployeeLoader(prisma: unknown): DataLoader<string, unknown> {
   return new DataLoader(async (employeeIds) => {
     const employees = await prisma.employee.findMany({
       where: { id: { in: [...employeeIds] } },
@@ -202,7 +202,7 @@ export function createEmployeeLoader(prisma: any): DataLoader<string, any> {
       }
     });
 
-    const employeeMap = new Map(employees.map((e: any) => [e.id, e]));
+    const employeeMap = new Map(employees.map((e: unknown) => [e.id, e]));
     return employeeIds.map(id => 
       employeeMap.get(id) || new Error(`Employee not found: ${id}`)
     );
@@ -212,13 +212,13 @@ export function createEmployeeLoader(prisma: any): DataLoader<string, any> {
 /**
  * Создать DataLoader для загрузки услуг по ID
  */
-export function createServiceLoader(prisma: any): DataLoader<string, any> {
+export function createServiceLoader(prisma: unknown): DataLoader<string, unknown> {
   return new DataLoader(async (serviceIds) => {
     const services = await prisma.service.findMany({
       where: { id: { in: [...serviceIds] } }
     });
 
-    const serviceMap = new Map(services.map((s: any) => [s.id, s]));
+    const serviceMap = new Map(services.map((s: unknown) => [s.id, s]));
     return serviceIds.map(id => 
       serviceMap.get(id) || new Error(`Service not found: ${id}`)
     );
@@ -228,13 +228,13 @@ export function createServiceLoader(prisma: any): DataLoader<string, any> {
 /**
  * Создать DataLoader для загрузки салонов по ID
  */
-export function createSalonLoader(prisma: any): DataLoader<string, any> {
+export function createSalonLoader(prisma: unknown): DataLoader<string, unknown> {
   return new DataLoader(async (salonIds) => {
     const salons = await prisma.salon.findMany({
       where: { id: { in: [...salonIds] } }
     });
 
-    const salonMap = new Map(salons.map((s: any) => [s.id, s]));
+    const salonMap = new Map(salons.map((s: unknown) => [s.id, s]));
     return salonIds.map(id => 
       salonMap.get(id) || new Error(`Salon not found: ${id}`)
     );
@@ -245,16 +245,16 @@ export function createSalonLoader(prisma: any): DataLoader<string, any> {
  * Контейнер для всех DataLoaders
  */
 export interface DataLoaders {
-  userLoader: DataLoader<string, any>;
-  employeeLoader: DataLoader<string, any>;
-  serviceLoader: DataLoader<string, any>;
-  salonLoader: DataLoader<string, any>;
+  userLoader: DataLoader<string, unknown>;
+  employeeLoader: DataLoader<string, unknown>;
+  serviceLoader: DataLoader<string, unknown>;
+  salonLoader: DataLoader<string, unknown>;
 }
 
 /**
  * Создать все DataLoaders
  */
-export function createDataLoaders(prisma: any): DataLoaders {
+export function createDataLoaders(prisma: unknown): DataLoaders {
   return {
     userLoader: createUserLoader(prisma),
     employeeLoader: createEmployeeLoader(prisma),

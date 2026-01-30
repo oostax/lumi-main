@@ -1,6 +1,5 @@
 "use client";
 
-// @ts-nocheck - отключаем проверку типов для этого файла
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { signIn, useSession } from "next-auth/react";
@@ -12,6 +11,7 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
 import { IconBrandTelegram } from "@tabler/icons-react";
+import { PHONE_PLACEHOLDER } from "@/lib/format-utils";
 
 
 
@@ -137,7 +137,7 @@ export default function TelegramPage() {
               <Label htmlFor="phone">Номер телефона</Label>
               <Input
                 id="phone"
-                placeholder="+7 (XXX) XXX-XX-XX"
+                placeholder={PHONE_PLACEHOLDER}
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
               />

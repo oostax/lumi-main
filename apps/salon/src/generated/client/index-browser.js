@@ -145,6 +145,9 @@ exports.Prisma.SalonScalarFieldEnum = {
   phone: 'phone',
   email: 'email',
   openingHours: 'openingHours',
+  timezone: 'timezone',
+  industry: 'industry',
+  defaultBuffer: 'defaultBuffer',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
   features: 'features'
@@ -180,6 +183,9 @@ exports.Prisma.ServiceScalarFieldEnum = {
   description: 'description',
   duration: 'duration',
   price: 'price',
+  bufferBefore: 'bufferBefore',
+  bufferAfter: 'bufferAfter',
+  capacity: 'capacity',
   image: 'image',
   categoryId: 'categoryId',
   createdAt: 'createdAt',
@@ -358,6 +364,7 @@ exports.Prisma.EmployeeSalonScalarFieldEnum = {
   employeeId: 'employeeId',
   salonId: 'salonId',
   isPrimary: 'isPrimary',
+  scheduleMode: 'scheduleMode',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
   workingHours: 'workingHours'
@@ -457,6 +464,31 @@ exports.Prisma.InventoryTransactionScalarFieldEnum = {
   date: 'date'
 };
 
+exports.Prisma.EmployeeScheduleScalarFieldEnum = {
+  id: 'id',
+  employeeId: 'employeeId',
+  salonId: 'salonId',
+  dayOfWeek: 'dayOfWeek',
+  startTime: 'startTime',
+  endTime: 'endTime',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.EmployeeExceptionScalarFieldEnum = {
+  id: 'id',
+  employeeId: 'employeeId',
+  salonId: 'salonId',
+  date: 'date',
+  endDate: 'endDate',
+  type: 'type',
+  reason: 'reason',
+  startTime: 'startTime',
+  endTime: 'endTime',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -493,6 +525,13 @@ exports.UserRole = exports.$Enums.UserRole = {
   CLIENT: 'CLIENT'
 };
 
+exports.Industry = exports.$Enums.Industry = {
+  BEAUTY: 'BEAUTY',
+  MEDICINE: 'MEDICINE',
+  FITNESS: 'FITNESS',
+  GENERAL: 'GENERAL'
+};
+
 exports.AppointmentStatus = exports.$Enums.AppointmentStatus = {
   PENDING: 'PENDING',
   CONFIRMED: 'CONFIRMED',
@@ -510,6 +549,11 @@ exports.ReviewStatus = exports.$Enums.ReviewStatus = {
 exports.DiscountType = exports.$Enums.DiscountType = {
   PERCENTAGE: 'PERCENTAGE',
   FIXED_AMOUNT: 'FIXED_AMOUNT'
+};
+
+exports.ScheduleMode = exports.$Enums.ScheduleMode = {
+  INHERIT: 'INHERIT',
+  CUSTOM: 'CUSTOM'
 };
 
 exports.InventoryTransactionType = exports.$Enums.InventoryTransactionType = {
@@ -549,7 +593,9 @@ exports.Prisma.ModelName = {
   Supplier: 'Supplier',
   Product: 'Product',
   InventoryItem: 'InventoryItem',
-  InventoryTransaction: 'InventoryTransaction'
+  InventoryTransaction: 'InventoryTransaction',
+  EmployeeSchedule: 'EmployeeSchedule',
+  EmployeeException: 'EmployeeException'
 };
 
 /**

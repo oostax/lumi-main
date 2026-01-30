@@ -1,22 +1,16 @@
 "use client";
 
-import { useState, useEffect, useMemo, memo, useCallback, useRef } from "react";
-import { format, parse, addDays, set, isAfter, isBefore, addMinutes, isToday, startOfDay, isSameDay, getMonth, getYear } from "date-fns";
+import { useState, useEffect, memo, useCallback, useRef } from "react";
+import { format, addDays, isAfter, isBefore, startOfDay, isSameDay, getMonth, getYear } from "date-fns";
 import { ru } from "date-fns/locale";
-import { Clock, Calendar as CalendarIcon, ArrowRight, Check, Loader2, ChevronLeft, ChevronRight, AlertCircle } from "lucide-react";
+import { Clock, Calendar as CalendarIcon, Check, AlertCircle } from "lucide-react";
 import { toast } from "sonner";
-import { motion, AnimatePresence } from "framer-motion";
 
 import { Calendar } from "@/components/ui/calendar";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
-import { cn, preserveTimezone } from "@/lib/utils";
-import { ScrollArea } from "@/components/ui/scroll-area";
+
+
+import { preserveTimezone } from "@/lib/utils";
 import { isTelegramWebApp } from "@/lib/telegram";
 
 // Custom throttle function specifically typed for our use case

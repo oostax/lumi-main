@@ -1,9 +1,9 @@
-// @ts-nocheck - отключаем проверку типов для этого файла
-import { createApiRoute, ApiHandler } from "@/lib/api-route";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
+import { logger } from '@/lib/production-logger';
+
 
 // Schema for employee self-update validation
 const employeeSelfUpdateSchema = z.object({
@@ -33,7 +33,7 @@ export async function GET() {
         userId: session.user.id,
       },
       include: {
-        // @ts-ignore - The relation exists in the database schema but might be missing in the type definitions
+        // @ts-expect-error - The relation exists in the database schema but might be missing in the type definitions
         salon: true,
         employeeServices: {
           include: {
@@ -49,7 +49,7 @@ export async function GET() {
 
     return NextResponse.json(employee);
   } catch (error) {
-    console.error("Error fetching employee:", error);
+    logger.error("Error fetching employee:", error);
     return NextResponse.json({ error: "Failed to fetch employee" }, { status: 500 });
   }
 }
@@ -123,7 +123,7 @@ export async function PATCH(req: Request) {
 
     return NextResponse.json(updatedEmployee);
   } catch (error) {
-    console.error("Error updating employee:", error);
+    logger.error("Error updating employee:", error);
     return NextResponse.json({ error: "Failed to update employee" }, { status: 500 });
   }
 } 

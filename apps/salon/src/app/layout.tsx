@@ -116,7 +116,7 @@ export default function RootLayout({
         </Script>
 
         {/* Скрипт для инъекции COMPANY_INDUSTRY в глобальный scope */}
-        <Script id="inject-company-industry" strategy="beforeInteractive">
+        <Script id="inject-compunknown-industry" strategy="beforeInteractive">
           {`
             (function() {
               try {
@@ -603,9 +603,13 @@ export default function RootLayout({
 
                     // Добавляем обработчик для предотвращения bouncing эффекта
                     document.addEventListener('touchmove', function(e) {
-                      const target = e.target as HTMLElement;
-                      const isAtTop = target.scrollTop === 0;
-                      const isAtBottom = target.scrollHeight - target.scrollTop === target.clientHeight;
+                      const target = e.target;
+                      if (!target || !('scrollTop' in target)) return;
+                      const scrollTop = target.scrollTop || 0;
+                      const scrollHeight = target.scrollHeight || 0;
+                      const clientHeight = target.clientHeight || 0;
+                      const isAtTop = scrollTop === 0;
+                      const isAtBottom = scrollHeight - scrollTop === clientHeight;
                       
                       if ((isAtTop && e.touches[0].clientY > e.touches[0].screenY) ||
                           (isAtBottom && e.touches[0].clientY < e.touches[0].screenY)) {

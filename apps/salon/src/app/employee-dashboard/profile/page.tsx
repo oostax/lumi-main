@@ -1,8 +1,7 @@
-// @ts-nocheck - отключаем проверку типов для этого файла
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { redirect } from "next/navigation";
-import { Employee, Salon, EmployeeService, Service } from "@/generated/client";
+import { Employee, EmployeeService, Service } from "@/generated/client";
 import EmployeeProfileClient from "./client";
 
 type EmployeeWithRelations = Employee & {

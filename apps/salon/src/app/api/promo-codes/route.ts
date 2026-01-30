@@ -1,10 +1,9 @@
-// @ts-nocheck - отключаем проверку типов для этого файла
-import { createApiRoute, ApiHandler } from "@/lib/api-route";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
-import { PrismaClient } from "@/generated/client";
 import { NotificationService } from "@/lib/notification-service";
+import { logger } from '@/lib/production-logger';
+
 
 /**
  * Получение списка промокодов
@@ -128,11 +127,11 @@ export async function GET() {
       `;
       return NextResponse.json(promoCodes);
     } catch (err) {
-      console.error("Error querying promo codes:", err);
+      logger.error("Error querying promo codes:", err);
       return NextResponse.json([]);
     }
   } catch (error) {
-    console.error("[PROMO_CODES_GET]", error);
+    logger.error("[PROMO_CODES_GET]", error);
     return NextResponse.json(
       { error: "Внутренняя ошибка сервера" },
       { status: 500 }
@@ -212,20 +211,20 @@ export async function POST(request: NextRequest) {
             endDate: promoCode.endDate ? new Date(promoCode.endDate) : undefined
           });
           
-          console.log(`Promo code notification sent to ${notificationResult.sentCount} users`);
+          logger.info(`Promo code notification sent to ${notificationResult.sentCount} users`);
         } catch (notifyError) {
-          console.error("Failed to send promo code notifications:", notifyError);
+          logger.error("Failed to send promo code notifications:", notifyError);
           // Не прерываем выполнение, так как промокод уже создан успешно
         }
       }
       
       return NextResponse.json(promoCode);
     } catch (e) {
-      console.error("Error creating promo code:", e);
+      logger.error("Error creating promo code:", e);
       throw e;
     }
   } catch (error) {
-    console.error("[PROMO_CODES_POST]", error);
+    logger.error("[PROMO_CODES_POST]", error);
     
     // Проверяем, если ошибка связана с уникальностью кода
     if ((error as any).code === "23505") { // PostgreSQL duplicate key value violation

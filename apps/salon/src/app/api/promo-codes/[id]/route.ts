@@ -1,8 +1,8 @@
-// @ts-nocheck - отключаем проверку типов для этого файла
-import { createApiRoute, ApiHandler } from "@/lib/api-route";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
+import { logger } from '@/lib/production-logger';
+
 
 /**
  * Получение информации о промокоде по ID
@@ -41,7 +41,7 @@ export async function GET(
 
     return NextResponse.json((promoCode as any[])[0]);
   } catch (error) {
-    console.error("[PROMO_CODE_GET]", error);
+    logger.error("[PROMO_CODE_GET]", error);
     return NextResponse.json(
       { error: "Внутренняя ошибка сервера" },
       { status: 500 }
@@ -114,7 +114,7 @@ export async function PATCH(
 
     return NextResponse.json((updatedPromoCode as any[])[0]);
   } catch (error) {
-    console.error("[PROMO_CODE_PATCH]", error);
+    logger.error("[PROMO_CODE_PATCH]", error);
     
     // Проверяем, если ошибка связана с уникальностью кода
     if ((error as any).code === "23505") {
@@ -173,7 +173,7 @@ export async function DELETE(
 
     return NextResponse.json({ success: true });
   } catch (error) {
-    console.error("[PROMO_CODE_DELETE]", error);
+    logger.error("[PROMO_CODE_DELETE]", error);
     return NextResponse.json(
       { error: "Внутренняя ошибка сервера" },
       { status: 500 }

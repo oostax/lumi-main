@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import { IconBrandTelegram } from "@tabler/icons-react";
-import { isTelegramWebApp, getTelegramWebApp, TelegramWebApp } from "@/lib/telegram";
+import { isTelegramWebApp, getTelegramWebApp } from "@/lib/telegram";
 import { useTelegram } from "@/components/telegram-provider";
 import Script from "next/script";
 import { Spinner } from "@/components/ui/spinner";
@@ -18,7 +18,7 @@ export function TelegramAuth() {
   const callbackUrl = searchParams?.get("callbackUrl") || "/";
   const [isLoading, setIsLoading] = useState(false);
   const [isTelegramApp, setIsTelegramApp] = useState(false);
-  const [telegramInfo, setTelegramInfo] = useState<any>(null);
+  const [telegramInfo, setTelegramInfo] = useState<unknown>(null);
   const [phoneNumber, setPhoneNumber] = useState<string | null>(null);
   const [scriptLoaded, setScriptLoaded] = useState(false);
   const telegramContext = useTelegram();
@@ -344,7 +344,7 @@ export function TelegramAuth() {
         if (WebApp.requestContact) {
           console.log("Using native WebApp.requestContact()");
           
-          WebApp.requestContact((success: boolean, data?: any) => {
+          WebApp.requestContact((success: boolean, data?: unknown) => {
             console.log("Contact request result:", success);
             console.log("Contact data:", data);
             
@@ -372,16 +372,16 @@ export function TelegramAuth() {
             }
             
             // Если метод не сработал или данные не получены, используем альтернативный метод
-            usePopupMethodForPhone();
+            requestPhoneViaPopup();
           });
         } else {
           // Если метод requestContact не доступен, используем альтернативный метод
           console.log("WebApp.requestContact not available, using alternative method");
-          usePopupMethodForPhone();
+          requestPhoneViaPopup();
         }
       } catch (error) {
         console.error("Error in requestContact:", error);
-        usePopupMethodForPhone();
+        requestPhoneViaPopup();
       }
     } else {
       console.log("WebApp not available");
@@ -391,7 +391,7 @@ export function TelegramAuth() {
   };
   
   // Альтернативный метод запроса номера телефона через ShowPopup
-  const usePopupMethodForPhone = () => {
+  const requestPhoneViaPopup = () => {
     console.log("Using popup method for phone number");
     
     try {
@@ -427,7 +427,7 @@ export function TelegramAuth() {
         setIsLoading(false);
       }
     } catch (error) {
-      console.error("Error in usePopupMethodForPhone:", error);
+      console.error("Error in requestPhoneViaPopup:", error);
       toast.error("Ошибка при запросе номера телефона");
       setIsLoading(false);
     }
@@ -631,7 +631,7 @@ export function TelegramAuth() {
   };
   
   // Обработка авторизации через Telegram с имеющимися данными
-  const proceedWithTelegramAuth = async (userData: any, userPhone: string) => {
+  const proceedWithTelegramAuth = async (userData: unknown, userPhone: string) => {
     if (isAuthInProgress) return;
     setIsAuthInProgress(true);
     setIsLoading(true);

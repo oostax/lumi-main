@@ -1,9 +1,9 @@
-// @ts-nocheck - отключаем проверку типов для этого файла
-import { createApiRoute, ApiHandler } from "@/lib/api-route";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { z } from "zod";
+import { logger } from '@/lib/production-logger';
+
 
 // Схема для создания/обновления связи салона с услугой
 const salonServiceSchema = z.object({
@@ -61,7 +61,7 @@ export async function GET(request: Request) {
     
     return NextResponse.json(salonServices);
   } catch (error) {
-    console.error("Error fetching salon-service relations:", error);
+    logger.error("Error fetching salon-service relations:", error);
     return NextResponse.json({ error: "Failed to fetch data" }, { status: 500 });
   }
 }
@@ -154,7 +154,7 @@ export async function POST(request: Request) {
       { status: 201 }
     );
   } catch (error) {
-    console.error("Error adding service to salon:", error);
+    logger.error("Error adding service to salon:", error);
     return NextResponse.json(
       { error: "Failed to add service to salon" },
       { status: 500 }
@@ -213,7 +213,7 @@ export async function DELETE(request: Request) {
       { message: "Service removed from salon successfully" }
     );
   } catch (error) {
-    console.error("Error removing service from salon:", error);
+    logger.error("Error removing service from salon:", error);
     return NextResponse.json(
       { error: "Failed to remove service from salon" },
       { status: 500 }
@@ -296,7 +296,7 @@ export async function PATCH(request: Request) {
       data: updatedSalonService
     });
   } catch (error) {
-    console.error("Error updating salon-service relation:", error);
+    logger.error("Error updating salon-service relation:", error);
     return NextResponse.json(
       { error: "Failed to update salon-service relation" },
       { status: 500 }

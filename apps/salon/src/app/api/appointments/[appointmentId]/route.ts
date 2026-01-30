@@ -1,12 +1,12 @@
-// @ts-nocheck - отключаем проверку типов для этого файла
-import { createApiRoute, ApiHandler } from "@/lib/api-route";
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { NotificationService } from "@/lib/notification-service";
 import { z } from "zod";
 import { format } from "date-fns";
 import { serverCache } from "@/lib/server-cache";
+import { logger } from '@/lib/production-logger';
+
 
 // Интерфейс для детализированной записи с включенными связями
 interface AppointmentWithDetails {
@@ -115,7 +115,7 @@ async function checkEmployeeAvailability(
     
     return true; // Слот доступен
   } catch (error) {
-    console.error("Error checking employee availability:", error);
+    logger.error("Error checking employee availability:", error);
     throw error;
   }
 }
@@ -261,7 +261,7 @@ export async function GET(
     return NextResponse.json(appointment);
     
   } catch (error) {
-    console.error('Error fetching appointment:', error);
+    logger.error('Error fetching appointment:', error);
     return NextResponse.json({ error: "Failed to fetch appointment" }, { status: 500 });
   }
 }
@@ -325,25 +325,25 @@ export async function PATCH(
         }
 
         // Подготавливаем данные для переноса
-        console.log("Получены данные для переноса:", body);
+        logger.info("Получены данные для переноса:", body);
         
         let dateToUse = '';
         if (body.date) {
           // Используем переданную дату напрямую
           dateToUse = body.date;
-          console.log("Используем переданную дату:", dateToUse);
+          logger.info("Используем переданную дату:", dateToUse);
         } else {
           // Собираем дату из отдельных частей
           const formattedDate = body.formattedDate || format(new Date(), 'yyyy-MM-dd');
           const timeSlot = body.timeSlot || format(new Date(), 'HH:mm');
           dateToUse = `${formattedDate} ${timeSlot}:00`;
-          console.log("Собрали дату из частей:", dateToUse);
+          logger.info("Собрали дату из частей:", dateToUse);
         }
         
         const serviceId = body.serviceId || currentAppointment.serviceId;
         const employeeId = body.employeeId || currentAppointment.employeeId;
 
-        console.log("Передаем в handleAppointmentReschedule:", {
+        logger.info("Передаем в handleAppointmentReschedule:", {
           appointmentId,
           dateToUse,
           serviceId,
@@ -384,7 +384,7 @@ export async function PATCH(
 
         return NextResponse.json(result);
       } catch (error) {
-        console.error("Error rescheduling appointment:", error);
+        logger.error("Error rescheduling appointment:", error);
         return NextResponse.json(
           { error: error instanceof Error ? error.message : "Failed to reschedule appointment" },
           { status: 400 }
@@ -577,17 +577,17 @@ export async function PATCH(
                       
                       const result = await response.json();
                       if (result.ok) {
-                        console.log("Уведомление сотруднику об отмене записи клиентом успешно отправлено");
+                        logger.info("Уведомление сотруднику об отмене записи клиентом успешно отправлено");
                       } else {
-                        console.error("Ошибка при отправке уведомления сотруднику:", result.description);
+                        logger.error("Ошибка при отправке уведомления сотруднику:", result.description);
                       }
                     } catch (error) {
-                      console.error("Ошибка при отправке HTTP запроса:", error);
+                      logger.error("Ошибка при отправке HTTP запроса:", error);
                     }
                   }
                 }
               } catch (error) {
-                console.error("Ошибка при отправке уведомления сотруднику:", error);
+                logger.error("Ошибка при отправке уведомления сотруднику:", error);
               }
             }
             
@@ -633,7 +633,7 @@ ${updatedAppointment.notes ? `📝 <b>Причина отмены:</b> ${updated
         }
       } catch (notificationError) {
         // Silent error handling for notifications
-        console.error("Error sending notifications:", notificationError);
+        logger.error("Error sending notifications:", notificationError);
       }
 
       // Инвалидируем кэши после обновления
@@ -665,7 +665,7 @@ ${updatedAppointment.notes ? `📝 <b>Причина отмены:</b> ${updated
       });
     }
   } catch (error) {
-    console.error("Error updating appointment:", error);
+    logger.error("Error updating appointment:", error);
     return NextResponse.json(
       { error: "Failed to update appointment" },
       { status: 500 }
@@ -724,7 +724,7 @@ export async function DELETE(
 
     return NextResponse.json({ success: true });
   } catch (error) {
-    console.error("Error deleting appointment:", error);
+    logger.error("Error deleting appointment:", error);
     return NextResponse.json(
       { error: "Failed to delete appointment" },
       { status: 500 }

@@ -1,6 +1,5 @@
 "use client";
 
-// @ts-nocheck - отключаем проверку типов для этого файла
 import { useEffect, useState } from "react";
 import { Header } from "@/components/header";
 import { Button } from "@/components/ui/button";

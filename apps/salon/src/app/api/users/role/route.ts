@@ -1,8 +1,8 @@
-// @ts-nocheck - отключаем проверку типов для этого файла
-import { createApiRoute, ApiHandler } from "@/lib/api-route";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
+import { logger } from '@/lib/production-logger';
+
 
 export async function GET(req: NextRequest) {
   try {
@@ -40,7 +40,7 @@ export async function GET(req: NextRequest) {
     });
     
   } catch (error) {
-    console.error("Ошибка при получении роли пользователя:", error);
+    logger.error("Ошибка при получении роли пользователя:", error);
     return NextResponse.json(
       { error: "Ошибка на сервере при получении роли пользователя" },
       { status: 500 }

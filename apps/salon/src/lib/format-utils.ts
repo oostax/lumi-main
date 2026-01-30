@@ -2,6 +2,10 @@
  * Набор утилит для форматирования различных типов данных
  */
 
+/** Формат российского номера телефона */
+export const PHONE_FORMAT = "+7 (###) ###-##-##";
+export const PHONE_PLACEHOLDER = "+7 (999) 999-99-99";
+
 /**
  * Форматирует валюту в российском формате
  * @param amount Сумма для форматирования
@@ -93,28 +97,60 @@ export const formatDateTime = (dateTime: Date | string | number): string => {
 };
 
 /**
+ * Нормализует номер телефона, удаляя все символы кроме цифр и +
+ * @param phone Номер телефона
+ * @returns Нормализованный номер
+ */
+export const normalizePhone = (phone: string): string => {
+  if (!phone) return "";
+  return phone.replace(/[^\d+]/g, "");
+};
+
+/**
+ * Преобразует российский номер из формата 8xxx в 7xxx
+ * @param phone Номер телефона
+ * @returns Номер в формате 7xxx
+ */
+export const convertPhoneTo7Format = (phone: string): string => {
+  const cleaned = normalizePhone(phone).replace(/^\+/, "");
+  
+  if (cleaned.startsWith("8") && cleaned.length === 11) {
+    return "7" + cleaned.substring(1);
+  }
+  
+  return cleaned;
+};
+
+/**
  * Форматирует номер телефона в российском формате
  * @param phone Номер телефона для форматирования
- * @returns Отформатированная строка с номером телефона
+ * @returns Отформатированная строка с номером телефона в формате +7 (XXX) XXX-XX-XX
+ * 
+ * @example
+ * formatPhone("79991234567") // "+7 (999) 123-45-67"
+ * formatPhone("89991234567") // "+7 (999) 123-45-67"
+ * formatPhone("+7 999 123 45 67") // "+7 (999) 123-45-67"
  */
 export const formatPhone = (phone: string): string => {
   if (!phone) return "";
   
   try {
-    // Очищаем номер от всего, кроме цифр
-    const cleaned = phone.replace(/\D/g, "");
+    // Преобразуем в формат с кодом 7
+    const cleaned = convertPhoneTo7Format(phone);
     
-    // Проверяем, начинается ли номер с 7 или 8
-    const hasCountryCode = cleaned.length > 10 && (cleaned.startsWith("7") || cleaned.startsWith("8"));
+    // Проверяем длину номера
+    if (cleaned.length < 10) {
+      return phone; // Слишком короткий номер
+    }
     
-    // Если номер не начинается с кода страны, добавляем его
-    const fullNumber = hasCountryCode ? cleaned : `7${cleaned.substring(cleaned.length - 10)}`;
+    // Извлекаем последние 10 цифр (номер без кода страны)
+    const phoneNumber = cleaned.substring(cleaned.length - 10);
     
-    // Форматируем номер в формате +7 (XXX) XXX-XX-XX
-    const match = fullNumber.match(/^(\d{1})(\d{3})(\d{3})(\d{2})(\d{2})$/);
+    // Форматируем номер в формате PHONE_FORMAT: +7 (XXX) XXX-XX-XX
+    const match = phoneNumber.match(/^(\d{3})(\d{3})(\d{2})(\d{2})$/);
     
     if (match) {
-      return `+7 (${match[2]}) ${match[3]}-${match[4]}-${match[5]}`;
+      return `+7 (${match[1]}) ${match[2]}-${match[3]}-${match[4]}`;
     }
     
     return phone;
@@ -122,4 +158,16 @@ export const formatPhone = (phone: string): string => {
     console.error("Error formatting phone:", error);
     return phone;
   }
+};
+
+/**
+ * Валидирует российский номер телефона
+ * @param phone Номер телефона
+ * @returns true если номер валиден
+ */
+export const isValidPhone = (phone: string): boolean => {
+  if (!phone) return false;
+  
+  const cleaned = convertPhoneTo7Format(phone);
+  return /^7\d{10}$/.test(cleaned);
 }; 

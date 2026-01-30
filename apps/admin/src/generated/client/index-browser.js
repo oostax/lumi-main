@@ -139,8 +139,20 @@ exports.Prisma.CompanyScalarFieldEnum = {
   vpsSshKey: 'vpsSshKey',
   instanceUrl: 'instanceUrl',
   databaseUrl: 'databaseUrl',
+  databaseStrategy: 'databaseStrategy',
+  databaseSchemaName: 'databaseSchemaName',
   deploymentStatus: 'deploymentStatus',
   deploymentTarget: 'deploymentTarget',
+  deploymentStage: 'deploymentStage',
+  hostingType: 'hostingType',
+  demoExpiresAt: 'demoExpiresAt',
+  demoCreatedAt: 'demoCreatedAt',
+  prodDeployedAt: 'prodDeployedAt',
+  vpsIpAddress: 'vpsIpAddress',
+  vpsProvider: 'vpsProvider',
+  vpsRegion: 'vpsRegion',
+  vpsPlan: 'vpsPlan',
+  sshKeyId: 'sshKeyId',
   migrationStatus: 'migrationStatus',
   lastDeployedAt: 'lastDeployedAt',
   lastMigratedAt: 'lastMigratedAt',
@@ -420,6 +432,12 @@ exports.CompanyType = exports.$Enums.CompanyType = {
   FRANCHISE: 'FRANCHISE'
 };
 
+exports.TenantStrategy = exports.$Enums.TenantStrategy = {
+  SHARED: 'SHARED',
+  SCHEMA: 'SCHEMA',
+  DEDICATED: 'DEDICATED'
+};
+
 exports.DeploymentStatus = exports.$Enums.DeploymentStatus = {
   PENDING: 'PENDING',
   DEPLOYING: 'DEPLOYING',
@@ -431,6 +449,22 @@ exports.DeploymentStatus = exports.$Enums.DeploymentStatus = {
 exports.DeploymentTarget = exports.$Enums.DeploymentTarget = {
   VERCEL: 'VERCEL',
   VPS: 'VPS'
+};
+
+exports.DeploymentStage = exports.$Enums.DeploymentStage = {
+  DEMO_PENDING: 'DEMO_PENDING',
+  DEMO_DEPLOYING: 'DEMO_DEPLOYING',
+  DEMO_ACTIVE: 'DEMO_ACTIVE',
+  DEMO_EXPIRED: 'DEMO_EXPIRED',
+  MIGRATING: 'MIGRATING',
+  PROD_ACTIVE: 'PROD_ACTIVE',
+  PROD_SUSPENDED: 'PROD_SUSPENDED',
+  PROD_DELETED: 'PROD_DELETED'
+};
+
+exports.HostingType = exports.$Enums.HostingType = {
+  VERCEL_DEMO: 'VERCEL_DEMO',
+  VPS_PROD: 'VPS_PROD'
 };
 
 exports.Plan = exports.$Enums.Plan = {

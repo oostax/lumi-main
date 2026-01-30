@@ -1,20 +1,20 @@
-// @ts-nocheck - отключаем проверку типов для этого файла
-import { createApiRoute, ApiHandler } from "@/lib/api-route";
 import { NextResponse } from "next/server";
 import { CacheProvider } from "@/lib/cache-provider";
+import { logger } from '@/lib/production-logger';
+
 
 export async function GET() {
   try {
-    console.log("API: Запрос на получение публичной информации о сотрудниках");
+    logger.info("API: Запрос на получение публичной информации о сотрудниках");
     
     // Используем кэшированные данные для сотрудников
     const employees = await CacheProvider.getAllEmployees();
     
-    console.log(`API: Найдено сотрудников: ${employees?.length || 0}`);
+    logger.info(`API: Найдено сотрудников: ${employees?.length || 0}`);
 
     // Проверяем, есть ли результаты
     if (!employees || employees.length === 0) {
-      console.log("API: Сотрудники не найдены");
+      logger.info("API: Сотрудники не найдены");
       // Возвращаем пустой массив, если нет сотрудников
       return NextResponse.json([], { status: 200 });
     }
@@ -45,7 +45,7 @@ export async function GET() {
           } : null
         };
       } catch (empError) {
-        console.error(`API: Ошибка при обработке сотрудника ${emp.id}:`, empError);
+        logger.error(`API: Ошибка при обработке сотрудника ${emp.id}:`, empError);
         // Возвращаем минимальные данные в случае ошибки обработки
         return {
           id: emp.id,
@@ -63,15 +63,15 @@ export async function GET() {
       }
     });
 
-    console.log(`API: Успешно форматированы данные о ${formattedEmployees.length} сотрудниках`);
+    logger.info(`API: Успешно форматированы данные о ${formattedEmployees.length} сотрудниках`);
     return NextResponse.json(formattedEmployees, { status: 200 });
   } catch (error) {
-    console.error('API: Критическая ошибка при получении списка сотрудников:', error);
+    logger.error('API: Критическая ошибка при получении списка сотрудников:', error);
     
     // Детальная диагностическая информация
     if (error instanceof Error) {
-      console.error('API: Стек ошибки:', error.stack);
-      console.error('API: Сообщение ошибки:', error.message);
+      logger.error('API: Стек ошибки:', error.stack);
+      logger.error('API: Сообщение ошибки:', error.message);
     }
     
     // В случае ошибки возвращаем пустой массив и статус 500

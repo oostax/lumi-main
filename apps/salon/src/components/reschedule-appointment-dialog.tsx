@@ -3,10 +3,9 @@
 import { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { format, parse, addDays, set, isAfter, isBefore, addMinutes } from "date-fns";
+import { format, addDays } from "date-fns";
 import { ru } from "date-fns/locale";
 import { Calendar } from "@/components/ui/calendar";
-import { Clock } from "lucide-react";
 
 import {
   Dialog,
@@ -18,13 +17,9 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
+
+
 import { cn } from "@/lib/utils";
-import { ScrollArea } from "@/components/ui/scroll-area";
 
 interface RescheduleAppointmentDialogProps {
   appointmentId: string;
@@ -195,7 +190,7 @@ export function RescheduleAppointmentDialog({
         <DialogHeader>
           <DialogTitle>Перенос записи</DialogTitle>
           <DialogDescription>
-            Выберите новую дату и время для услуги "{serviceName}"
+            Выберите новую дату и время для услуги &quot;{serviceName}&quot;
           </DialogDescription>
         </DialogHeader>
         

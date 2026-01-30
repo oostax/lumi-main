@@ -93,7 +93,7 @@ export interface TelegramWebApp {
   openTelegramLink?: (url: string) => void;
   openInvoice?: (url: string, callback?: (status: string) => void) => void;
   setBackButton?: (callback: () => void) => void;
-  showScanQrPopup?: (params: any, callback?: (text: string) => void) => void;
+  showScanQrPopup?: (params: unknown, callback?: (text: string) => void) => void;
   closeScanQrPopup?: () => void;
   MainButton?: {
     show: () => void;
@@ -119,7 +119,7 @@ export interface TelegramWebApp {
   };
   onEvent?: (eventName: string, callback: () => void) => void;
   offEvent?: (eventName: string, callback: () => void) => void;
-  postEvent?: (eventName: string, eventData?: any) => void;
+  postEvent?: (eventName: string, eventData?: unknown) => void;
 }
 
 // Глобальное объявление для доступа через window
@@ -128,13 +128,13 @@ declare global {
     Telegram?: {
       WebApp?: TelegramWebApp;
       Login?: {
-        auth: (options: any, callback: (user: any | null) => void) => void;
+        auth: (options: any, callback: (user: unknown | null) => void) => void;
       };
       WebView?: {
-        postEvent: (eventName: string, eventData?: any) => void;
+        postEvent: (eventName: string, eventData?: unknown) => void;
         onEvent?: (eventName: string, callback: () => void) => void;
         offEvent?: (eventName: string, callback: () => void) => void;
-        receiveEvent?: (eventName: string, eventData?: any) => void;
+        receiveEvent?: (eventName: string, eventData?: unknown) => void;
       };
     };
   }

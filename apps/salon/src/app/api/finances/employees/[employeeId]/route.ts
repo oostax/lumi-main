@@ -1,10 +1,10 @@
-import { createApiRoute, ApiHandler } from "@/lib/api-route";
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { format, subDays, differenceInDays, subMonths } from "date-fns";
+import { format, subDays, subMonths } from "date-fns";
+import { logger } from '@/lib/production-logger';
 
-// @ts-nocheck - отключаем проверку типов для этого файла
+
 export async function GET(
   request: Request,
   context: { params: { employeeId: string } }
@@ -31,7 +31,7 @@ export async function GET(
       toDate.setHours(23, 59, 59, 999);
     }
     
-    console.log(`[DEBUG] Date range: ${fromDate.toISOString()} - ${toDate.toISOString()}`);
+    logger.info(`[DEBUG] Date range: ${fromDate.toISOString()} - ${toDate.toISOString()}`);
 
     // Get employee details
     const employee = await prisma.employee.findUnique({
@@ -70,9 +70,9 @@ export async function GET(
       }
     });
     
-    console.log(`[DEBUG] Employee ${employee.name} has ${appointments.length} appointments in date range`);
+    logger.info(`[DEBUG] Employee ${employee.name} has ${appointments.length} appointments in date range`);
     appointments.forEach(app => {
-      console.log(`[DEBUG] Appointment: ${app.date} (${new Date(app.date).toISOString()})`);
+      logger.info(`[DEBUG] Appointment: ${app.date} (${new Date(app.date).toISOString()})`);
     });
 
     // Calculate revenue metrics
@@ -167,7 +167,7 @@ export async function GET(
       const monthEnd = new Date(paymentMonth.getFullYear(), paymentMonth.getMonth() + 1, 0, 23, 59, 59, 999);
       
       // Get monthly appointments for this payment period
-      const paymentAppointments = await prisma.appointment.findMany({
+      const paymentAppointments = await prisma.appointment.findMunknown({
         where: {
           status: "COMPLETED",
           date: {
@@ -226,7 +226,7 @@ export async function GET(
 
     return NextResponse.json(responseData);
   } catch (error) {
-    console.error("[EMPLOYEE_FINANCES_GET]", error);
+    logger.error("[EMPLOYEE_FINANCES_GET]", error);
     return new NextResponse("Internal error", { status: 500 });
   }
 } 

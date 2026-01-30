@@ -2,8 +2,8 @@
 
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
-import { ChevronDown, UserPlus, X, User, Check, AlertCircle } from "lucide-react";
-import { IconUserPlus, IconX, IconChevronDown, IconUserCheck, IconUsers } from "@tabler/icons-react";
+import { AlertCircle } from "lucide-react";
+import { IconUserPlus, IconX, IconUserCheck } from "@tabler/icons-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -11,7 +11,6 @@ import {
   SelectContent,
   SelectItem,
   SelectTrigger,
-  SelectValue,
 } from "@/components/ui/select";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";

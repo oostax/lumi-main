@@ -1,8 +1,8 @@
-// @ts-nocheck - отключаем проверку типов для этого файла
-import { createApiRoute, ApiHandler } from "@/lib/api-route";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
+import { logger } from '@/lib/production-logger';
+
 
 export async function GET(request: Request) {
   try {
@@ -70,7 +70,7 @@ export async function GET(request: Request) {
 
     return NextResponse.json(formattedAppointments);
   } catch (error) {
-    console.error("Error fetching user appointments:", error);
+    logger.error("Error fetching user appointments:", error);
     return NextResponse.json(
       { error: "Failed to fetch appointments" },
       { status: 500 }

@@ -4,6 +4,8 @@ import React, { useEffect, useRef, useState } from 'react'
 import { motion, useAnimation } from 'framer-motion'
 import { Sparkles, Crown, Heart, Shield, Star } from 'lucide-react'
 import { EditableContent } from './inline-editor'
+import { useTenantConfig } from '@/hooks/use-tenant-config'
+import { getIndustryConfig } from '@/lib/industry-config'
 
 interface AdvantageCard {
   id: number
@@ -19,43 +21,46 @@ interface WhyChooseUsProps {
   className?: string
 }
 
-const defaultCards: AdvantageCard[] = [
-  {
-    id: 1,
-    icon: <Crown className="w-8 h-8" />,
-    title: "Премиум качество",
-    description: "Используем только профессиональную косметику и оборудование от ведущих мировых брендов",
-    color: "from-purple-500 to-pink-500"
-  },
-  {
-    id: 2,
-    icon: <Sparkles className="w-8 h-8" />,
-    title: "Опытные мастера",
-    description: "Команда сертифицированных специалистов с многолетним опытом и постоянным обучением",
-    color: "from-blue-500 to-cyan-500"
-  },
-  {
-    id: 3,
-    icon: <Heart className="w-8 h-8" />,
-    title: "Индивидуальный подход",
-    description: "Персональные консультации и подбор процедур с учетом особенностей вашей кожи",
-    color: "from-rose-500 to-orange-500"
-  },
-  {
-    id: 4,
-    icon: <Shield className="w-8 h-8" />,
-    title: "Безопасность",
-    description: "Строгое соблюдение санитарных норм и использование стерильных инструментов",
-    color: "from-green-500 to-emerald-500"
-  },
-  {
-    id: 5,
-    icon: <Star className="w-8 h-8" />,
-    title: "Гарантия результата",
-    description: "Уверены в качестве наших услуг и предоставляем гарантию на все процедуры",
-    color: "from-amber-500 to-yellow-500"
-  }
-]
+// Function to generate industry-adaptive default cards
+function getDefaultCards(terminology: any): AdvantageCard[] {
+  return [
+    {
+      id: 1,
+      icon: <Crown className="w-8 h-8" />,
+      title: "Премиум качество",
+      description: "Используем только профессиональное оборудование и материалы от ведущих мировых брендов",
+      color: "from-purple-500 to-pink-500"
+    },
+    {
+      id: 2,
+      icon: <Sparkles className="w-8 h-8" />,
+      title: `Опытные ${terminology.specialists}`,
+      description: "Команда сертифицированных специалистов с многолетним опытом и постоянным обучением",
+      color: "from-blue-500 to-cyan-500"
+    },
+    {
+      id: 3,
+      icon: <Heart className="w-8 h-8" />,
+      title: "Индивидуальный подход",
+      description: `Персональные консультации и подбор ${terminology.services} с учетом ваших особенностей`,
+      color: "from-rose-500 to-orange-500"
+    },
+    {
+      id: 4,
+      icon: <Shield className="w-8 h-8" />,
+      title: "Безопасность",
+      description: "Строгое соблюдение санитарных норм и использование стерильных инструментов",
+      color: "from-green-500 to-emerald-500"
+    },
+    {
+      id: 5,
+      icon: <Star className="w-8 h-8" />,
+      title: "Гарантия результата",
+      description: `Уверены в качестве наших ${terminology.services} и предоставляем гарантию на все процедуры`,
+      color: "from-amber-500 to-yellow-500"
+    }
+  ];
+}
 
 const AdvantageCardComponent: React.FC<{ 
   card: AdvantageCard; 
@@ -168,9 +173,16 @@ const AdvantageCardComponent: React.FC<{
 
 export function WhyChooseUs({
   title = "Почему мы?",
-  cards = defaultCards,
+  cards,
   className = ""
 }: WhyChooseUsProps) {
+  const tenantConfig = useTenantConfig();
+  const industryConfig = getIndustryConfig(tenantConfig.industry);
+  const { terminology } = industryConfig;
+  
+  // Use provided cards or generate default ones based on industry
+  const displayCards = cards || getDefaultCards(terminology);
+  
   const ref = useRef<HTMLElement>(null)
   const [isInView, setIsInView] = useState(false)
   const controls = useAnimation()
@@ -246,7 +258,7 @@ export function WhyChooseUs({
 
         {/* Cards Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 md:gap-6 lg:gap-4 xl:gap-6 max-w-7xl mx-auto">
-          {cards.map((card, index) => (
+          {displayCards.map((card, index) => (
             <AdvantageCardComponent
               key={card.id}
               card={{

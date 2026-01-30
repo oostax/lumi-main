@@ -42,6 +42,9 @@ model Salon {
   phone                 String
   email                 String?
   openingHours          Json?
+  timezone              String                 @default("Europe/Moscow")
+  industry              Industry               @default(BEAUTY)
+  defaultBuffer         Int                    @default(0) // minutes between services
   createdAt             DateTime               @default(now())
   updatedAt             DateTime               @updatedAt
   features              String[]               @default([])
@@ -50,6 +53,8 @@ model Salon {
   salonServices         SalonService[]
   inventoryItems        InventoryItem[]
   inventoryTransactions InventoryTransaction[]
+  employeeSchedules     EmployeeSchedule[]
+  employeeExceptions    EmployeeException[]
 }
 
 model Employee {
@@ -72,6 +77,8 @@ model Employee {
   employeeSalons       EmployeeSalon[]
   employeeServices     EmployeeService[]
   employeeKPIs         EmployeeKPI[]
+  schedules            EmployeeSchedule[]
+  exceptions           EmployeeException[]
 
   @@index([userId])
 }
@@ -91,6 +98,9 @@ model Service {
   description      String?
   duration         Int
   price            Float
+  bufferBefore     Int               @default(0) // preparation time (minutes)
+  bufferAfter      Int               @default(0) // cleanup time (minutes)
+  capacity         Int               @default(1) // max simultaneous clients
   image            String?
   categoryId       String?
   createdAt        DateTime          @default(now())
@@ -302,12 +312,13 @@ model PersonalPromoCode {
 }
 
 model EmployeeSalon {
-  id           String   @id @default(cuid())
+  id           String       @id @default(cuid())
   employeeId   String
   salonId      String
-  isPrimary    Boolean  @default(false)
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  isPrimary    Boolean      @default(false)
+  scheduleMode ScheduleMode @default(INHERIT) // INHERIT from salon or CUSTOM
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
   // workingHours JSON structure:
   // {
   //   "regularHours": {
@@ -315,11 +326,15 @@ model EmployeeSalon {
   //           "hasBreaks": true, "breaks": [{"start": "13:00", "end": "14:00"}] },
   //     "1": { "enabled": true, ... },
   //     ...
-  //   }
+  //   },
+  //   "exceptions": [
+  //     { "type": "date", "date": "2026-02-05", "enabled": false, "reason": "Day off" },
+  //     { "type": "range", "startDate": "2026-02-10", "endDate": "2026-02-20", "enabled": false, "reason": "Vacation" }
+  //   ]
   // }
   workingHours Json?
-  employee     Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
-  salon        Salon    @relation(fields: [salonId], references: [id], onDelete: Cascade)
+  employee     Employee     @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  salon        Salon        @relation(fields: [salonId], references: [id], onDelete: Cascade)
 
   @@unique([employeeId, salonId])
 }
@@ -470,6 +485,18 @@ enum InventoryTransactionType {
   RETURN // Возврат поставщику
 }
 
+enum Industry {
+  BEAUTY
+  MEDICINE
+  FITNESS
+  GENERAL
+}
+
+enum ScheduleMode {
+  INHERIT // Inherit from salon's openingHours
+  CUSTOM // Custom schedule for this employee-salon pair
+}
+
 model InventoryTransaction {
   id          String                   @id @default(cuid())
   type        InventoryTransactionType
@@ -486,4 +513,45 @@ model InventoryTransaction {
   @@index([date])
   @@index([productId])
   @@index([salonId])
+}
+
+// График работы сотрудника
+model EmployeeSchedule {
+  id         String   @id @default(cuid())
+  employeeId String
+  salonId    String
+  dayOfWeek  Int // 0 = Понедельник, 6 = Воскресенье
+  startTime  String // "09:00"
+  endTime    String // "18:00"
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  salon    Salon    @relation(fields: [salonId], references: [id], onDelete: Cascade)
+
+  @@unique([employeeId, salonId, dayOfWeek])
+  @@index([employeeId])
+  @@index([salonId])
+}
+
+// Исключения в графике (отпуск, больничный и т.д.)
+model EmployeeException {
+  id         String    @id @default(cuid())
+  employeeId String
+  salonId    String
+  date       DateTime // Дата начала
+  endDate    DateTime? // Дата окончания (опционально)
+  type       String // "vacation", "sick", "absent", "custom"
+  reason     String? // Причина
+  startTime  String? // Для типа "custom"
+  endTime    String? // Для типа "custom"
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  salon    Salon    @relation(fields: [salonId], references: [id], onDelete: Cascade)
+
+  @@index([employeeId])
+  @@index([salonId])
+  @@index([date])
 }

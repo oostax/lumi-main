@@ -3,6 +3,8 @@ import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { NotificationService } from "@/lib/notification-service";
 import { sanitizeUserInput, detectXss, detectSqlInjection } from "@/lib/security/input-sanitizer";
+import { logger } from '@/lib/production-logger';
+
 
 interface RouteParams {
   employeeId: string;
@@ -70,7 +72,7 @@ export async function GET(
 
     return NextResponse.json(formattedReviews);
   } catch (error) {
-    console.error("Error fetching employee reviews:", error);
+    logger.error("Error fetching employee reviews:", error);
     return NextResponse.json(
       { error: "Failed to fetch employee reviews" },
       { status: 500 }
@@ -151,7 +153,7 @@ export async function POST(
     
     // Проверка на попытки атак
     if (detectXss(sanitizedContent) || detectSqlInjection(sanitizedContent)) {
-      console.warn('XSS/SQL injection attempt in review', { 
+      logger.warn('XSS/SQL injection attempt in review', { 
         userId: session.user.id,
         employeeId 
       });
@@ -213,7 +215,7 @@ export async function POST(
       updatedAt: newReview.updatedAt.toISOString(),
     }, { status: 201 });
   } catch (error) {
-    console.error("Error creating employee review:", error);
+    logger.error("Error creating employee review:", error);
     return NextResponse.json(
       { error: "Failed to create employee review" },
       { status: 500 }

@@ -1,8 +1,8 @@
-// @ts-nocheck - отключаем проверку типов для этого файла
-import { createApiRoute, ApiHandler } from "@/lib/api-route";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { NotificationService } from "@/lib/notification-service";
+import { logger } from '@/lib/production-logger';
+
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -18,7 +18,7 @@ export async function GET(request: Request) {
     const apiKey = searchParams.get("apiKey");
     
     if (apiKey !== process.env.CRON_API_KEY) {
-      console.log("Invalid API key for cron job");
+      logger.info("Invalid API key for cron job");
       return NextResponse.json(
         { error: "Unauthorized" }, 
         { status: 401 }
@@ -51,7 +51,7 @@ export async function GET(request: Request) {
       },
     });
     
-    console.log(`Found ${appointments.length} appointments that need to be completed`);
+    logger.info(`Found ${appointments.length} appointments that need to be completed`);
     
     // Отправляем уведомления для каждой записи
     let successCount = 0;
@@ -77,7 +77,7 @@ export async function GET(request: Request) {
           successCount++;
         }
       } catch (error) {
-        console.error(`Error sending completion reminder for appointment ${appointment.id}:`, error);
+        logger.error(`Error sending completion reminder for appointment ${appointment.id}:`, error);
       }
     }
     
@@ -86,7 +86,7 @@ export async function GET(request: Request) {
       message: `Successfully sent completion reminders for ${successCount} out of ${appointments.length} appointments`,
     });
   } catch (error) {
-    console.error("Error in appointment completion reminder cron job:", error);
+    logger.error("Error in appointment completion reminder cron job:", error);
     return NextResponse.json(
       { error: "Internal server error" },
       { status: 500 }

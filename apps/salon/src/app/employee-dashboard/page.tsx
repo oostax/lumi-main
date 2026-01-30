@@ -7,7 +7,6 @@ import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { BentoGrid } from "@/components/ui/bento-grid";
 import { 
-  UserCircle, 
   CalendarDays, 
   Clock, 
   BanknoteIcon, 
@@ -26,7 +25,7 @@ import { prisma } from "@/lib/prisma";
 import { formatCurrency, cn } from "@/lib/utils";
 import { format } from "date-fns";
 import { ru } from "date-fns/locale";
-import { Appointment, Employee, AppointmentStatus } from "@/generated/client";
+import { Appointment, Employee } from "@/generated/client";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 type EmployeeWithRelations = Employee & {
@@ -189,7 +188,7 @@ export default async function EmployeeDashboardPage() {
   }, 0);
   
   // Функция для безопасного получения цены записи
-  const getAppointmentPrice = (appointment: any): number => {
+  const getAppointmentPrice = (appointment: unknown): number => {
     if (!appointment) return 0;
     
     if ('finalPrice' in appointment && 

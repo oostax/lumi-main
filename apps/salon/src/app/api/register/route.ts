@@ -1,13 +1,13 @@
-// @ts-nocheck - отключаем проверку типов для этого файла
 import { NextResponse, NextRequest } from "next/server";
 import { rateLimiters } from "@/lib/rate-limiter";
 import { prisma } from "@/lib/prisma";
 import { hashPassword } from "@/lib/auth-utils";
 import { z } from "zod";
 import { defaultUserNotificationSettings } from "@/types/notification-settings";
-import { Prisma } from "@/generated/client";
 import { passwordSchema, validatePasswordAgainstUserData } from "@/lib/security/password-policy";
 import { sanitizeUserInput, detectXss, detectSqlInjection } from "@/lib/security/input-sanitizer";
+import { logger } from '@/lib/production-logger';
+
 
 // Схема валидации для регистрации (с улучшенной политикой паролей)
 const registerSchema = z.object({
@@ -31,7 +31,8 @@ async function handlePost(request: NextRequest) {
       );
     }
     
-    let { name, email, phone, password, telegramId } = validationResult.data;
+    let { name, email, phone } = validationResult.data;
+    const { password, telegramId } = validationResult.data;
     
     // ✨ САНИТИЗАЦИЯ ПОЛЬЗОВАТЕЛЬСКОГО ВВОДА
     name = sanitizeUserInput(name, 'text') || name;
@@ -42,7 +43,7 @@ async function handlePost(request: NextRequest) {
     
     // ✨ ПРОВЕРКА НА ПОПЫТКИ АТАК
     if (detectXss(name) || detectSqlInjection(name)) {
-      console.warn('XSS/SQL injection attempt detected in name:', name);
+      logger.warn('XSS/SQL injection attempt detected in name:', name);
       return NextResponse.json(
         { error: "Обнаружены недопустимые символы в имени" },
         { status: 400 }
@@ -83,7 +84,7 @@ async function handlePost(request: NextRequest) {
     
     // Хеширование пароля
     const hashedPassword = await hashPassword(password);
-    console.log("Password hashed for new user");
+    logger.info("Password hashed for new user");
     
     // Создание пользователя
     try {
@@ -107,17 +108,17 @@ async function handlePost(request: NextRequest) {
         },
       });
       
-      console.log(`User created with ID: ${user.id}`);
+      logger.info(`User created with ID: ${user.id}`);
       return NextResponse.json({ user }, { status: 201 });
     } catch (error) {
-      console.error("Failed to create user:", error);
+      logger.error("Failed to create user:", error);
       return NextResponse.json(
         { error: "Failed to create user" },
         { status: 500 }
       );
     }
   } catch (error) {
-    console.error("Registration error:", error);
+    logger.error("Registration error:", error);
     return NextResponse.json(
       { error: "Internal server error" },
       { status: 500 }

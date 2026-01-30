@@ -1,7 +1,7 @@
 'use client';
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { queryKeys, queryClient } from '@/lib/query-client';
+import { queryKeys } from '@/lib/query-client';
 import { toast } from 'sonner';
 
 // Типы для различных сущностей

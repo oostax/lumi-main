@@ -76,7 +76,7 @@ export function CancelAppointmentDialog({
         <DialogHeader>
           <DialogTitle>Отменить запись</DialogTitle>
           <DialogDescription>
-            Вы уверены, что хотите отменить запись на услугу "{serviceName}"?
+            Вы уверены, что хотите отменить запись на услугу &quot;{serviceName}&quot;?
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>

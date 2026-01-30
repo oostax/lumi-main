@@ -8,7 +8,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import { motion } from "framer-motion";
-import { IconArrowLeft, IconCategory } from "@tabler/icons-react";
+import { IconCategory } from "@tabler/icons-react";
 import { ChevronLeft } from "lucide-react";
 
 import { Button } from "@/components/ui/button";

@@ -6,9 +6,7 @@ import { Search, Scissors, Sparkles, Star, Heart, Palette, Crown, X, Loader2, Fr
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { LinkWithLoading } from "@/components/link-with-loading";
-import { GlowCard } from "@/components/ui/glow-card";
 import { IconDisplay } from "@/components/admin/icon-selector";
 import { SpotlightCard } from "@/components/ui/spotlight-card";
 import { EditableContent } from "./inline-editor";

@@ -1,4 +1,6 @@
 import { encrypt, decrypt, isEncrypted } from '@/lib/encryption';
+import { logger } from '@/lib/production-logger';
+
 
 /**
  * Класс для работы с шифрованными данными в API
@@ -45,7 +47,7 @@ export class SecureDataHandler {
             }
           }
         } catch (error) {
-          console.error(`Ошибка дешифрования поля ${field}:`, error);
+          logger.error(`Ошибка дешифрования поля ${field}:`, error);
         }
       }
     }

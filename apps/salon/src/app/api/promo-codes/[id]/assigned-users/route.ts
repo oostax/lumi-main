@@ -1,8 +1,8 @@
-// @ts-nocheck - отключаем проверку типов для этого файла
-import { createApiRoute, ApiHandler } from "@/lib/api-route";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
+import { logger } from '@/lib/production-logger';
+
 
 /**
  * Получение списка пользователей, которым назначен промокод
@@ -76,7 +76,7 @@ export async function GET(
 
     return NextResponse.json(assignedUsers);
   } catch (error) {
-    console.error("[PROMO_CODE_ASSIGNED_USERS]", error);
+    logger.error("[PROMO_CODE_ASSIGNED_USERS]", error);
     return NextResponse.json(
       { error: "Внутренняя ошибка сервера" },
       { status: 500 }

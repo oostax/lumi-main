@@ -1,9 +1,9 @@
-// @ts-nocheck - отключаем проверку типов для этого файла
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { hashPassword } from "@/lib/auth-utils";
 import { decrypt, isEncrypted } from "@/lib/encryption";
-import bcrypt from "bcryptjs";
+import { logger } from '@/lib/production-logger';
+
 
 /**
  * Эта функция проверяет и исправляет проблемы с паролями пользователей
@@ -93,7 +93,7 @@ export async function GET(request: NextRequest) {
           result.status = 'fixed';
         }
       } catch (error) {
-        console.error(`Error processing user ${user.id}:`, error);
+        logger.error(`Error processing user ${user.id}:`, error);
         result.status = 'error';
         result.error = error.message;
       }
@@ -106,7 +106,7 @@ export async function GET(request: NextRequest) {
       results
     });
   } catch (error) {
-    console.error("Error checking user passwords:", error);
+    logger.error("Error checking user passwords:", error);
     return NextResponse.json(
       { error: "Internal server error" },
       { status: 500 }

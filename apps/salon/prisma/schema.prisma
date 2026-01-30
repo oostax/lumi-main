@@ -28,28 +28,33 @@ model User {
   personalPromoCodes    PersonalPromoCode[]
   sessions              Session[]
   usedPromoCodes        UsedPromoCode[]
-  
+
   @@index([role])
   @@index([email])
 }
 
 model Salon {
-  id             String          @id @default(cuid())
-  name           String
-  address        String
-  description    String?
-  image          String?
-  phone          String
-  email          String?
-  openingHours   Json?
-  createdAt      DateTime        @default(now())
-  updatedAt      DateTime        @updatedAt
-  features       String[]        @default([])
-  appointments   Appointment[]
-  employeeSalons EmployeeSalon[]
-  salonServices  SalonService[]
-  inventoryItems InventoryItem[]
+  id                    String                 @id @default(cuid())
+  name                  String
+  address               String
+  description           String?
+  image                 String?
+  phone                 String
+  email                 String?
+  openingHours          Json?
+  timezone              String                 @default("Europe/Moscow")
+  industry              Industry               @default(BEAUTY)
+  defaultBuffer         Int                    @default(0) // minutes between services
+  createdAt             DateTime               @default(now())
+  updatedAt             DateTime               @updatedAt
+  features              String[]               @default([])
+  appointments          Appointment[]
+  employeeSalons        EmployeeSalon[]
+  salonServices         SalonService[]
+  inventoryItems        InventoryItem[]
   inventoryTransactions InventoryTransaction[]
+  employeeSchedules  EmployeeSchedule[]
+  employeeExceptions EmployeeException[]
 }
 
 model Employee {
@@ -72,6 +77,8 @@ model Employee {
   employeeSalons       EmployeeSalon[]
   employeeServices     EmployeeService[]
   employeeKPIs         EmployeeKPI[]
+  schedules            EmployeeSchedule[]
+  exceptions           EmployeeException[]
 
   @@index([userId])
 }
@@ -91,6 +98,9 @@ model Service {
   description      String?
   duration         Int
   price            Float
+  bufferBefore     Int               @default(0) // preparation time (minutes)
+  bufferAfter      Int               @default(0) // cleanup time (minutes)
+  capacity         Int               @default(1) // max simultaneous clients
   image            String?
   categoryId       String?
   createdAt        DateTime          @default(now())
@@ -197,17 +207,17 @@ model FinancialSettings {
 }
 
 model EmployeeReview {
-  id                String       @id @default(cuid())
-  authorName        String
-  authorEmail       String?
-  content           String
-  rating            Int          @default(5)
-  createdAt         DateTime     @default(now())
-  updatedAt         DateTime     @updatedAt
-  employeeId        String
-  status            ReviewStatus @default(PENDING)
-  previouslyApproved Boolean     @default(false)
-  employee          Employee     @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  id                 String       @id @default(cuid())
+  authorName         String
+  authorEmail        String?
+  content            String
+  rating             Int          @default(5)
+  createdAt          DateTime     @default(now())
+  updatedAt          DateTime     @updatedAt
+  employeeId         String
+  status             ReviewStatus @default(PENDING)
+  previouslyApproved Boolean      @default(false)
+  employee           Employee     @relation(fields: [employeeId], references: [id], onDelete: Cascade)
 }
 
 model PasswordResetToken {
@@ -302,12 +312,13 @@ model PersonalPromoCode {
 }
 
 model EmployeeSalon {
-  id           String   @id @default(cuid())
+  id           String       @id @default(cuid())
   employeeId   String
   salonId      String
-  isPrimary    Boolean  @default(false)
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  isPrimary    Boolean      @default(false)
+  scheduleMode ScheduleMode @default(INHERIT) // INHERIT from salon or CUSTOM
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
   // workingHours JSON structure:
   // {
   //   "regularHours": {
@@ -315,11 +326,15 @@ model EmployeeSalon {
   //           "hasBreaks": true, "breaks": [{"start": "13:00", "end": "14:00"}] },
   //     "1": { "enabled": true, ... },
   //     ...
-  //   }
+  //   },
+  //   "exceptions": [
+  //     { "type": "date", "date": "2026-02-05", "enabled": false, "reason": "Day off" },
+  //     { "type": "range", "startDate": "2026-02-10", "endDate": "2026-02-20", "enabled": false, "reason": "Vacation" }
+  //   ]
   // }
   workingHours Json?
-  employee     Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
-  salon        Salon    @relation(fields: [salonId], references: [id], onDelete: Cascade)
+  employee     Employee     @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  salon        Salon        @relation(fields: [salonId], references: [id], onDelete: Cascade)
 
   @@unique([employeeId, salonId])
 }
@@ -427,47 +442,59 @@ model Supplier {
 }
 
 model Product {
-  id              String                 @id @default(cuid())
-  name            String
-  sku             String?                @unique // Stock Keeping Unit
-  barcode         String?                @unique
-  description     String?
-  unit            String                 @default("pcs") // pcs, ml, g, etc.
-  costPrice       Float                  @default(0)
-  sellingPrice    Float                  @default(0)
-  minQuantity     Int                    @default(0) // Alert threshold
-  categoryId      String?
-  supplierId      String?
-  category        ProductCategory?       @relation(fields: [categoryId], references: [id])
-  supplier        Supplier?              @relation(fields: [supplierId], references: [id])
-  inventoryItems  InventoryItem[]
-  transactions    InventoryTransaction[]
-  createdAt       DateTime               @default(now())
-  updatedAt       DateTime               @updatedAt
+  id             String                 @id @default(cuid())
+  name           String
+  sku            String?                @unique // Stock Keeping Unit
+  barcode        String?                @unique
+  description    String?
+  unit           String                 @default("pcs") // pcs, ml, g, etc.
+  costPrice      Float                  @default(0)
+  sellingPrice   Float                  @default(0)
+  minQuantity    Int                    @default(0) // Alert threshold
+  categoryId     String?
+  supplierId     String?
+  category       ProductCategory?       @relation(fields: [categoryId], references: [id])
+  supplier       Supplier?              @relation(fields: [supplierId], references: [id])
+  inventoryItems InventoryItem[]
+  transactions   InventoryTransaction[]
+  createdAt      DateTime               @default(now())
+  updatedAt      DateTime               @updatedAt
 
   @@index([categoryId])
   @@index([supplierId])
 }
 
 model InventoryItem {
-  id          String   @id @default(cuid())
-  productId   String
-  salonId     String
-  quantity    Int      @default(0)
-  product     Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
-  salon       Salon    @relation(fields: [salonId], references: [id], onDelete: Cascade)
-  updatedAt   DateTime @updatedAt
+  id        String   @id @default(cuid())
+  productId String
+  salonId   String
+  quantity  Int      @default(0)
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  salon     Salon    @relation(fields: [salonId], references: [id], onDelete: Cascade)
+  updatedAt DateTime @updatedAt
 
   @@unique([productId, salonId])
 }
 
 enum InventoryTransactionType {
-  PURCHASE      // Покупка (приход)
-  SALE          // Продажа (расход)
-  USAGE         // Использование в работе (расход)
-  WRITE_OFF     // Списание (порча, истек срок)
-  ADJUSTMENT    // Корректировка (инвентаризация)
-  RETURN        // Возврат поставщику
+  PURCHASE // Покупка (приход)
+  SALE // Продажа (расход)
+  USAGE // Использование в работе (расход)
+  WRITE_OFF // Списание (порча, истек срок)
+  ADJUSTMENT // Корректировка (инвентаризация)
+  RETURN // Возврат поставщику
+}
+
+enum Industry {
+  BEAUTY
+  MEDICINE
+  FITNESS
+  GENERAL
+}
+
+enum ScheduleMode {
+  INHERIT // Inherit from salon's openingHours
+  CUSTOM // Custom schedule for this employee-salon pair
 }
 
 model InventoryTransaction {
@@ -475,10 +502,10 @@ model InventoryTransaction {
   type        InventoryTransactionType
   productId   String
   salonId     String
-  quantity    Int                      // Positive for add, negative for remove
-  costPrice   Float?                   // Cost at the time of transaction
+  quantity    Int // Positive for add, negative for remove
+  costPrice   Float? // Cost at the time of transaction
   reason      String?
-  performedBy String?                  // User ID who performed the action
+  performedBy String? // User ID who performed the action
   date        DateTime                 @default(now())
   product     Product                  @relation(fields: [productId], references: [id], onDelete: Cascade)
   salon       Salon                    @relation(fields: [salonId], references: [id], onDelete: Cascade)
@@ -486,4 +513,45 @@ model InventoryTransaction {
   @@index([date])
   @@index([productId])
   @@index([salonId])
+}
+
+// График работы сотрудника
+model EmployeeSchedule {
+  id         String   @id @default(cuid())
+  employeeId String
+  salonId    String
+  dayOfWeek  Int      // 0 = Понедельник, 6 = Воскресенье
+  startTime  String   // "09:00"
+  endTime    String   // "18:00"
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  
+  employee   Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  salon      Salon    @relation(fields: [salonId], references: [id], onDelete: Cascade)
+  
+  @@unique([employeeId, salonId, dayOfWeek])
+  @@index([employeeId])
+  @@index([salonId])
+}
+
+// Исключения в графике (отпуск, больничный и т.д.)
+model EmployeeException {
+  id         String   @id @default(cuid())
+  employeeId String
+  salonId    String
+  date       DateTime // Дата начала
+  endDate    DateTime? // Дата окончания (опционально)
+  type       String   // "vacation", "sick", "absent", "custom"
+  reason     String?  // Причина
+  startTime  String?  // Для типа "custom"
+  endTime    String?  // Для типа "custom"
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  
+  employee   Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  salon      Salon    @relation(fields: [salonId], references: [id], onDelete: Cascade)
+  
+  @@index([employeeId])
+  @@index([salonId])
+  @@index([date])
 }

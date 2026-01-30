@@ -1,10 +1,10 @@
-// @ts-nocheck - отключаем проверку типов для этого файла
-import { createApiRoute, ApiHandler } from "@/lib/api-route";
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { SecureDataHandler } from "@/app/api/utils/secure-data";
 import { maskEmail, maskPhone } from "@/lib/masking";
+import { logger } from '@/lib/production-logger';
+
 
 // Список полей, которые содержат чувствительные данные
 const sensitiveFields = ['email', 'phone'];
@@ -56,7 +56,7 @@ export async function GET(
 
     return NextResponse.json(user);
   } catch (error) {
-    console.error("[USER_GET]", error);
+    logger.error("[USER_GET]", error);
     return new NextResponse("Internal error", { status: 500 });
   }
 }
@@ -118,7 +118,7 @@ export async function PATCH(
 
     return NextResponse.json(updatedUser);
   } catch (error) {
-    console.error("[USER_PATCH]", error);
+    logger.error("[USER_PATCH]", error);
     return new NextResponse("Internal error", { status: 500 });
   }
 }
@@ -142,7 +142,7 @@ export async function DELETE(
 
     return NextResponse.json({ success: true });
   } catch (error) {
-    console.error("[USER_DELETE]", error);
+    logger.error("[USER_DELETE]", error);
     return new NextResponse("Internal error", { status: 500 });
   }
 } 

@@ -1,9 +1,9 @@
-// @ts-nocheck - отключаем проверку типов для этого файла
-import { createApiRoute, ApiHandler } from "@/lib/api-route";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
+import { logger } from '@/lib/production-logger';
+
 
 // Schema for employee assignment
 const employeeAssignmentSchema = z.object({
@@ -80,8 +80,8 @@ export async function GET(
 
     // Map to get just the employee data
     const employees = filteredEmployees.map((es: unknown) => {
-      const typedEs = es as Record<string, any>;
-      const employee = typedEs.employee as Record<string, any>;
+      const typedEs = es as Record<string, unknown>;
+      const employee = typedEs.employee as Record<string, unknown>;
       
       return {
         id: employee.id,
@@ -94,7 +94,7 @@ export async function GET(
 
     return NextResponse.json(employees);
   } catch (error) {
-    console.error("Error fetching employees for service:", error);
+    logger.error("Error fetching employees for service:", error);
     return NextResponse.json(
       { error: "Failed to fetch employees" },
       { status: 500 }
@@ -175,7 +175,7 @@ export async function POST(
       employeeCount: result.length
     });
   } catch (error) {
-    console.error("Error assigning employees to service:", error);
+    logger.error("Error assigning employees to service:", error);
     return NextResponse.json(
       { error: "Failed to assign employees to service" },
       { status: 500 }
@@ -263,7 +263,7 @@ export async function DELETE(
       message: "Employee removed from service"
     });
   } catch (error) {
-    console.error("Error removing employee from service:", error);
+    logger.error("Error removing employee from service:", error);
     return NextResponse.json(
       { error: "Failed to remove employee from service" },
       { status: 500 }

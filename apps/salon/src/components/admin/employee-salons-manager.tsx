@@ -10,7 +10,6 @@ import {
   IconPlus, 
   IconChecks, 
   IconCheck, 
-  IconSearch, 
   IconBuildingStore 
 } from "@tabler/icons-react";
 import {
@@ -52,9 +51,10 @@ interface Salon {
 
 interface EmployeeSalonsManagerProps {
   employeeId: string;
+  onSalonsChange?: (salons: { id: string; name: string }[]) => void;
 }
 
-export default function EmployeeSalonsManager({ employeeId }: EmployeeSalonsManagerProps) {
+export default function EmployeeSalonsManager({ employeeId, onSalonsChange }: EmployeeSalonsManagerProps) {
   const [salons, setSalons] = useState<Salon[]>([]);
   const [employeeSalons, setEmployeeSalons] = useState<EmployeeSalon[]>([]);
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -77,6 +77,15 @@ export default function EmployeeSalonsManager({ employeeId }: EmployeeSalonsMana
       }
       const data = await response.json();
       setEmployeeSalons(data);
+      
+      // Notify parent component of salon changes
+      if (onSalonsChange) {
+        const salonList = data.map((es: EmployeeSalon) => ({
+          id: es.salonId,
+          name: es.salon.name
+        }));
+        onSalonsChange(salonList);
+      }
     } catch (error) {
       console.error("Ошибка при загрузке салонов:", error);
       toast.error("Не удалось загрузить список салонов сотрудника");
@@ -196,20 +205,20 @@ export default function EmployeeSalonsManager({ employeeId }: EmployeeSalonsMana
   };
 
   return (
-    <Card>
+    <Card className="shadow-lg border-gray-200/60 bg-gradient-to-br from-white/95 to-gray-50/98 dark:from-gray-900/95 dark:to-gray-800/98">
       <CardHeader>
         <CardTitle className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <IconBuildingStore size={20} />
-            <span>Салоны</span>
+            <IconBuildingStore size={20} className="text-primary" />
+            <span>Клиники врача</span>
           </div>
-          <Button variant="outline" size="sm" onClick={() => setDialogOpen(true)} disabled={availableSalons.length === 0}>
+          <Button variant="outline" size="sm" onClick={() => setDialogOpen(true)} disabled={availableSalons.length === 0} className="bg-primary/5 border-primary/20 hover:bg-primary/10">
             <IconPlus size={16} className="mr-2" />
             Добавить
           </Button>
         </CardTitle>
         <CardDescription>
-          Управление салонами, в которых работает сотрудник
+          Управление клиниками, в которых работает врач
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -219,25 +228,36 @@ export default function EmployeeSalonsManager({ employeeId }: EmployeeSalonsMana
             <div className="h-8 bg-gray-200 animate-pulse rounded" />
           </div>
         ) : employeeSalons.length === 0 ? (
-          <div className="text-center py-4 text-muted-foreground">
-            Этот сотрудник не привязан ни к одному салону
+          <div className="text-center py-8 text-muted-foreground">
+            <IconBuildingStore className="h-12 w-12 mx-auto mb-3 opacity-20" />
+            <p className="font-medium">Врач не привязан ни к одной клинике</p>
+            <p className="text-sm mt-1">Нажмите "Добавить" чтобы привязать врача к клинике</p>
           </div>
         ) : (
-          <div className="space-y-2">
+          <div className="space-y-3">
             {employeeSalons.map((employeeSalon) => (
               <div 
                 key={employeeSalon.id} 
-                className="flex items-center justify-between p-3 rounded-md border bg-card"
+                className={`flex items-center justify-between p-4 rounded-lg border transition-all shadow-sm hover:shadow-md ${
+                  employeeSalon.isPrimary 
+                    ? 'border-primary/40 bg-gradient-to-r from-primary/10 to-transparent' 
+                    : 'border-gray-200/60 bg-card'
+                }`}
               >
-                <div>
-                  <div className="font-medium">{employeeSalon.salon.name}</div>
-                  <div className="text-xs text-muted-foreground">{employeeSalon.salon.address}</div>
+                <div className="flex items-center gap-3">
+                  <div className={`p-2 rounded-lg ${employeeSalon.isPrimary ? 'bg-primary/20' : 'bg-muted'}`}>
+                    <IconBuildingStore size={20} className={employeeSalon.isPrimary ? 'text-primary' : 'text-muted-foreground'} />
+                  </div>
+                  <div>
+                    <div className="font-semibold">{employeeSalon.salon.name}</div>
+                    <div className="text-xs text-muted-foreground">{employeeSalon.salon.address}</div>
+                  </div>
                 </div>
                 <div className="flex items-center gap-2">
                   {employeeSalon.isPrimary ? (
-                    <Badge variant="default" className="bg-green-100 text-green-800 hover:bg-green-100">
+                    <Badge className="bg-primary/20 text-primary border-primary/30 hover:bg-primary/20">
                       <IconChecks size={14} className="mr-1" /> 
-                      Основной
+                      Основная
                     </Badge>
                   ) : (
                     <TooltipProvider>
@@ -285,23 +305,23 @@ export default function EmployeeSalonsManager({ employeeId }: EmployeeSalonsMana
         )}
       </CardContent>
 
-      {/* Диалог добавления салона */}
+      {/* Диалог добавления клиники */}
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Добавить салон</DialogTitle>
+            <DialogTitle>Добавить клинику</DialogTitle>
             <DialogDescription>
-              Выберите салон, к которому нужно привязать сотрудника.
+              Выберите клинику, к которой нужно привязать врача
             </DialogDescription>
           </DialogHeader>
           <div className="py-4">
             <Select value={selectedSalonId} onValueChange={setSelectedSalonId}>
               <SelectTrigger>
-                <SelectValue placeholder="Выберите салон" />
+                <SelectValue placeholder="Выберите клинику" />
               </SelectTrigger>
               <SelectContent>
                 <SelectGroup>
-                  <SelectLabel>Доступные салоны</SelectLabel>
+                  <SelectLabel>Доступные клиники</SelectLabel>
                   {availableSalons.map(salon => (
                     <SelectItem key={salon.id} value={salon.id}>
                       {salon.name}

@@ -1,11 +1,10 @@
-// @ts-nocheck - отключаем проверку типов для этого файла
-import { createApiRoute, ApiHandler } from "@/lib/api-route";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
-import { SecureDataHandler } from "@/app/api/utils/secure-data";
 import { maskEmail, maskPhone, maskName } from "@/lib/masking";
+import { logger } from '@/lib/production-logger';
+
 
 // Schema for employee update validation
 const employeeUpdateSchema = z.object({
@@ -133,7 +132,7 @@ export async function GET(
 
     return NextResponse.json(employee);
   } catch (error) {
-    console.error("Error fetching employee:", error);
+    logger.error("Error fetching employee:", error);
     return NextResponse.json({ error: "Failed to fetch employee" }, { status: 500 });
   }
 }
@@ -162,7 +161,7 @@ export async function PATCH(
     }
 
     const body = await req.json();
-    console.log('Received body:', body);
+    logger.info('Received body:', body);
 
     // Предварительная обработка данных перед валидацией
     // Это поможет с преобразованием полей, которые могут быть пустыми строками в null
@@ -174,12 +173,12 @@ export async function PATCH(
       image: body.image === '' ? null : body.image,
     };
     
-    console.log('Processed data for validation:', processedData);
+    logger.info('Processed data for validation:', processedData);
     
     const validationResult = employeeUpdateSchema.safeParse(processedData);
 
     if (!validationResult.success) {
-      console.error('Validation error:', validationResult.error.format());
+      logger.error('Validation error:', validationResult.error.format());
       return NextResponse.json(
         { error: "Validation error", details: validationResult.error.format() }, 
         { status: 400 }
@@ -306,7 +305,7 @@ export async function PATCH(
 
     return NextResponse.json(updatedEmployee);
   } catch (error) {
-    console.error("Error updating employee:", error);
+    logger.error("Error updating employee:", error);
     return NextResponse.json({ error: "Failed to update employee" }, { status: 500 });
   }
 }
@@ -380,7 +379,7 @@ export async function DELETE(
 
     return NextResponse.json({ success: true }, { status: 200 });
   } catch (error) {
-    console.error("Error deleting employee:", error);
+    logger.error("Error deleting employee:", error);
     return NextResponse.json({ error: "Failed to delete employee" }, { status: 500 });
   }
 } 

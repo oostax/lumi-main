@@ -1,10 +1,10 @@
-// @ts-nocheck - отключаем проверку типов для этого файла
-import { createApiRoute, ApiHandler } from "@/lib/api-route";
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { UserNotificationSettings, defaultUserNotificationSettings } from "@/types/notification-settings";
 import { User } from "@/generated/client";
+import { logger } from '@/lib/production-logger';
+
 
 // Тип для пользователя с настройками уведомлений
 type UserWithSettings = User & {
@@ -49,7 +49,7 @@ export async function GET(
     // Возвращаем настройки
     return NextResponse.json(user.notification_settings);
   } catch (error) {
-    console.error("[USER_NOTIFICATIONS_GET]", error);
+    logger.error("[USER_NOTIFICATIONS_GET]", error);
     return new NextResponse("Internal error", { status: 500 });
   }
 }
@@ -100,7 +100,7 @@ export async function POST(
     // Возвращаем обновленные настройки
     return NextResponse.json(updatedUser.notification_settings);
   } catch (error) {
-    console.error("[USER_NOTIFICATIONS_POST]", error);
+    logger.error("[USER_NOTIFICATIONS_POST]", error);
     return new NextResponse("Internal error", { status: 500 });
   }
 } 

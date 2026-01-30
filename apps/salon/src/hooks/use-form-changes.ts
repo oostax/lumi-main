@@ -20,7 +20,7 @@ export function useFormChanges<T extends Record<string, unknown>>(
     excludeFields?: string[];
     /** Custom comparison function for specific fields */
     customCompare?: {
-      [key: string]: (current: any, original: unknown) => boolean;
+      [key: string]: (current: unknown, original: unknown) => boolean;
     };
   } = {}
 ) {

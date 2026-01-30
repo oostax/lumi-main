@@ -1,9 +1,9 @@
-// @ts-nocheck - отключаем проверку типов для этого файла
-import { createApiRoute, ApiHandler } from "@/lib/api-route";
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { NotificationService } from "@/lib/notification-service";
+import { logger } from '@/lib/production-logger';
+
 
 export async function PATCH(
   request: Request,
@@ -60,9 +60,9 @@ export async function PATCH(
 
       // Отправляем уведомления клиенту и администраторам
       await notificationService.notifyAppointmentConfirmation(updatedAppointment);
-      console.log("Confirmation notifications sent successfully");
+      logger.info("Confirmation notifications sent successfully");
     } catch (error) {
-      console.error("Failed to send confirmation notifications:", error);
+      logger.error("Failed to send confirmation notifications:", error);
       // Продолжаем выполнение, даже если отправка уведомлений не удалась
     }
 
@@ -73,7 +73,7 @@ export async function PATCH(
     // Возвращаем ответ с редиректом
     return NextResponse.redirect(new URL(redirectUrl, request.url), 303);
   } catch (error) {
-    console.error("Error confirming appointment:", error);
+    logger.error("Error confirming appointment:", error);
     return NextResponse.json(
       { error: "Failed to confirm appointment" },
       { status: 500 }
@@ -183,12 +183,12 @@ export async function POST(
       const notificationService = new NotificationService({ salonId: updatedAppointment.salonId });
       await notificationService.init();
 
-      console.log("Sending confirmation notifications for appointment:", appointmentId);
+      logger.info("Sending confirmation notifications for appointment:", appointmentId);
       
       // Отправляем уведомление через сервис
       await notificationService.notifyAppointmentConfirmation(updatedAppointment as any);
     } catch (error) {
-      console.error("Failed to send confirmation notifications:", error);
+      logger.error("Failed to send confirmation notifications:", error);
     }
     
     // Получаем данные формы для обработки редиректа
@@ -199,7 +199,7 @@ export async function POST(
     return NextResponse.redirect(new URL(redirectUrl, request.url), 303);
     
   } catch (error) {
-    console.error("Error confirming appointment:", error);
+    logger.error("Error confirming appointment:", error);
     return NextResponse.json(
       { error: "Failed to confirm appointment" },
       { status: 500 }

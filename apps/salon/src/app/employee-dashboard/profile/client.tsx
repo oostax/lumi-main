@@ -6,7 +6,6 @@ import {
   Card,
   CardContent,
   CardDescription,
-  CardFooter,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
@@ -20,19 +19,16 @@ import {
   Mail,
   Building2,
   Scissors,
-  Calendar,
   ArrowLeft,
   Save,
   X,
-  CheckCircle,
   Camera,
-  Upload,
   Bell,
   Pencil
 } from "lucide-react";
 import Link from "next/link";
 import { formatCurrency } from "@/lib/utils";
-import { Employee, Salon, EmployeeService, Service } from "@/generated/client";
+import { Employee, EmployeeService, Service } from "@/generated/client";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { OptimizedImage } from "@/components/ui/optimized-image";

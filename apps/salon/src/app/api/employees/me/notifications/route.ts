@@ -1,9 +1,9 @@
-// @ts-nocheck - отключаем проверку типов для этого файла
-import { createApiRoute, ApiHandler } from "@/lib/api-route";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
+import { logger } from '@/lib/production-logger';
+
 
 // Schema для валидации настроек уведомлений
 const employeeNotificationSettingsSchema = z.object({
@@ -117,7 +117,7 @@ export async function GET() {
       telegramChatId: employee.user?.telegramId || settings.telegramChatId
     });
   } catch (error) {
-    console.error("Error fetching employee notification settings:", error);
+    logger.error("Error fetching employee notification settings:", error);
     return NextResponse.json({ error: "Ошибка при получении настроек уведомлений" }, { status: 500 });
   }
 }
@@ -233,7 +233,7 @@ export async function PATCH(req: Request) {
       telegramChatId: employee.user?.telegramId || null
     });
   } catch (error) {
-    console.error("Error updating employee notification settings:", error);
+    logger.error("Error updating employee notification settings:", error);
     return NextResponse.json({ error: "Ошибка при обновлении настроек уведомлений" }, { status: 500 });
   }
 }
@@ -344,21 +344,21 @@ export async function POST(req: Request) {
           message: "Тестовое сообщение успешно отправлено" 
         });
       } else {
-        console.error("Telegram API error:", result);
+        logger.error("Telegram API error:", result);
         return NextResponse.json({ 
           error: "Ошибка Telegram API", 
           message: result.description || "Не удалось отправить тестовое сообщение" 
         }, { status: 400 });
       }
     } catch (error) {
-      console.error("Error sending test message:", error);
+      logger.error("Error sending test message:", error);
       return NextResponse.json({ 
         error: "Ошибка при отправке сообщения", 
         message: "Не удалось отправить тестовое сообщение" 
       }, { status: 500 });
     }
   } catch (error) {
-    console.error("Error testing employee notification settings:", error);
+    logger.error("Error testing employee notification settings:", error);
     return NextResponse.json({ error: "Ошибка при тестировании настроек уведомлений" }, { status: 500 });
   }
 } 

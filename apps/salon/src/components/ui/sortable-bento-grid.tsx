@@ -22,7 +22,6 @@ import {
 } from "@dnd-kit/sortable";
 import { restrictToParentElement } from "@dnd-kit/modifiers";
 import { CSS } from "@dnd-kit/utilities";
-import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { BentoItem } from "./bento-grid";
 import { useTheme } from "next-themes";

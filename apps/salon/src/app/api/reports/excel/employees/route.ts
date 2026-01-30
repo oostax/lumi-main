@@ -1,9 +1,9 @@
-// @ts-nocheck - отключаем проверку типов для этого файла
-import { createApiRoute, ApiHandler } from "@/lib/api-route";
 import { NextRequest, NextResponse } from 'next/server';
 import * as XLSX from 'xlsx';
 import { format as dateFormat } from 'date-fns';
 import { ru } from 'date-fns/locale';
+import { logger } from '@/lib/production-logger';
+
 
 export async function GET(request: NextRequest) {
   try {
@@ -116,7 +116,7 @@ export async function GET(request: NextRequest) {
       }
     });
   } catch (error) {
-    console.error('Ошибка при создании отчета по сотрудникам:', error);
+    logger.error('Ошибка при создании отчета по сотрудникам:', error);
     return NextResponse.json(
       { error: 'Ошибка при создании отчета' },
       { status: 500 }

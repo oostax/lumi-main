@@ -1,10 +1,10 @@
-// @ts-nocheck - отключаем проверку типов для этого файла
-import { createApiRoute, ApiHandler } from "@/lib/api-route";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { v4 as uuidv4 } from "uuid";
 import { NotificationService } from "@/lib/notification-service";
+import { logger } from '@/lib/production-logger';
+
 
 /**
  * Назначение промокода пользователю
@@ -113,16 +113,16 @@ export async function POST(request: NextRequest) {
           }
         );
         
-        console.log(`Personal promo code notification ${notifyResult ? 'sent' : 'failed'} to user ${userId}`);
+        logger.info(`Personal promo code notification ${notifyResult ? 'sent' : 'failed'} to user ${userId}`);
       } catch (notifyError) {
-        console.error(`Failed to send personal promo code notification to user ${userId}:`, notifyError);
+        logger.error(`Failed to send personal promo code notification to user ${userId}:`, notifyError);
         // Не прерываем выполнение, так как промокод уже назначен успешно
       }
     }
 
     return NextResponse.json({ success: true });
   } catch (error) {
-    console.error("[PROMO_CODE_ASSIGN]", error);
+    logger.error("[PROMO_CODE_ASSIGN]", error);
     return NextResponse.json(
       { error: "Внутренняя ошибка сервера" },
       { status: 500 }
@@ -169,7 +169,7 @@ export async function DELETE(request: NextRequest) {
 
     return NextResponse.json({ success: true });
   } catch (error) {
-    console.error("[PROMO_CODE_ASSIGN_DELETE]", error);
+    logger.error("[PROMO_CODE_ASSIGN_DELETE]", error);
     return NextResponse.json(
       { error: "Внутренняя ошибка сервера" },
       { status: 500 }

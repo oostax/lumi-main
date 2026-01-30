@@ -1,46 +1,15 @@
-// @ts-nocheck - отключаем проверку типов для этого файла
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { format, startOfMonth, endOfMonth, startOfWeek, endOfWeek, subMonths, eachDayOfInterval } from "date-fns";
-import { ru } from "date-fns/locale";
-import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-  CardFooter,
-} from "@/components/ui/card";
-import {
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger
-} from "@/components/ui/tabs";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { Badge } from "@/components/ui/badge";
-import { Skeleton } from "@/components/ui/skeleton";
-import { formatCurrency } from "@/lib/utils";
-import { 
-  ArrowLeft, 
-  BanknoteIcon,
-  ArrowUp,
-  ArrowDown,
-  Calendar,
-  Plus,
-  Search,
-  BadgeCheck,
-  CalendarDays,
-  BarChart4
-} from "lucide-react";
-import { Appointment, AppointmentStatus } from "@/generated/client";
+import { format, startOfMonth, subMonths, eachDayOfInterval } from "date-fns";
+
+
+
+
+
+
+
+
+import { Appointment } from "@/generated/client";
 import { FinanceClient } from "@/app/employee-dashboard/finance/client";
 
 // Types

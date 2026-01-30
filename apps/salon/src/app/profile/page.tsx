@@ -1,4 +1,3 @@
-// @ts-nocheck - отключаем проверку типов для этого файла
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { ProfileClient } from "@/components/profile-client";
@@ -17,5 +16,5 @@ export default async function ProfilePage() {
     id: session.user.id || "" // Ensure id is a string, even if empty
   };
 
-  return <ProfileClient user={user as any} />;
+  return <ProfileClient user={user as unknown} />;
 } 

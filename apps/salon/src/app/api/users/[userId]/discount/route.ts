@@ -1,8 +1,8 @@
-// @ts-nocheck - отключаем проверку типов для этого файла
-import { createApiRoute, ApiHandler } from "@/lib/api-route";
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { logger } from '@/lib/production-logger';
+
 
 /**
  * Обновление персональной скидки пользователя
@@ -59,7 +59,7 @@ export async function PATCH(
     });
     
   } catch (error) {
-    console.error("[USER_DISCOUNT_UPDATE]", error);
+    logger.error("[USER_DISCOUNT_UPDATE]", error);
     return NextResponse.json(
       { error: "Внутренняя ошибка сервера" },
       { status: 500 }
@@ -101,7 +101,7 @@ export async function GET(
       user: user,
     });
   } catch (error) {
-    console.error("[USER_DISCOUNT_GET]", error);
+    logger.error("[USER_DISCOUNT_GET]", error);
     return NextResponse.json(
       { error: "Внутренняя ошибка сервера" },
       { status: 500 }

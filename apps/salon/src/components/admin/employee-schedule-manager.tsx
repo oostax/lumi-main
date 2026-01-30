@@ -7,54 +7,32 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { 
   IconTrash, 
-  IconPlus, 
-  IconClock, 
-  IconCalendar,
-  IconBuildingStore,
-  IconCheck,
+  IconPlus,
   IconX,
-  IconCircleOff,
-  IconCircleCheck
+  IconCalendar
 } from "@tabler/icons-react";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogFooter,
-} from "@/components/ui/dialog";
+
+
 import {
   Select,
   SelectContent,
   SelectGroup,
   SelectItem,
-  SelectLabel,
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@/components/ui/form";
+
+
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import * as z from "zod";
-import { motion, AnimatePresence } from "framer-motion";
+// import * as z from "zod"; // removed unused
 import { Icons } from "@/components/ui/icons";
 import axios from 'axios';
 import { cn } from '@/lib/utils';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { useRouter } from 'next/navigation';
+// import { useRouter } from 'next/navigation'; // removed unused
 
 // Working hours data structure
 export interface Break {
@@ -87,28 +65,13 @@ export interface Exception {
   breaks?: Break[];
 }
 
-interface WorkSchedule {
-  id: string;
-  employeeId: string;
-  salonId: string;
-  dayOfWeek: number;
-  startTime: string;
-  endTime: string;
-}
-
-interface Salon {
-  id: string;
-  name: string;
-  address: string;
-  isPrimary?: boolean;
-}
-
 interface EmployeeScheduleManagerProps {
   employeeId: string;
   salonId?: string;
   mode?: 'temporary' | 'edit';
   tempSalonIds?: string[];
   onScheduleSaved?: (employeeId: string, salonId: string, workingHours: WorkingHours, isValid?: boolean) => void;
+  defaultMode?: 'regular' | 'exceptions';
 }
 
 // Экспортируем интерфейс для ref
@@ -118,74 +81,29 @@ export interface EmployeeScheduleManagerRef {
   hasScheduleErrors: () => boolean;
 }
 
-const dayNames = [
-  "Понедельник",
-  "Вторник",
-  "Среда",
-  "Четверг",
-  "Пятница",
-  "Суббота",
-  "Воскресенье"
-];
-
-const DAY_NAMES = {
-  0: "Понедельник",
-  1: "Вторник",
-  2: "Среда",
-  3: "Четверг",
-  4: "Пятница",
-  5: "Суббота",
-  6: "Воскресенье",
-};
-
-const DEFAULT_HOURS: WorkingHours = {
-  regularHours: {}
-};
-
-const workScheduleSchema = z.object({
-  salonId: z.string().min(1, "Выберите салон"),
-  dayOfWeek: z.string(),
-  startTime: z.string().regex(/^([01]\d|2[0-3]):([0-5]\d)$/, "Формат времени должен быть HH:MM"),
-  endTime: z.string().regex(/^([01]\d|2[0-3]):([0-5]\d)$/, "Формат времени должен быть HH:MM"),
-}).refine(data => {
-  const start = data.startTime.split(":").map(Number);
-  const end = data.endTime.split(":").map(Number);
-  
-  const startMinutes = start[0] * 60 + start[1];
-  const endMinutes = end[0] * 60 + end[1];
-  
-  return startMinutes < endMinutes;
-}, {
-  message: "Время начала должно быть раньше времени окончания",
-  path: ["endTime"]
-});
-
-type FormValues = z.infer<typeof workScheduleSchema>;
-
 // Переделываем компонент с использованием forwardRef
 const EmployeeScheduleManager = forwardRef<EmployeeScheduleManagerRef, EmployeeScheduleManagerProps>(({ 
   employeeId, 
   salonId, 
   mode = 'edit',
   tempSalonIds = [],
-  onScheduleSaved
+  onScheduleSaved,
+  defaultMode = 'regular'
 }, ref) => {
-  const router = useRouter();
   const isTemporaryMode = mode === 'temporary';
   
   const [loading, setLoading] = useState(false);
-  const [saving, setSaving] = useState(false);
   const [salons, setSalons] = useState<{ id: string; name: string }[]>([]);
   const [selectedSalonId, setSelectedSalonId] = useState<string | null>(salonId || null);
   const [workingHours, setWorkingHours] = useState<WorkingHours>({ regularHours: {} });
   
-  // Для хранения отдельных расписаний для каждого салона
+  // Для хранения отдельных расписаний для каждого клиникуа
   const [salonSchedules, setSalonSchedules] = useState<Record<string, WorkingHours>>({});
   // Для хранения всех расписаний при редактировании
   const [allEmployeeSalonSchedules, setAllEmployeeSalonSchedules] = useState<Record<string, WorkingHours>>({});
-  // Для хранения времени работы салонов
+  // Для хранения времени работы клиникуов
   const [salonWorkingHours, setSalonWorkingHours] = useState<Record<string, Record<string, unknown>>>({});
-  // Для отслеживания, какие часы работы салона уже загружены
+  // Для отслеживания, какие часы работы клиникуа уже загружены
   const loadedSalonHours = useRef<Set<string>>(new Set());
   // Для отслеживания, было ли уже выполнено начальное получение всех расписаний
   const allSchedulesLoaded = useRef<boolean>(false);
@@ -226,20 +144,20 @@ const EmployeeScheduleManager = forwardRef<EmployeeScheduleManagerRef, EmployeeS
     return hours * 60 + minutes;
   };
 
-  // Функция для получения имени салона по ID
+  // Функция для получения имени клиникуа по ID
   const getSalonNameById = (id: string): string => {
     const salon = salons.find(s => s.id === id);
-    return salon ? salon.name : 'Неизвестный салон';
+    return salon ? salon.name : 'Неизвестная клиника';
   };
 
-  // Функция для проверки, находится ли время работы сотрудника в пределах времени работы салона
+  // Функция для проверки, находится ли время работы сотрудника в пределах времени работы клиникуа
   const isWithinSalonHours = (
     dayId: string,
     start: string,
     end: string,
     salonId: string,
   ): boolean => {
-    // Если нет данных о времени работы салона, пропускаем проверку
+    // Если нет данных о времени работы клиникуа, пропускаем проверку
     if (!salonWorkingHours[salonId]) {
       return true;
     }
@@ -263,9 +181,9 @@ const EmployeeScheduleManager = forwardRef<EmployeeScheduleManagerRef, EmployeeS
       return true;
     }
     
-    const salonHours = salonWorkingHours[salonId][dayName] as Record<string, any>;
+    const salonHours = salonWorkingHours[salonId][dayName] as Record<string, unknown>;
     
-    // Если у салона отключен этот день, сотрудник не может работать
+    // Если у клиникуа отключен этот день, сотрудник не может работать
     // Проверяем два возможных формата: isOpen или enabled
     if ((salonHours.isOpen === false) || (salonHours.enabled === false)) {
       return false;
@@ -307,7 +225,7 @@ const EmployeeScheduleManager = forwardRef<EmployeeScheduleManagerRef, EmployeeS
             const { [dayId]: _, ...rest } = newErrors[currentSalonId];
             newErrors[currentSalonId] = rest;
             
-            // Если больше нет ошибок для этого салона, удаляем запись салона
+            // Если больше нет ошибок для этого клиникуа, удаляем запись клиникуа
             if (Object.keys(newErrors[currentSalonId]).length === 0) {
               delete newErrors[currentSalonId];
             }
@@ -327,12 +245,12 @@ const EmployeeScheduleManager = forwardRef<EmployeeScheduleManagerRef, EmployeeS
     
     // Перебираем все расписания и ищем пересечения
     for (const [schedSalonId, schedule] of Object.entries(schedulesToCheck)) {
-      // Пропускаем текущий салон и пустые расписания
+      // Пропускаем текущий клинику и пустые расписания
       if (schedSalonId === currentSalonId || !schedule || !schedule.regularHours) {
         continue;
       }
       
-      // Проверяем день в другом салоне
+      // Проверяем день в другом клиникуе
       const otherDayData = schedule.regularHours[dayId];
       if (!otherDayData || !otherDayData.enabled) {
         continue; // Пропускаем неактивные дни
@@ -350,8 +268,8 @@ const EmployeeScheduleManager = forwardRef<EmployeeScheduleManagerRef, EmployeeS
       ) {
         // Есть пересечение
         const salonName = getSalonNameById(schedSalonId);
-        const errorMessage = `Пересечение с расписанием в салоне ${salonName}`;
-        const errorDetails = `Ваше время: ${start}-${end}, время в другом салоне: ${otherDayData.start}-${otherDayData.end}`;
+        const errorMessage = `Пересечение с расписанием в клиникуе ${salonName}`;
+        const errorDetails = `Ваше время: ${start}-${end}, время в другом клиникуе: ${otherDayData.start}-${otherDayData.end}`;
         
         // Добавляем ошибку пересечения для этого дня
         setScheduleErrors(prev => {
@@ -382,7 +300,7 @@ const EmployeeScheduleManager = forwardRef<EmployeeScheduleManagerRef, EmployeeS
           const { [dayId]: _, ...rest } = newErrors[currentSalonId];
           newErrors[currentSalonId] = rest;
           
-          // Если больше нет ошибок для этого салона, удаляем запись салона
+          // Если больше нет ошибок для этого клиникуа, удаляем запись клиникуа
           if (Object.keys(newErrors[currentSalonId]).length === 0) {
             delete newErrors[currentSalonId];
           }
@@ -422,7 +340,7 @@ const EmployeeScheduleManager = forwardRef<EmployeeScheduleManagerRef, EmployeeS
         // Mark as initialized
         salonsInitialized.current = true;
       } catch (error) {
-        toast.error('Ошибка при загрузке салонов');
+        toast.error('Ошибка при загрузке клиникуов');
       }
     } else {
       // In edit mode, fetch from the employee's salons
@@ -447,7 +365,7 @@ const EmployeeScheduleManager = forwardRef<EmployeeScheduleManagerRef, EmployeeS
         salonsInitialized.current = true;
       } catch (error) {
         console.error('Error loading employee salons:', error);
-        toast.error('Ошибка при загрузке салонов сотрудника');
+        toast.error('Ошибка при загрузке клиникуов сотрудника');
       }
     }
   };
@@ -593,7 +511,7 @@ const EmployeeScheduleManager = forwardRef<EmployeeScheduleManagerRef, EmployeeS
     });
     
     if (isTemporaryMode && selectedSalonId) {
-      // В режиме временного создания сохраняем расписание для конкретного салона
+      // В режиме временного создания сохраняем расписание для конкретного клиникуа
       setSalonSchedules(prev => ({
         ...prev,
         [selectedSalonId]: defaultSchedule
@@ -603,9 +521,9 @@ const EmployeeScheduleManager = forwardRef<EmployeeScheduleManagerRef, EmployeeS
     setWorkingHours(defaultSchedule);
   };
 
-  // Загрузка времени работы салона
+  // Загрузка времени работы клиникуа
   const fetchSalonWorkingHours = async (salonId: string) => {
-    // Если часы работы для этого салона уже загружены, не загружаем повторно
+    // Если часы работы для этого клиникуа уже загружены, не загружаем повторно
     if (loadedSalonHours.current.has(salonId)) {
       return;
     }
@@ -613,14 +531,23 @@ const EmployeeScheduleManager = forwardRef<EmployeeScheduleManagerRef, EmployeeS
     try {
       const response = await axios.get(`/api/salons/${salonId}/hours`);
       if (response.data && response.data.workingHours) {
-        // Преобразуем формат часов работы салона к единому виду
+        // Преобразуем формат часов работы клиникуа к единому виду
         const normalizedHours: Record<string, unknown> = {};
         
-        Object.entries(response.data.workingHours).forEach(([day, data]: [string, any]) => {
+        Object.entries(response.data.workingHours).forEach(([day, data]: [string, unknown]) => {
+          const record = (typeof data === 'object' && data !== null) ? (data as Record<string, unknown>) : {};
+
+          const isOpen = record.isOpen;
+          const enabled = record.enabled;
+          const opening = record.opening;
+          const start = record.start;
+          const closing = record.closing;
+          const end = record.end;
+
           normalizedHours[day] = {
-            enabled: data.isOpen !== undefined ? data.isOpen : data.enabled,
-            start: data.opening !== undefined ? data.opening : data.start,
-            end: data.closing !== undefined ? data.closing : data.end
+            enabled: typeof isOpen === 'boolean' ? isOpen : Boolean(enabled),
+            start: typeof opening === 'string' ? opening : (typeof start === 'string' ? start : '09:00'),
+            end: typeof closing === 'string' ? closing : (typeof end === 'string' ? end : '18:00')
           };
         });
         
@@ -629,15 +556,15 @@ const EmployeeScheduleManager = forwardRef<EmployeeScheduleManagerRef, EmployeeS
           [salonId]: normalizedHours
         }));
         
-        // Отмечаем, что часы работы для этого салона загружены
+        // Отмечаем, что часы работы для этого клиникуа загружены
         loadedSalonHours.current.add(salonId);
       }
     } catch (error) {
-      console.error(`Ошибка при загрузке времени работы салона ${salonId}:`, error);
+      console.error(`Ошибка при загрузке времени работы клиникуа ${salonId}:`, error);
     }
   };
 
-  // Effect для загрузки времени работы салонов
+  // Effect для загрузки времени работы клиникуов
   useEffect(() => {
     // Проверяем, есть ли что загружать
     if (!salons.length && !tempSalonIds.length) return;
@@ -646,7 +573,7 @@ const EmployeeScheduleManager = forwardRef<EmployeeScheduleManagerRef, EmployeeS
     const loadSalonHours = async () => {
       const salonIds = isTemporaryMode ? tempSalonIds : salons.map(s => s.id);
       
-      // Фильтруем только те салоны, для которых нет данных
+      // Фильтруем только те клиникуы, для которых нет данных
       const salonsToLoad = salonIds.filter(id => id && !loadedSalonHours.current.has(id));
       
       if (salonsToLoad.length === 0) {
@@ -670,7 +597,7 @@ const EmployeeScheduleManager = forwardRef<EmployeeScheduleManagerRef, EmployeeS
   useEffect(() => {
     // Запускаем fetchAllSchedules только если:
     // 1. Не временный режим
-    // 2. Есть салоны для проверки
+    // 2. Есть клиникуы для проверки
     // 3. Не выполняется сейчас загрузка
     // 4. Еще не выполнялась полная загрузка всех расписаний
     if (!isTemporaryMode && salons.length > 0 && !loading && !allSchedulesLoaded.current) {
@@ -689,7 +616,7 @@ const EmployeeScheduleManager = forwardRef<EmployeeScheduleManagerRef, EmployeeS
           initializeDefaultSchedule();
         }
       } else {
-        // Предотвращаем повторные запросы при переключении салонов
+        // Предотвращаем повторные запросы при переключении клиникуов
         // Загружаем только если данные еще не загружены
         const scheduleKey = `${employeeId}-${selectedSalonId}`;
         if (!loadedSchedules.current.has(scheduleKey) || !allEmployeeSalonSchedules[selectedSalonId]) {
@@ -704,19 +631,19 @@ const EmployeeScheduleManager = forwardRef<EmployeeScheduleManagerRef, EmployeeS
   // Handle salon selection
   const handleSalonChange = (value: string) => {
     if (isTemporaryMode && selectedSalonId) {
-      // Сохраняем текущее расписание для текущего салона перед переключением
+      // Сохраняем текущее расписание для текущего клиникуа перед переключением
       setSalonSchedules(prev => ({
         ...prev,
         [selectedSalonId]: workingHours
       }));
     }
     
-    // Полностью очищаем ошибки при переключении салона
+    // Полностью очищаем ошибки при переключении клиникуа
     setScheduleErrors({});
     
     setSelectedSalonId(value);
     
-    // После переключения салона запускаем отложенную валидацию
+    // После переключения клиникуа запускаем отложенную валидацию
     setTimeout(() => {
       debouncedValidateAllSalons();
     }, 100);
@@ -724,12 +651,12 @@ const EmployeeScheduleManager = forwardRef<EmployeeScheduleManagerRef, EmployeeS
   
   // Проверка на наличие ошибок в расписании
   const hasScheduleErrors = useMemo(() => {
-    // Проверка ошибок для текущего выбранного салона
+    // Проверка ошибок для текущего выбранного клиникуа
     const hasSalonErrors = selectedSalonId && 
       scheduleErrors[selectedSalonId] && 
       Object.keys(scheduleErrors[selectedSalonId]).length > 0;
     
-    // Проверяем, есть ли салоны с не пустыми объектами ошибок
+    // Проверяем, есть ли клиникуы с не пустыми объектами ошибок
     const hasAnyErrors = Object.keys(scheduleErrors).some(salonId => 
       scheduleErrors[salonId] && Object.keys(scheduleErrors[salonId]).length > 0
     );
@@ -741,14 +668,14 @@ const EmployeeScheduleManager = forwardRef<EmployeeScheduleManagerRef, EmployeeS
     };
   }, [scheduleErrors, selectedSalonId]);
 
-  // Функция для очистки пустых объектов ошибок салонов
+  // Функция для очистки пустых объектов ошибок клиникуов
   const cleanEmptySalonErrors = useCallback(() => {
     let hasChanged = false;
     
     setScheduleErrors(prev => {
       const newErrors = { ...prev };
       
-      // Удаляем салоны с пустыми объектами ошибок
+      // Удаляем клиникуы с пустыми объектами ошибок
       Object.keys(newErrors).forEach(salonId => {
         if (Object.keys(newErrors[salonId]).length === 0) {
           delete newErrors[salonId];
@@ -766,7 +693,6 @@ const EmployeeScheduleManager = forwardRef<EmployeeScheduleManagerRef, EmployeeS
   useEffect(() => {
     // Запускаем очистку только при монтировании компонента
     cleanEmptySalonErrors();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);  // Пустой массив зависимостей означает, что эффект запустится только при монтировании
 
   // Функция для безопасной очистки ошибок, которая может вызываться из обработчиков событий
@@ -829,7 +755,7 @@ const EmployeeScheduleManager = forwardRef<EmployeeScheduleManagerRef, EmployeeS
         // Создаем объект для ошибок текущего дня
         let dayError: DayError | null = null;
         
-        // Проверка пересечений с другими салонами
+        // Проверка пересечений с другими клиникуами
         const hasOverlap = checkTimeOverlap(
           dayId, 
           dayData.start, 
@@ -839,19 +765,19 @@ const EmployeeScheduleManager = forwardRef<EmployeeScheduleManagerRef, EmployeeS
         );
         
         if (hasOverlap) {
-          toast.warning(`Обнаружено пересечение расписания с другим салоном. Пожалуйста, измените время работы, чтобы избежать пересечений.`);
+          toast.warning(`Обнаружено пересечение расписания с другим клиникуом. Пожалуйста, измените время работы, чтобы избежать пересечений.`);
           dayError = {
             type: 'overlap',
-            message: "Пересечение с расписанием в другом салоне"
+            message: "Пересечение с расписанием в другом клиникуе"
           };
         }
         
-        // Проверка времени работы салона
+        // Проверка времени работы клиникуа
         if (!isWithinSalonHours(dayId, dayData.start, dayData.end, selectedSalonId)) {
-          toast.warning(`Время работы сотрудника должно быть в пределах времени работы салона. Пожалуйста, скорректируйте время.`);
+          toast.warning(`Время работы сотрудника должно быть в пределах времени работы клиникуа. Пожалуйста, скорректируйте время.`);
           dayError = {
             type: 'outOfBounds',
-            message: "Выходит за пределы времени работы салона"
+            message: "Выходит за пределы времени работы клиникуа"
           };
         }
         
@@ -877,7 +803,7 @@ const EmployeeScheduleManager = forwardRef<EmployeeScheduleManagerRef, EmployeeS
         if (currentSalonErrors[selectedSalonId]) {
           delete currentSalonErrors[selectedSalonId][dayId];
           
-          // Если больше нет ошибок для этого салона, удаляем запись салона
+          // Если больше нет ошибок для этого клиникуа, удаляем запись клиникуа
           if (Object.keys(currentSalonErrors[selectedSalonId]).length === 0) {
             delete currentSalonErrors[selectedSalonId];
           }
@@ -886,7 +812,7 @@ const EmployeeScheduleManager = forwardRef<EmployeeScheduleManagerRef, EmployeeS
         setScheduleErrors(currentSalonErrors);
       }
       
-      // В режиме создания сразу обновляем расписание для текущего салона
+      // В режиме создания сразу обновляем расписание для текущего клиникуа
       if (isTemporaryMode && selectedSalonId) {
         setSalonSchedules(prevSchedules => ({
           ...prevSchedules,
@@ -924,7 +850,7 @@ const EmployeeScheduleManager = forwardRef<EmployeeScheduleManagerRef, EmployeeS
       // Обновляем данные в любом случае
       updatedHours.regularHours[dayId] = updatedDayData;
       
-      // Проверяем пересечения и время работы салона, если день активен
+      // Проверяем пересечения и время работы клиникуа, если день активен
       if (dayData.enabled && selectedSalonId) {
         const startTime = field === 'start' ? value : dayData.start;
         const endTime = field === 'end' ? value : dayData.end;
@@ -948,7 +874,7 @@ const EmployeeScheduleManager = forwardRef<EmployeeScheduleManagerRef, EmployeeS
         // Создаем объект для ошибок текущего дня
         let dayError: DayError | null = null;
         
-        // Проверка пересечений с другими салонами
+        // Проверка пересечений с другими клиникуами
         const hasOverlap = checkTimeOverlap(
           dayId, 
           startTime, 
@@ -960,15 +886,15 @@ const EmployeeScheduleManager = forwardRef<EmployeeScheduleManagerRef, EmployeeS
         if (hasOverlap) {
           dayError = {
             type: 'overlap',
-            message: "Пересечение с расписанием в другом салоне"
+            message: "Пересечение с расписанием в другом клиникуе"
           };
         }
         
-        // Проверка времени работы салона
+        // Проверка времени работы клиникуа
         if (!isWithinSalonHours(dayId, startTime, endTime, selectedSalonId)) {
           dayError = {
             type: 'outOfBounds',
-            message: "Выходит за пределы времени работы салона"
+            message: "Выходит за пределы времени работы клиникуа"
           };
         }
         
@@ -986,7 +912,7 @@ const EmployeeScheduleManager = forwardRef<EmployeeScheduleManagerRef, EmployeeS
         }
       }
       
-      // В режиме создания сразу обновляем расписание для текущего салона
+      // В режиме создания сразу обновляем расписание для текущего клиникуа
       if (isTemporaryMode && selectedSalonId) {
         setSalonSchedules(prevSchedules => ({
           ...prevSchedules,
@@ -1046,7 +972,7 @@ const EmployeeScheduleManager = forwardRef<EmployeeScheduleManagerRef, EmployeeS
       // После изменения перерывов, проверяем рабочее время снова
       setTimeout(() => {
         if (selectedSalonId && dayData.enabled) {
-          // Проверяем ограничения по времени работы салона
+          // Проверяем ограничения по времени работы клиникуа
           if (!isWithinSalonHours(dayId, dayData.start, dayData.end, selectedSalonId)) {
             setScheduleErrors(prev => {
               const newErrors = { ...prev };
@@ -1056,7 +982,7 @@ const EmployeeScheduleManager = forwardRef<EmployeeScheduleManagerRef, EmployeeS
               
               newErrors[selectedSalonId][dayId] = {
                 type: 'outOfBounds',
-                message: "Выходит за пределы времени работы салона"
+                message: "Выходит за пределы времени работы клиникуа"
               };
               
               return newErrors;
@@ -1068,7 +994,7 @@ const EmployeeScheduleManager = forwardRef<EmployeeScheduleManagerRef, EmployeeS
         }
       }, 100);
       
-      // В режиме создания сразу обновляем расписание для текущего салона
+      // В режиме создания сразу обновляем расписание для текущего клиникуа
       if (isTemporaryMode && selectedSalonId) {
         setSalonSchedules(prevSchedules => ({
           ...prevSchedules,
@@ -1105,7 +1031,7 @@ const EmployeeScheduleManager = forwardRef<EmployeeScheduleManagerRef, EmployeeS
         breaks: [...dayData.breaks, newBreak]
       };
       
-      // В режиме создания сразу обновляем расписание для текущего салона
+      // В режиме создания сразу обновляем расписание для текущего клиникуа
       if (isTemporaryMode && selectedSalonId) {
         setSalonSchedules(prevSchedules => ({
           ...prevSchedules,
@@ -1135,7 +1061,7 @@ const EmployeeScheduleManager = forwardRef<EmployeeScheduleManagerRef, EmployeeS
           breaks: updatedBreaks
         };
         
-        // В режиме создания сразу обновляем расписание для текущего салона
+        // В режиме создания сразу обновляем расписание для текущего клиникуа
         if (isTemporaryMode && selectedSalonId) {
           setSalonSchedules(prevSchedules => ({
             ...prevSchedules,
@@ -1163,7 +1089,7 @@ const EmployeeScheduleManager = forwardRef<EmployeeScheduleManagerRef, EmployeeS
           breaks: updatedBreaks
         };
         
-        // В режиме создания сразу обновляем расписание для текущего салона
+        // В режиме создания сразу обновляем расписание для текущего клиникуа
         if (isTemporaryMode && selectedSalonId) {
           setSalonSchedules(prevSchedules => ({
             ...prevSchedules,
@@ -1195,7 +1121,7 @@ const EmployeeScheduleManager = forwardRef<EmployeeScheduleManagerRef, EmployeeS
           exceptions: schedule.exceptions || exceptions
         };
         
-        // Создаем промис для сохранения расписания этого салона
+        // Создаем промис для сохранения расписания этого клиникуа
         return axios.post(`/api/employees/${employeeId}/schedule`, {
           salonId: salonId,
           workingHours: currentSchedule
@@ -1206,7 +1132,7 @@ const EmployeeScheduleManager = forwardRef<EmployeeScheduleManagerRef, EmployeeS
             [salonId]: currentSchedule
           }));
           
-          return salonId; // Возвращаем ID салона для отчетности
+          return salonId; // Возвращаем ID клиникуа для отчетности
         });
       });
       
@@ -1214,7 +1140,7 @@ const EmployeeScheduleManager = forwardRef<EmployeeScheduleManagerRef, EmployeeS
       const savedSalons = await Promise.all(savePromises);
       
       if (savedSalons.length > 0) {
-        toast.success(`Расписание успешно сохранено для ${savedSalons.length} салонов`);
+        toast.success(`Расписание успешно сохранено для ${savedSalons.length} клиникуов`);
       } else {
         toast.info('Нет изменений для сохранения');
       }
@@ -1226,7 +1152,7 @@ const EmployeeScheduleManager = forwardRef<EmployeeScheduleManagerRef, EmployeeS
     }
   };
 
-  // Добавляем функцию для удаления салона из расписания
+  // Добавляем функцию для удаления клиникуа из расписания
   const handleRemove = (salonId: string) => {
     setSalonSchedules(prev => {
       const updated = { ...prev };
@@ -1234,7 +1160,7 @@ const EmployeeScheduleManager = forwardRef<EmployeeScheduleManagerRef, EmployeeS
       return updated;
     });
     
-    // Удаляем ошибки для этого салона
+    // Удаляем ошибки для этого клиникуа
     setScheduleErrors(prev => {
       const updated = { ...prev };
       delete updated[salonId];
@@ -1248,14 +1174,14 @@ const EmployeeScheduleManager = forwardRef<EmployeeScheduleManagerRef, EmployeeS
     toast.success('Ошибки расписания очищены');
   };
 
-  // Функция для валидации всех расписаний во всех салонах
+  // Функция для валидации всех расписаний во всех клиникуах
   const validateAllSalons = useCallback(() => {
-    // Берем все салоны, для которых есть расписание
+    // Берем все клиникуы, для которых есть расписание
     const salonsToCheck = isTemporaryMode 
       ? Object.keys(salonSchedules) 
       : Object.keys(allEmployeeSalonSchedules);
     
-    // Если нет салонов для проверки, просто выходим
+    // Если нет клиникуов для проверки, просто выходим
     if (salonsToCheck.length === 0) {
       return true;
     }
@@ -1263,7 +1189,7 @@ const EmployeeScheduleManager = forwardRef<EmployeeScheduleManagerRef, EmployeeS
     // Временно сохраняем все найденные ошибки
     const allErrors: Record<string, Record<string, DayError>> = {};
     
-    // Проверяем каждый салон
+    // Проверяем каждый клинику
     for (const salonId of salonsToCheck) {
       const schedule = isTemporaryMode 
         ? salonSchedules[salonId] 
@@ -1275,7 +1201,7 @@ const EmployeeScheduleManager = forwardRef<EmployeeScheduleManagerRef, EmployeeS
       for (const [dayId, dayData] of Object.entries(schedule.regularHours)) {
         if (!dayData.enabled) continue;
         
-        // Проверяем ограничения по времени работы салона
+        // Проверяем ограничения по времени работы клиникуа
         if (!isWithinSalonHours(dayId, dayData.start, dayData.end, salonId)) {
           if (!allErrors[salonId]) {
             allErrors[salonId] = {};
@@ -1283,14 +1209,14 @@ const EmployeeScheduleManager = forwardRef<EmployeeScheduleManagerRef, EmployeeS
           
           allErrors[salonId][dayId] = {
             type: 'outOfBounds',
-            message: "Выходит за пределы времени работы салона"
+            message: "Выходит за пределы времени работы клиникуа"
           };
         }
         
-        // Проверяем пересечения с другими салонами
-        // Это делаем только если есть более одного салона
+        // Проверяем пересечения с другими клиникуами
+        // Это делаем только если есть более одного клиникуа
         if (salonsToCheck.length > 1) {
-          // Проверяем каждый другой салон
+          // Проверяем каждый другой клинику
           for (const otherSalonId of salonsToCheck) {
             if (otherSalonId === salonId) continue;
             
@@ -1300,7 +1226,7 @@ const EmployeeScheduleManager = forwardRef<EmployeeScheduleManagerRef, EmployeeS
             
             if (!otherSchedule || !otherSchedule.regularHours) continue;
             
-            // Проверяем тот же день в другом салоне
+            // Проверяем тот же день в другом клиникуе
             const otherDayData = otherSchedule.regularHours[dayId];
             if (!otherDayData || !otherDayData.enabled) continue;
             
@@ -1321,11 +1247,11 @@ const EmployeeScheduleManager = forwardRef<EmployeeScheduleManagerRef, EmployeeS
               
               allErrors[salonId][dayId] = {
                 type: 'overlap',
-                message: `Пересечение с расписанием в салоне ${getSalonNameById(otherSalonId)}`,
-                details: `Время в другом салоне: ${otherDayData.start}-${otherDayData.end}`
+                message: `Пересечение с расписанием в клиникуе ${getSalonNameById(otherSalonId)}`,
+                details: `Время в другом клиникуе: ${otherDayData.start}-${otherDayData.end}`
               };
               
-              break; // Прерываем проверку других салонов, если нашли пересечение
+              break; // Прерываем проверку других клиникуов, если нашли пересечение
             }
           }
         }
@@ -1417,7 +1343,7 @@ const EmployeeScheduleManager = forwardRef<EmployeeScheduleManagerRef, EmployeeS
   };
 
   // Update an exception
-  const updateException = (index: number, field: keyof Exception, value: any) => {
+  const updateException = (index: number, field: keyof Exception, value: unknown) => {
     setExceptions(prev => {
       const updated = [...prev];
       
@@ -1539,10 +1465,13 @@ const EmployeeScheduleManager = forwardRef<EmployeeScheduleManagerRef, EmployeeS
   };
   
   return (
-    <Card>
-      <CardHeader className="py-2">
+    <Card className="shadow-lg border-gray-200/60 bg-gradient-to-br from-white/95 to-gray-50/98 dark:from-gray-900/95 dark:to-gray-800/98">
+      <CardHeader className="py-4">
         <div className="flex items-center justify-between">
-          <CardTitle className="text-base">График работы</CardTitle>
+          <CardTitle className="text-xl flex items-center gap-2">
+            <IconCalendar className="h-5 w-5 text-primary" />
+            График работы врача
+          </CardTitle>
           <div className="flex items-center gap-2">
             {hasScheduleErrors.any && (
               <span className="text-xs font-normal px-2 py-1 rounded bg-red-100 text-red-600 whitespace-nowrap">
@@ -1554,7 +1483,7 @@ const EmployeeScheduleManager = forwardRef<EmployeeScheduleManagerRef, EmployeeS
                 variant="outline" 
                 size="sm" 
                 onClick={saveSchedule}
-                disabled={hasScheduleErrors.any}
+                disabled={hasScheduleErrors.unknown}
               >
                 Сохранить
               </Button>
@@ -1566,10 +1495,10 @@ const EmployeeScheduleManager = forwardRef<EmployeeScheduleManagerRef, EmployeeS
       <CardContent>
         <div className="space-y-4">
           <div className='pt-4'>
-            <Label htmlFor="salon-select">Выберите салон</Label>
+            <Label htmlFor="salon-select">Выберите клинику</Label>
             <Select value={selectedSalonId || ''} onValueChange={handleSalonChange}>
               <SelectTrigger id="salon-select" className="w-full">
-                <SelectValue placeholder="Выберите салон" />
+                <SelectValue placeholder="Выберите клинику" />
               </SelectTrigger>
               <SelectContent>
                 <SelectGroup>
@@ -1938,5 +1867,7 @@ const EmployeeScheduleManager = forwardRef<EmployeeScheduleManagerRef, EmployeeS
     </Card>
   );
 });
+
+EmployeeScheduleManager.displayName = 'EmployeeScheduleManager';
 
 export default EmployeeScheduleManager;

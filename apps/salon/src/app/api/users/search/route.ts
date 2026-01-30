@@ -1,8 +1,8 @@
-// @ts-nocheck - отключаем проверку типов для этого файла
-import { createApiRoute, ApiHandler } from "@/lib/api-route";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
+import { logger } from '@/lib/production-logger';
+
 
 export async function GET(req: Request) {
   try {
@@ -68,7 +68,7 @@ export async function GET(req: Request) {
 
     return NextResponse.json(users);
   } catch (error) {
-    console.error("[USERS_SEARCH]", error);
+    logger.error("[USERS_SEARCH]", error);
     return new NextResponse("Internal error", { status: 500 });
   }
 }

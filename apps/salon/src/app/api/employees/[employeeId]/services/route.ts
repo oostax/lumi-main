@@ -1,10 +1,10 @@
-// @ts-nocheck - отключаем проверку типов для этого файла
-import { createApiRoute, ApiHandler } from "@/lib/api-route";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { logger } from '@/lib/production-logger';
+
 
 // Schema for service assignment
 const serviceAssignmentSchema = z.object({
@@ -57,7 +57,7 @@ export async function GET(
 
     return NextResponse.json(services);
   } catch (error) {
-    console.error("Error fetching employee services:", error);
+    logger.error("Error fetching employee services:", error);
     return NextResponse.json(
       { error: "Failed to fetch employee services" },
       { status: 500 }
@@ -134,7 +134,7 @@ export async function POST(
 
     return NextResponse.json(updatedEmployee);
   } catch (error) {
-    console.error("[EMPLOYEE_SERVICES_POST]", error);
+    logger.error("[EMPLOYEE_SERVICES_POST]", error);
     return new NextResponse("Internal error", { status: 500 });
   }
 }
@@ -206,7 +206,7 @@ export async function DELETE(
 
     return NextResponse.json(updatedEmployee);
   } catch (error) {
-    console.error("[EMPLOYEE_SERVICES_DELETE]", error);
+    logger.error("[EMPLOYEE_SERVICES_DELETE]", error);
     return new NextResponse("Internal error", { status: 500 });
   }
 } 

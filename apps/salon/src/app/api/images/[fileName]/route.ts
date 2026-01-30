@@ -1,7 +1,8 @@
-import { createApiRoute, ApiHandler } from "@/lib/api-route";
 import { NextRequest, NextResponse } from 'next/server';
 import * as fs from 'fs';
 import * as path from 'path';
+import { logger } from '@/lib/production-logger';
+
 
 /**
  * Обработчик GET-запросов для изображений, служит изображения из временной директории
@@ -68,7 +69,7 @@ export async function GET(
       },
     });
   } catch (error) {
-    console.error('Error serving image:', error);
+    logger.error('Error serving image:', error);
     return new NextResponse('Internal Server Error', { status: 500 });
   }
 } 

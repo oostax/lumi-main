@@ -1,21 +1,13 @@
-// @ts-nocheck - Отключаем проверку типов для этого файла из-за конфликта версий пакетов
 
 import { PrismaAdapter } from "@auth/prisma-adapter";
 import { DefaultSession, NextAuthConfig } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
-import { JWT } from "next-auth/jwt";
 import NextAuth from "next-auth";
-import { User as PrismaUser } from "@/generated/client";
 import { User } from "next-auth";
 import type { Adapter, AdapterUser } from "@auth/core/adapters";
 
 import { prisma } from "@/lib/prisma";
 import { verifyPassword } from "./auth-utils";
-import { UserRole } from "@/generated/client";
-import { compare } from "bcryptjs";
-import { NextResponse } from "next/server";
-import { getServerSession } from "next-auth";
-import type { AdapterAccount, AdapterSession } from "next-auth/adapters";
 import { enforceSessionLimit } from "@/lib/security/session-manager";
 
 // Определяем интерфейс для учетных данных
@@ -60,7 +52,7 @@ interface UserDataWithEmailVerified {
 }
 
 // Create a custom PrismaAdapter to handle the emailVerified field
-// @ts-ignore - Игнорируем ошибки типов для адаптера, так как они связаны с конфликтом версий пакетов
+// @ts-expect-error - Игнорируем ошибки типов для адаптера, так как они связаны с конфликтом версий пакетов
 const customPrismaAdapter = (p = prisma): Adapter => {
   const standardAdapter = PrismaAdapter(p);
 

@@ -1,9 +1,9 @@
-// @ts-nocheck - отключаем проверку типов для этого файла
-import { createApiRoute, ApiHandler } from "@/lib/api-route";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import * as z from "zod";
+import { logger } from '@/lib/production-logger';
+
 
 // Define a schema for validating the workingHours structure
 const breakSchema = z.object({
@@ -74,7 +74,7 @@ export async function GET(
 
     return NextResponse.json(employeeSalon);
   } catch (error) {
-    console.error("Error fetching employee schedule:", error);
+    logger.error("Error fetching employee schedule:", error);
     return NextResponse.json(
       { error: "Failed to fetch employee schedule" },
       { status: 500 }
@@ -164,7 +164,7 @@ export async function PATCH(
 
     return NextResponse.json(updatedEmployeeSalon);
   } catch (error) {
-    console.error("Error updating employee schedule:", error);
+    logger.error("Error updating employee schedule:", error);
     return NextResponse.json(
       { error: "Failed to update employee schedule" },
       { status: 500 }

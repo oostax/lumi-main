@@ -2,7 +2,7 @@
 
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { cn } from '@/lib/utils';
-import { Pencil, Check, X, Save } from 'lucide-react';
+import { Pencil, X, Save } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
 import { useSession } from 'next-auth/react';
@@ -109,7 +109,7 @@ export function EditorProvider({ children }: { children: React.ReactNode }) {
 
     try {
       // Группировка изменений по компонентам
-      const changesByComponent: Record<string, Record<string, any>> = {};
+      const changesByComponent: Record<string, Record<string, unknown>> = {};
       
       Object.values(pendingChanges).forEach(field => {
         if (!changesByComponent[field.component]) {
@@ -136,7 +136,7 @@ export function EditorProvider({ children }: { children: React.ReactNode }) {
       );
       
       if (otherComponents.length > 0) {
-        const componentSettings: Record<string, any> = {};
+        const componentSettings: Record<string, unknown> = {};
         
         otherComponents.forEach(component => {
           componentSettings[component] = changesByComponent[component];

@@ -8,8 +8,18 @@ import { motion, AnimatePresence } from "framer-motion";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { SortableSidebar, SidebarItem } from "@/components/admin/sortable-sidebar";
 import { toast } from "sonner";
+import { useSiteSettings } from "@/components/site-settings-provider";
+import { getTenantConfig } from "@/lib/tenant-config";
+import { getIndustryConfig } from "@/lib/industry-config";
 
 export function AdminSidebar() {
+  const { settings } = useSiteSettings();
+  
+  // Получаем industry напрямую из env или settings (без useState для избежания мерцания)
+  const industry = process.env.NEXT_PUBLIC_COMPANY_INDUSTRY || settings.industry || 'BEAUTY';
+  
+  const industryConfig = getIndustryConfig(industry);
+  const { terminology } = industryConfig;
   const pathname = usePathname();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isMounted, setIsMounted] = useState(false);
@@ -117,7 +127,7 @@ export function AdminSidebar() {
       },
       {
         id: "salons",
-        title: "Салоны",
+        title: terminology.locations.charAt(0).toUpperCase() + terminology.locations.slice(1),
         icon: <IconBuilding className="h-5 w-5" />,
         href: "/admin/salons",
       },
@@ -318,7 +328,7 @@ export function AdminSidebar() {
             width: isCollapsed ? "4rem" : "16rem",
           }}
           transition={{ duration: 0.3 }}
-          className="hidden md:flex md:flex-col fixed h-[calc(100vh-var(--header-height))] top-[var(--header-height)] bg-muted dark:bg-background text-muted-foreground dark:text-foreground border-r border-border dark:border-border/10 relative z-[900]"
+          className="hidden md:flex md:flex-col fixed h-screen top-0 left-0 bg-muted dark:bg-background text-muted-foreground dark:text-foreground border-r border-border dark:border-border/10 z-[900] shrink-0 overflow-y-auto overflow-x-hidden"
         >
           {/* Логотип для десктопа */}
           <div className="p-5 border-b border-border/20 dark:border-border/10 flex justify-between items-center">

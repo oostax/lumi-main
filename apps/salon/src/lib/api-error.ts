@@ -1,43 +1,28 @@
 import { NextRequest, NextResponse } from "next/server";
 import { ZodError } from "zod";
 import { logger } from "./logger";
+import type { 
+  ApiSuccessResponse, 
+  ApiErrorResponse, 
+  ApiError as SharedApiError
+} from "@lumi/shared-types";
+import { ErrorCode as SharedErrorCode } from "@lumi/shared-types";
+import { randomString } from "@lumi/shared-utils";
 
 /**
- * Standard API response format
+ * Standard API response format (re-export from shared-types)
  */
-export interface ApiResponse<T = unknown> {
-  success: boolean;
-  data?: T;
-  error?: {
-    code: string;
-    message: string;
-    details?: unknown;
-  };
-  timestamp: string;
-  pagination?: {
-    page: number;
-    pageSize: number;
-    totalCount: number;
-    totalPages: number;
-  };
-}
+export type ApiResponse<T = unknown> = ApiSuccessResponse<T> | ApiErrorResponse;
 
 /**
- * Error codes for API errors
+ * Error codes (re-export from shared types with aliases)
  */
-export enum ErrorCode {
-  BAD_REQUEST = "BAD_REQUEST",
-  UNAUTHORIZED = "UNAUTHORIZED",
-  FORBIDDEN = "FORBIDDEN",
-  NOT_FOUND = "NOT_FOUND",
-  CONFLICT = "CONFLICT",
-  VALIDATION_ERROR = "VALIDATION_ERROR",
-  INTERNAL_SERVER_ERROR = "INTERNAL_SERVER_ERROR",
-  SERVICE_UNAVAILABLE = "SERVICE_UNAVAILABLE",
-  RATE_LIMITED = "RATE_LIMITED",
-  INVALID_CREDENTIALS = "INVALID_CREDENTIALS",
-  RESOURCE_EXISTS = "RESOURCE_EXISTS",
-}
+export const ErrorCode = {
+  ...SharedErrorCode,
+  // Backward compatibility aliases
+  RESOURCE_EXISTS: SharedErrorCode.ALREADY_EXISTS,
+  RATE_LIMITED: SharedErrorCode.RATE_LIMIT_EXCEEDED,
+};
 
 /**
  * API Error class
@@ -155,24 +140,28 @@ export class ApiError extends Error {
   /**
    * Create a NextResponse from the API error
    */
-  toResponse(): NextResponse {
-    const errorResponse: ApiResponse<null> = {
+  toResponse(requestId?: string): NextResponse {
+    const errorResponse: ApiErrorResponse = {
       success: false,
       error: {
         code: this.code,
         message: this.message,
         details: this.details,
       },
-      timestamp: new Date().toISOString()
+      meta: {
+        timestamp: new Date().toISOString(),
+        requestId: requestId || randomString(16),
+      }
     };
     
     // Не логируем 401, 403 и 404 ошибки как error, только как info
     if ([401, 403, 404].includes(this.statusCode)) {
-      logger.info(`API ${this.code}: ${this.message}`);
+      logger.info(`API ${this.code}: ${this.message}`, { requestId: errorResponse.meta.requestId });
     } else {
       logger.error(`API Error: ${this.code} - ${this.message}`, { 
         statusCode: this.statusCode,
-        details: this.details
+        details: this.details,
+        requestId: errorResponse.meta.requestId
       });
     }
     
@@ -181,18 +170,42 @@ export class ApiError extends Error {
 }
 
 /**
- * Create a success response
+ * Create a success response (unified format)
  */
 export function createSuccessResponse<T>(
   data: T,
-  pagination?: ApiResponse["pagination"]
-): ApiResponse<T> {
-  return {
+  options?: {
+    requestId?: string;
+    pagination?: {
+      page: number;
+      limit: number;
+      total: number;
+    };
+  }
+): ApiSuccessResponse<T> {
+  const response: ApiSuccessResponse<T> = {
     success: true,
     data,
-    timestamp: new Date().toISOString(),
-    ...(pagination && { pagination }),
+    meta: {
+      timestamp: new Date().toISOString(),
+      requestId: options?.requestId || randomString(16),
+    }
   };
+
+  if (options?.pagination) {
+    const { page, limit, total } = options.pagination;
+    const totalPages = Math.ceil(total / limit);
+    response.meta.pagination = {
+      page,
+      limit,
+      total,
+      totalPages,
+      hasNext: page < totalPages,
+      hasPrev: page > 1,
+    };
+  }
+
+  return response;
 }
 
 /**
@@ -281,33 +294,31 @@ export function withErrorHandling(
 }
 
 /**
- * Create a successful response with consistent format
+ * Create a successful response with consistent format (unified)
  */
 export function apiSuccess<T>(
   data: T, 
   options: {
     status?: number;
+    requestId?: string;
     page?: number;
-    pageSize?: number;
-    totalCount?: number;
-    totalPages?: number;
+    pageSize?: number; // Deprecated: use limit
+    limit?: number;
+    totalCount?: number; // Deprecated: use total
+    total?: number;
   } = {}
-): NextResponse<ApiResponse<T>> {
-  const response: ApiResponse<T> = {
-    success: true,
-    data,
-    timestamp: new Date().toISOString()
-  };
-
-  // Add pagination if provided
-  if (options.page !== undefined) {
-    response.pagination = {
+): NextResponse<ApiSuccessResponse<T>> {
+  const limit = options.limit || options.pageSize || 10;
+  const total = options.total || options.totalCount || 0;
+  
+  const response = createSuccessResponse(data, {
+    requestId: options.requestId,
+    pagination: options.page !== undefined ? {
       page: options.page,
-      pageSize: options.pageSize || 10,
-      totalCount: options.totalCount || 0,
-      totalPages: options.totalPages || 0
-    };
-  }
+      limit,
+      total,
+    } : undefined
+  });
 
   return NextResponse.json(response, { status: options.status || 200 });
 }

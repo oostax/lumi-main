@@ -30,6 +30,18 @@
     "paths": {
       "@/*": [
         "./src/*"
+      ],
+      "@lumi/shared-types": [
+        "../../packages/shared-types/src"
+      ],
+      "@lumi/shared-utils": [
+        "../../packages/shared-utils/src"
+      ],
+      "@lumi/shared-ui": [
+        "../../packages/shared-ui/src"
+      ],
+      "@lumi/tenant-core": [
+        "../../packages/tenant-core/src"
       ]
     },
     "typeRoots": [

@@ -1,9 +1,9 @@
-// @ts-nocheck - отключаем проверку типов для этого файла
-import { createApiRoute, ApiHandler } from "@/lib/api-route";
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import bcrypt from "bcryptjs";
+import { logger } from '@/lib/production-logger';
+
 
 export async function POST(
   request: Request,
@@ -68,7 +68,7 @@ export async function POST(
     
     return NextResponse.json({ success: true });
   } catch (error) {
-    console.error("[CHANGE_PASSWORD]", error);
+    logger.error("[CHANGE_PASSWORD]", error);
     return new NextResponse("Internal error", { status: 500 });
   }
 } 

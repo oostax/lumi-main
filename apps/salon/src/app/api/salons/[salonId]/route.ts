@@ -1,11 +1,11 @@
-// @ts-nocheck - отключаем проверку типов для этого файла
-import { createApiRoute, ApiHandler } from "@/lib/api-route";
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { auth } from "@/lib/auth";
 import { serverCache } from "@/lib/server-cache";
 import { CacheProvider } from "@/lib/cache-provider";
+import { logger } from '@/lib/production-logger';
+
 
 // Ключи и настройки кэша
 const CACHE_KEY = (id: string) => `salon:${id}`;
@@ -56,7 +56,7 @@ export async function GET(
     const salon = await serverCache.get(
       CACHE_KEY(salonId),
       async () => {
-        console.log(`[SALON_GET] Cache miss for salon ID: ${salonId}`);
+        logger.info(`[SALON_GET] Cache miss for salon ID: ${salonId}`);
         
         // Выполняем запрос к базе данных
         return db.salon.findUnique({
@@ -107,7 +107,7 @@ export async function GET(
       }
     });
   } catch (error) {
-    console.error("[SALON_GET]", error);
+    logger.error("[SALON_GET]", error);
     return new NextResponse("Internal error", { status: 500 });
   }
 }
@@ -144,7 +144,7 @@ export async function PATCH(
     }
 
     const body = await req.json();
-    console.log('Received salon data:', body);
+    logger.info('Received salon data:', body);
     
     // Check if this is a partial update for openingHours only
     const isOpeningHoursUpdate = 
@@ -178,7 +178,7 @@ export async function PATCH(
       const validationResult = salonUpdateSchema.safeParse(body);
 
       if (!validationResult.success) {
-        console.error('Validation error:', validationResult.error.format());
+        logger.error('Validation error:', validationResult.error.format());
         return NextResponse.json(validationResult.error.format(), { status: 400 });
       }
 
@@ -227,7 +227,7 @@ export async function PATCH(
       return NextResponse.json(updatedSalon);
     }
   } catch (error) {
-    console.error("[SALON_PATCH]", error);
+    logger.error("[SALON_PATCH]", error);
     return new NextResponse("Internal error", { status: 500 });
   }
 }
@@ -280,7 +280,7 @@ export async function DELETE(
 
     // Check if salon has employees
     if (salon.employeeSalons && salon.employeeSalons.length > 0) {
-      console.log(`Salon has ${salon.employeeSalons.length} associated employees - deletion prevented`);
+      logger.info(`Salon has ${salon.employeeSalons.length} associated employees - deletion prevented`);
       return new NextResponse("Cannot delete salon with associated employees. Please remove employees from this salon first.", { status: 400 });
     }
 
@@ -298,7 +298,7 @@ export async function DELETE(
 
     return new NextResponse(null, { status: 204 });
   } catch (error) {
-    console.error("[SALON_DELETE]", error);
+    logger.error("[SALON_DELETE]", error);
     return new NextResponse("Internal error", { status: 500 });
   }
 } 

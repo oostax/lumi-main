@@ -1,7 +1,6 @@
-// @ts-nocheck - отключаем проверку типов для этого файла
 import { NextRequest } from "next/server";
 import { createApiRoute, ApiHandler } from "@/lib/api-route";
-import { ApiError, apiSuccess } from "@/lib/api-error";
+import { ApiError } from "@/lib/api-error";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { serverCache } from "@/lib/server-cache";
@@ -44,7 +43,7 @@ type DatabaseMetrics = {
 /**
  * GET handler for diagnostics
  */
-const getDiagnostics: ApiHandler = async (req: NextRequest, params: any) => {
+const getDiagnostics: ApiHandler = async (req: NextRequest, params: unknown) => {
   const session = await auth();
 
   // Only allow admins to access diagnostics

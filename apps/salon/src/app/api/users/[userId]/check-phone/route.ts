@@ -1,8 +1,8 @@
-// @ts-nocheck - отключаем проверку типов для этого файла
-import { createApiRoute, ApiHandler } from "@/lib/api-route";
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { logger } from '@/lib/production-logger';
+
 
 export async function GET(
   request: Request,
@@ -31,12 +31,12 @@ export async function GET(
     });
     
     if (!user) {
-      console.error(`[USER_PHONE_CHECK] User not found with ID: ${userId}`);
+      logger.error(`[USER_PHONE_CHECK] User not found with ID: ${userId}`);
       return NextResponse.json({ error: "User not found" }, { status: 404 });
     }
     
     // Add additional logging to debug
-    console.log(`[USER_PHONE_CHECK] Phone check for user ${userId} (${user.email}): ${user.phone || 'No phone'}`);
+    logger.info(`[USER_PHONE_CHECK] Phone check for user ${userId} (${user.email}): ${user.phone || 'No phone'}`);
     
     const hasPhone = !!user.phone && user.phone.trim() !== '';
     
@@ -47,7 +47,7 @@ export async function GET(
     });
     
   } catch (error) {
-    console.error("[USER_PHONE_CHECK]", error);
+    logger.error("[USER_PHONE_CHECK]", error);
     return NextResponse.json(
       { error: "Failed to check phone verification status" },
       { status: 500 }

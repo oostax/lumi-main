@@ -1,7 +1,7 @@
-// @ts-nocheck - отключаем проверку типов для этого файла
-import { createApiRoute, ApiHandler } from "@/lib/api-route";
 import { NextRequest, NextResponse } from "next/server";
 import { validatePasswordResetToken } from "@/lib/password-reset";
+import { logger } from '@/lib/production-logger';
+
 
 export async function GET(request: NextRequest) {
   const url = new URL(request.url);
@@ -28,7 +28,7 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json({ valid: true });
   } catch (error) {
-    console.error("Error validating token:", error);
+    logger.error("Error validating token:", error);
     return NextResponse.json(
       { error: "An error occurred while validating the token" },
       { status: 500 }

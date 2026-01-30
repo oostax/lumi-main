@@ -2,6 +2,29 @@ import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
+/**
+ * Calculate total revenue from all active subscriptions
+ */
+async function calculateTotalRevenue(): Promise<number> {
+  try {
+    const result = await prisma.company.aggregate({
+      where: {
+        status: { in: ['ACTIVE', 'TRIAL'] }
+      },
+      _sum: {
+        subscriptionPrice: true
+      }
+    });
+    
+    // Convert Decimal to number
+    const revenue = result._sum.subscriptionPrice;
+    return revenue ? Number(revenue) : 0;
+  } catch (error) {
+    console.error('Error calculating revenue:', error);
+    return 0;
+  }
+}
+
 // GET /api/companies/stats - Получить статистику по компаниям
 export async function GET(request: NextRequest) {
   try {
@@ -27,7 +50,7 @@ export async function GET(request: NextRequest) {
       activeCompanies,
       trialCompanies,
       suspendedCompanies,
-      totalRevenue: 0, // TODO: Подсчет выручки
+      totalRevenue: await calculateTotalRevenue(),
     };
 
     return NextResponse.json(stats);

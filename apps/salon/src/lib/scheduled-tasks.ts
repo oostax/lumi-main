@@ -117,7 +117,7 @@ async function maybeRunDailyReport() {
         const dayEnd = endOfDay(yesterday);
         
         // Get financial data for yesterday
-        const appointments = await prisma.appointment.findMany({
+        const appointments = await prisma.appointment.findMunknown({
           where: {
             salonId: salon.salonId,
             date: {
@@ -324,7 +324,8 @@ async function sendAppointmentReminders() {
     for (const appointment of appointments) {
       try {
         // Send reminder using the notification service
-        const notificationService = new (require('@/lib/notification-service').NotificationService)();
+        const { NotificationService } = await import('@/lib/notification-service');
+        const notificationService = new NotificationService();
         await notificationService.sendAppointmentReminder(appointment);
         results.push({ id: appointment.id, status: 'success' });
       } catch (error) {
@@ -502,7 +503,8 @@ async function checkForNoShows() {
         });
         
         // Send notification
-        const notificationService = new (require('@/lib/notification-service').NotificationService)();
+        const { NotificationService } = await import('@/lib/notification-service');
+        const notificationService = new NotificationService();
         await notificationService.notifyAppointmentChange(appointment, 'CONFIRMED');
         
         results.push({ id: appointment.id, status: 'marked-no-show' });
@@ -625,7 +627,7 @@ async function getAdminEmails(): Promise<string[]> {
 /**
  * Calculate weekly statistics
  */
-function calculateWeeklyStatistics(appointments: any[]): any {
+function calculateWeeklyStatistics(appointments: unknown[]): any {
   // Group by service category
   const serviceCategories: Record<string, { 
     count: number, 

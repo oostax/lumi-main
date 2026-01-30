@@ -14,6 +14,31 @@ function isLoggedIn(req: NextRequest): boolean {
 }
 
 export function middleware(req: NextRequest) {
+  // Add CORS headers for API routes
+  if (req.nextUrl.pathname.startsWith('/api/')) {
+    const response = NextResponse.next();
+    
+    // Allow requests from configured origins only
+    const origin = req.headers.get('origin');
+    const allowedOrigins = process.env.ALLOWED_ORIGINS?.split(',') || [];
+    
+    // In development, be more permissive
+    if (process.env.NODE_ENV === 'development') {
+      response.headers.set('Access-Control-Allow-Origin', origin || '*');
+    } else if (origin && allowedOrigins.includes(origin)) {
+      response.headers.set('Access-Control-Allow-Origin', origin);
+    }
+    
+    response.headers.set('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
+    response.headers.set('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+    response.headers.set('Access-Control-Allow-Credentials', 'true');
+    
+    // Handle preflight
+    if (req.method === 'OPTIONS') {
+      return new NextResponse(null, { status: 204, headers: response.headers });
+    }
+  }
+  
   const loggedIn = isLoggedIn(req);
   const isAuthPage = req.nextUrl.pathname === "/login";
 

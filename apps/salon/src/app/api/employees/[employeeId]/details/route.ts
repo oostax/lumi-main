@@ -1,7 +1,7 @@
-// @ts-nocheck - отключаем проверку типов для этого файла
-import { createApiRoute, ApiHandler } from "@/lib/api-route";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { logger } from '@/lib/production-logger';
+
 
 interface RouteParams {
   params: Promise<{
@@ -54,7 +54,7 @@ export async function GET(request: Request, { params }: RouteParams) {
       ]
     });
   } catch (error) {
-    console.error("Error fetching employee details:", error);
+    logger.error("Error fetching employee details:", error);
     return NextResponse.json(
       { error: "Ошибка при получении данных сотрудника" },
       { status: 500 }

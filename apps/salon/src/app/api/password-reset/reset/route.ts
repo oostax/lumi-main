@@ -1,10 +1,10 @@
-// @ts-nocheck - отключаем проверку типов для этого файла
-import { createApiRoute, ApiHandler } from "@/lib/api-route";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { hashPassword } from "@/lib/auth-utils";
 import { validatePasswordResetToken, removePasswordResetToken } from "@/lib/password-reset";
+import { logger } from '@/lib/production-logger';
+
 
 // Схема валидации
 const resetSchema = z.object({
@@ -55,7 +55,7 @@ export async function POST(request: NextRequest) {
       message: "Password has been reset successfully" 
     });
   } catch (error) {
-    console.error("Password reset error:", error);
+    logger.error("Password reset error:", error);
     return NextResponse.json(
       { error: "An error occurred while resetting the password" },
       { status: 500 }
