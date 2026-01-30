@@ -26,6 +26,7 @@ export async function middleware(request: NextRequest) {
   // First check query parameter, then resolve from subdomain/domain/header
   const url = request.nextUrl;
   const tenantFromQuery = url.searchParams.get('tenant');
+  const hostname = request.headers.get('host') || '';
   
   let tenantSlug: string;
   let strategy: string;
@@ -37,7 +38,6 @@ export async function middleware(request: NextRequest) {
       console.log(`[Tenant] Resolved from query parameter: ${tenantSlug}`);
     }
   } else {
-    const hostname = request.headers.get('host') || '';
     const resolved = tenantResolver.resolve({
       hostname,
       headers: Object.fromEntries(request.headers),
