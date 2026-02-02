@@ -506,6 +506,7 @@ export async function seedTenantDemoData(
     const siteSettingsData = {
       siteName: companyName,
       siteDescription: industryContent.description,
+      industry: industry || 'BEAUTY', // Add industry for UI adaptation
       primaryColor: '#FF6B35',
       secondaryColor: '#004E89',
       headerTitle: companyName,
