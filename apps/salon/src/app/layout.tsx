@@ -116,22 +116,7 @@ export default function RootLayout({
         </Script>
 
         {/* Скрипт для инъекции COMPANY_INDUSTRY в глобальный scope */}
-        <Script id="inject-compunknown-industry" strategy="beforeInteractive">
-          {`
-            (function() {
-              try {
-                // Получаем COMPANY_INDUSTRY из environment (переменная передаётся через next/config)
-                // Это значение было установлено при деплое на Vercel
-                window.__COMPANY_INDUSTRY__ = '${process.env.COMPANY_INDUSTRY || 'BEAUTY'}';
-                console.log('Injected COMPANY_INDUSTRY:', window.__COMPANY_INDUSTRY__);
-              } catch(e) {
-                console.error('Error injecting COMPANY_INDUSTRY:', e);
-                // Fallback to BEAUTY if injection fails
-                window.__COMPANY_INDUSTRY__ = 'BEAUTY';
-              }
-            })();
-          `}
-        </Script>
+        {/* Industry is now loaded from SiteSettings via tenant-config.ts */}
 
         {/* Инлайн скрипт для раннего обнаружения Telegram и применения стилей */}
         <Script id="telegram-webapp-detection" strategy="beforeInteractive">
