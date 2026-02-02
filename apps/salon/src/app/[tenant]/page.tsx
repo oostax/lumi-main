@@ -2,11 +2,12 @@
  * Tenant-specific entry point
  * URL format: /lux-beauty-studio, /fitzone-gym, etc.
  * 
- * This page redirects to home with tenant context
+ * This renders the home page with tenant context
  */
 
-import { redirect } from 'next/navigation';
 import { isValidTenantSlug } from '@lumi/tenant-core';
+import { notFound } from 'next/navigation';
+import HomePage from '../page';
 
 interface TenantPageProps {
   params: {
@@ -19,14 +20,13 @@ export default async function TenantPage({ params }: TenantPageProps) {
 
   // Validate tenant slug format
   if (!isValidTenantSlug(tenantSlug)) {
-    // Invalid tenant slug, redirect to home
-    redirect('/');
+    // Invalid tenant slug, show 404
+    notFound();
   }
 
-  // Don't redirect - just stay on this page
-  // The middleware already set the tenant context
-  // This allows the URL to remain /tenant-slug instead of /?tenant=...
-  redirect('/');
+  // Render the home page - tenant context is already set by middleware
+  // @ts-ignore - HomePage is a client component
+  return <HomePage />;
 }
 
 // Generate metadata for SEO
