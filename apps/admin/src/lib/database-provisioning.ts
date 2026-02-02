@@ -702,6 +702,22 @@ function getIndustryContent(industry: string) {
         ],
       };
     
+
+    case 'EDUCATION':
+      return {
+        description: 'Welcome to our Educational Center - Knowledge and skills development',
+        categories: [
+          { name: 'Courses', description: 'Educational courses and programs', icon: '📚' },
+          { name: 'Workshops', description: 'Practical workshops', icon: '🛠️' },
+          { name: 'Tutoring', description: 'Individual tutoring sessions', icon: '👨‍🏫' },
+        ],
+        services: [
+          { name: 'English Course', description: 'Beginner to Advanced English', price: 15000, duration: 90, categoryIndex: 0 },
+          { name: 'Programming Workshop', description: 'Web development basics', price: 20000, duration: 120, categoryIndex: 1 },
+          { name: 'Math Tutoring', description: 'Individual math lessons', price: 3000, duration: 60, categoryIndex: 2 },
+        ],
+      };
+
     case 'MEDICINE':
       return {
         description: 'Welcome to our Medical Clinic - Professional healthcare services',
