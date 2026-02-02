@@ -20,8 +20,8 @@ export const revalidate = 300; // 5 минут
 // Получение настроек сайта
 export async function GET(request: NextRequest) {
   try {
-    // Получаем tenant из environment variables (set per deployment branch)
-    const tenantSlug = process.env.TENANT_SLUG || null;
+    // Получаем tenant из headers (set by middleware) или environment variables
+    const tenantSlug = request.headers.get('x-tenant-slug') || process.env.TENANT_SLUG || null;
 
     logger.info(`[SITE_SETTINGS_GET] Request for tenant: ${tenantSlug || 'default'} (from env)`);
 
