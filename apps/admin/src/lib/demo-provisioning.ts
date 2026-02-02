@@ -1,6 +1,7 @@
 /**
  * Demo provisioning service
- * Creates demo instances on Vercel multi-tenant setup
+ * Creates demo instances with path-based routing on shared Vercel project
+ * URL format: lumi-demo.vercel.app/{tenant-slug}
  */
 
 import { PrismaClient, Company, DeploymentStage, HostingType, CompanyIndustry } from '@/generated/client';
@@ -16,7 +17,8 @@ export interface CreateDemoInput {
 
 /**
  * Create demo instance
- * Demo will be available at: {slug}.lumi-demo.vercel.app
+ * Demo will be available at: lumi-demo.vercel.app/{slug}
+ * All demos share the same Vercel deployment with tenant isolation via database schemas
  */
 export async function createDemo(input: CreateDemoInput): Promise<Company> {
   const { name, slug, industry, ownerEmail } = input;
@@ -60,8 +62,8 @@ export async function createDemo(input: CreateDemoInput): Promise<Company> {
       databaseUrl: process.env.DEMO_DATABASE_URL,
       databaseSchemaName: `tenant_${slug}`,
       
-      // URL will be: slug.lumi-demo.vercel.app
-      instanceUrl: `https://${slug}.lumi-demo.vercel.app`,
+      // Path-based URL: lumi-demo.vercel.app/slug
+      instanceUrl: `https://lumi-demo.vercel.app/${slug}`,
       
       // Trial dates
       trialStartedAt: now,
@@ -105,68 +107,24 @@ export async function createDemo(input: CreateDemoInput): Promise<Company> {
     throw error;
   }
 
-  // 2. Deploy to Vercel (individual deployment per tenant)
-  try {
-    console.log(`[Demo] Creating Vercel deployment: ${company.slug}`);
-    const { createVercelAPI } = await import('./vercel-api');
-    const vercelAPI = createVercelAPI();
+  // 2. Mark demo as active
+  // All demos use the same Vercel project (lumi-demo) with path-based routing
+  // No separate deployment needed per tenant
+  console.log(`[Demo] Demo created successfully: ${company.instanceUrl}`);
+  
+  company = await prisma.company.update({
+    where: { id: company.id },
+    data: {
+      deploymentStage: 'DEMO_ACTIVE',
+      deploymentStatus: 'DEPLOYED',
+    },
+  });
 
-    const SHARED_PROJECT_ID = 'prj_t0kBbLh8M3qYBQZ3uaQ6VFDsi3aj';
-
-    console.log(`[Demo] Getting latest deployment URL...`);
-    
-    // Get the latest deployment from the shared project
-    // Each demo will use the same deployment but with different tenant context
-    const deployments = await vercelAPI.getDeployments(SHARED_PROJECT_ID, {
-      limit: 1,
-      target: 'production',
-    });
-    
-    if (deployments.length === 0) {
-      throw new Error('No ready deployment found. Please wait for the project to deploy first.');
-    }
-    
-    const latestDeployment = deployments[0];
-    
-    // Generate unique URL with query parameter for tenant
-    const baseUrl = `https://${latestDeployment.url}`;
-    const deploymentUrl = `${baseUrl}?tenant=${company.slug}`;
-    
-    console.log(`[Demo] Using deployment: ${baseUrl}`);
-    console.log(`[Demo] Tenant URL: ${deploymentUrl}`);
-
-    company = await prisma.company.update({
-      where: { id: company.id },
-      data: {
-        vercelProjectId: SHARED_PROJECT_ID,
-        vercelDeploymentId: latestDeployment.uid,
-        instanceUrl: deploymentUrl,
-        deploymentStage: 'DEMO_ACTIVE',
-        deploymentStatus: 'DEPLOYED',
-        deploymentTarget: 'VERCEL',
-      },
-    });
-
-    console.log(`✅ Demo deployed: ${deploymentUrl}`);
-    console.log(`   Deployment will be ready in ~2-3 minutes`);
-    return company;
-    
-  } catch (error) {
-    console.error(`[Demo] Vercel deployment failed:`, error);
-    
-    // Mark as active (DB is ready, just deployment failed)
-    await prisma.company.update({
-      where: { id: company.id },
-      data: {
-        deploymentStage: 'DEMO_ACTIVE',
-        deploymentStatus: 'FAILED',
-      },
-    });
-
-    // Don't throw - DB is provisioned, just log the Vercel error
-    console.warn(`[Demo] Continuing without Vercel deployment...`);
-    return company;
-  }
+  console.log(`✅ Demo is ready: ${company.instanceUrl}`);
+  console.log(`   Database provisioned with ${company.industry} data`);
+  console.log(`   Expires in 7 days`);
+  
+  return company;
 }
 
 /**

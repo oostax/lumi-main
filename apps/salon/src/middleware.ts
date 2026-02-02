@@ -23,7 +23,7 @@ export async function middleware(request: NextRequest) {
   const path = request.nextUrl.pathname;
   
   // === TENANT RESOLUTION ===
-  // First check query parameter, then cookie, then resolve from subdomain/domain/header
+  // Priority: Query param → Path → Cookie → Subdomain/Domain/Header
   const url = request.nextUrl;
   const tenantFromQuery = url.searchParams.get('tenant');
   const tenantFromCookie = request.cookies.get('x-tenant-slug')?.value;
@@ -32,26 +32,59 @@ export async function middleware(request: NextRequest) {
   let tenantSlug: string | undefined;
   let strategy: string;
   
+  // 1. Check query parameter first
   if (tenantFromQuery) {
     tenantSlug = tenantFromQuery;
     strategy = 'query';
     if (process.env.NODE_ENV === 'development') {
       console.log(`[Tenant] Resolved from query parameter: ${tenantSlug}`);
     }
-  } else if (tenantFromCookie) {
-    tenantSlug = tenantFromCookie;
-    strategy = 'cookie';
-    if (process.env.NODE_ENV === 'development') {
-      console.log(`[Tenant] Resolved from cookie: ${tenantSlug}`);
+  } 
+  // 2. Check path-based routing: /tenant-slug/...
+  else {
+    // Extract tenant from first path segment
+    // Pattern: /lux-beauty-studio OR /lux-beauty-studio/dashboard
+    const pathMatch = path.match(/^\/([a-z][a-z0-9-]{2,62})(\/|$)/);
+    
+    if (pathMatch && pathMatch[1]) {
+      const potentialTenant = pathMatch[1];
+      
+      // Check if it's NOT a system/app route
+      const systemRoutes = [
+        'api', 'login', 'register', 'about', 'contact', 'terms', 'privacy',
+        'dashboard', 'admin', 'booking', 'appointments', 'stylists', 
+        'employee', 'employee-dashboard', 'phone-entry', 'forgot-password',
+        'services', 'examples', 'reviews', '_next', 'favicon.ico', 'images'
+      ];
+      
+      if (!systemRoutes.includes(potentialTenant)) {
+        tenantSlug = potentialTenant;
+        strategy = 'path';
+        if (process.env.NODE_ENV === 'development') {
+          console.log(`[Tenant] Resolved from path: ${tenantSlug}`);
+        }
+      }
     }
-  } else {
-    const resolved = tenantResolver.resolve({
-      hostname,
-      headers: Object.fromEntries(request.headers),
-      pathname: path,
-    });
-    tenantSlug = resolved.tenantSlug;
-    strategy = resolved.strategy || 'unknown';
+    
+    // 3. Fall back to cookie if path doesn't contain tenant
+    if (!tenantSlug && tenantFromCookie) {
+      tenantSlug = tenantFromCookie;
+      strategy = 'cookie';
+      if (process.env.NODE_ENV === 'development') {
+        console.log(`[Tenant] Resolved from cookie: ${tenantSlug}`);
+      }
+    }
+    
+    // 4. Last resort: subdomain/domain/header
+    if (!tenantSlug) {
+      const resolved = tenantResolver.resolve({
+        hostname,
+        headers: Object.fromEntries(request.headers),
+        pathname: path,
+      });
+      tenantSlug = resolved.tenantSlug;
+      strategy = resolved.strategy || 'unknown';
+    }
   }
 
   // Create response (will be modified)
