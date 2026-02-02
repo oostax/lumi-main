@@ -169,10 +169,8 @@ export function SiteSettingsProvider({
   const getInitialSettings = (): SiteSettings => {
     // Получаем industry из window или используем BEAUTY по умолчанию
     let industry = "BEAUTY";
-    if (typeof window !== 'undefined' && (window as any).__COMPANY_INDUSTRY__) {
-      industry = (window as any).__COMPANY_INDUSTRY__;
-    }
-    // Генерируем адаптивные дефолты для выбранной индустрии
+    // Industry will be loaded from SiteSettings after API fetch
+    // Just use default for initial render
     return getDefaultSettings(industry);
   };
   
@@ -268,10 +266,8 @@ export function SiteSettingsProvider({
           ...financialSettings // Приоритет данных организации из финансовых настроек
         };
         
-        // Проверяем если COMPANY_INDUSTRY был установлен из environment (он имеет приоритет)
-        if (typeof window !== 'undefined' && (window as any).__COMPANY_INDUSTRY__) {
-          mergedSettings.industry = (window as any).__COMPANY_INDUSTRY__;
-        }
+        // Industry is now taken from SiteSettings.data.industry (from API response)
+        // No need to override from window.__COMPANY_INDUSTRY__
         
         // Обновляем состояние
         setSettings(mergedSettings);
