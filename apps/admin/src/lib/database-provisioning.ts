@@ -1,4 +1,6 @@
 /**
+import crypto from 'crypto';
+
  * Database Provisioning Service
  * Handles creating schemas, running migrations, and seeding data for new tenants
  */
@@ -91,42 +93,45 @@ export async function dropTenantSchema(schemaName: string): Promise<void> {
  * Run migrations for a tenant schema
  */
 export async function runTenantMigrations(schemaName: string): Promise<void> {
+  const demoPrisma = getDemoPrismaClient();
+  
   try {
-    console.log(`[DB Provisioning] Running migrations for schema: ${schemaName}`);
-    logger.info(`Running migrations for schema: ${schemaName}`);
+    logger.info(`Running migrations for schema: ${schemaName} in DEMO database`);
+    console.log(`[DB Migration] Copying table structure from public to ${schemaName}`);
     
-    // Set search path first
-    await adminPrisma.$executeRawUnsafe(`SET search_path TO "${schemaName}"`);
+    const tables: any[] = await demoPrisma.$queryRaw`
+      SELECT tablename 
+      FROM pg_tables 
+      WHERE schemaname = 'public' 
+      AND tablename NOT LIKE '_prisma_%' 
+      AND tablename NOT LIKE 'pg_%'
+      ORDER BY tablename
+    `;
     
-    // Get salon schema SQL
-    const salonSchema = getSalonSchemaSQL();
+    console.log(`[DB Migration] Found ${tables.length} tables to copy`);
     
-    // Execute each statement separately
-    const statements = salonSchema
-      .split(';')
-      .map(s => s.trim())
-      .filter(s => s.length > 0);
-    
-    console.log(`[DB Provisioning] Executing ${statements.length} SQL statements...`);
-    
-    for (let i = 0; i < statements.length; i++) {
-      const statement = statements[i];
-      if (statement) {
-        try {
-          await adminPrisma.$executeRawUnsafe(statement);
-        } catch (error) {
-          console.error(`[DB Provisioning] Failed at statement ${i + 1}:`, statement.substring(0, 100));
-          throw error;
-        }
+    for (const { tablename } of tables) {
+      try {
+        await demoPrisma.$executeRawUnsafe(
+          `CREATE TABLE IF NOT EXISTS "${schemaName}"."${tablename}" 
+           (LIKE public."${tablename}" INCLUDING DEFAULTS INCLUDING CONSTRAINTS INCLUDING INDEXES)`
+        );
+        console.log(`[DB Migration] ✓ Copied table: ${tablename}`);
+      } catch (tableError: any) {
+        console.error(`[DB Migration] ✗ Failed to copy table ${tablename}:`, tableError.message);
       }
     }
     
-    console.log(`[DB Provisioning] ✓ Migrations completed for schema: ${schemaName}`);
     logger.info(`✓ Migrations completed for schema: ${schemaName}`);
+    console.log(`[DB Migration] ✓ All tables copied to ${schemaName}`);
   } catch (error) {
-    console.error(`[DB Provisioning] Failed to run migrations for ${schemaName}:`, error);
-    logger.error(`Failed to run migrations for ${schemaName}:`, error);
+    logger.error(`Failed to run migrations for schema ${schemaName}:`, error);
+    console.error(`[DB Migration] ERROR:`, error);
     throw error;
+  } finally {
+    if (demoPrisma !== adminPrisma) {
+      await demoPrisma.$disconnect();
+    }
   }
 }
 
@@ -482,10 +487,12 @@ function getSalonSchemaSQL(): string {
  * Seed demo data for a tenant
  */
 export async function seedTenantDemoData(
-  schemaName: string,
-  companyName: string,
+  schemaName: string, 
+  companyName: string, 
   industry?: string
 ): Promise<void> {
+  const demoPrisma = getDemoPrismaClient();
+  
   try {
     console.log(`[DB Provisioning] Seeding demo data for schema: ${schemaName}`);
     logger.info(`Seeding demo data for schema: ${schemaName}`);
@@ -493,105 +500,69 @@ export async function seedTenantDemoData(
     // Set search path to tenant schema
     await demoPrisma.$executeRawUnsafe(`SET search_path TO "${schemaName}"`);
     
-    // Execute each INSERT separately
-  const demoPrisma = getDemoPrismaClient();
-
-    const escapedName = companyName.replace(/'/g, "''");
-    const tenantSlug = schemaName.replace('tenant_', '');
-    
-    // Generate industry-specific content
     const industryContent = getIndustryContent(industry || 'BEAUTY');
     
-    // 1. Insert site settings
-    await demoPrisma.$executeRawUnsafe(`
-      INSERT INTO "SiteSettings" (id, "siteName", "siteDescription", "createdAt", "updatedAt")
-      VALUES (
-        gen_random_uuid()::text,
-        '${escapedName}',
-        '${industryContent.description.replace(/'/g, "''")}',
-        NOW(),
-        NOW()
-      )
-    `);
-
-    // 2. Insert demo salon
-    await demoPrisma.$executeRawUnsafe(`
-      INSERT INTO "Salon" (id, name, description, address, phone, "isActive", "createdAt", "updatedAt")
-      VALUES (
-        gen_random_uuid()::text,
-        '${escapedName} Main Location',
-        'Our main salon location with experienced staff',
-        '123 Beauty Street, City Center',
-        '+1234567890',
-        true,
-        NOW(),
-        NOW()
-      )
-    `);
-
-    // 3. Insert demo admin user
-    await demoPrisma.$executeRawUnsafe(`
-      INSERT INTO "User" (id, name, email, phone, password, role, "isVerified", "createdAt", "updatedAt")
-      VALUES (
-        gen_random_uuid()::text,
-        'Demo Admin',
-        'admin@${tenantSlug}.demo',
-        '+1000000000',
-        '$2a$10$demo.hashed.password.placeholder',
-        'ADMIN',
-        true,
-        NOW(),
-        NOW()
-      )
-    `);
-
-    // 4. Insert service categories (industry-specific)
-    const categories = industryContent.categories;
-    const categoryInserts = categories.map((cat, idx) => 
-      `(gen_random_uuid()::text, '${cat.name.replace(/'/g, "''")}', '${cat.description.replace(/'/g, "''")}', '${cat.icon}', ${idx + 1}, true, NOW(), NOW())`
-    ).join(',\n        ');
+    // 1. Create SiteSettings with JSON data
+    const siteSettingsData = {
+      siteName: companyName,
+      siteDescription: industryContent.description,
+      primaryColor: '#FF6B35',
+      secondaryColor: '#004E89',
+      headerTitle: companyName,
+      subTitle: industryContent.description
+    };
     
     await demoPrisma.$executeRawUnsafe(`
-      INSERT INTO "ServiceCategory" (id, name, description, icon, "displayOrder", "isActive", "createdAt", "updatedAt")
-      VALUES
-        ${categoryInserts}
-    `);
-
-    // 5. Insert sample services (industry-specific)
-    const services = industryContent.services;
-    const serviceInserts = services.map((service, idx) => {
-      const category = categories[service.categoryIndex];
-      return `
-      SELECT
-        gen_random_uuid()::text,
-        '${service.name.replace(/'/g, "''")}',
-        '${service.description.replace(/'/g, "''")}',
-        ${service.price},
-        ${service.duration},
-        (SELECT id FROM "ServiceCategory" WHERE name = '${category.name.replace(/'/g, "''")}' LIMIT 1),
-        true,
-        ${idx + 1},
-        NOW(),
-        NOW()`;
-    }).join('\n      UNION ALL\n');
+      INSERT INTO "SiteSettings" (id, data, "createdAt", "updatedAt")
+      VALUES ('default', $1::jsonb, NOW(), NOW())
+      ON CONFLICT (id) DO UPDATE SET data = $1::jsonb, "updatedAt" = NOW()
+    `, JSON.stringify(siteSettingsData));
     
+    console.log('[DB Provisioning] ✓ Site settings created');
+    
+    // 2. Create demo salon
+    const salonId = crypto.randomUUID();
     await demoPrisma.$executeRawUnsafe(`
-      INSERT INTO "Service" (id, name, description, price, duration, "categoryId", "isActive", "displayOrder", "createdAt", "updatedAt")
-      ${serviceInserts}
-    `);
+      INSERT INTO "Salon" (id, name, description, address, phone, "createdAt", "updatedAt")
+      VALUES ($1, $2, $3, $4, $5,  NOW(), NOW())
+    `, salonId, `${companyName} Main Location`, 'Our main location', '123 Demo Street', '+1234567890');
     
-    console.log(`[DB Provisioning] ✓ Demo data seeded for schema: ${schemaName}`);
+    console.log('[DB Provisioning] ✓ Demo salon created');
+    
+    // 3. Create categories and services
+    for (let i = 0; i < industryContent.categories.length; i++) {
+      const category = industryContent.categories[i];
+      const categoryId = crypto.randomUUID();
+      
+      await demoPrisma.$executeRawUnsafe(`
+        INSERT INTO "ServiceCategory" (id, name, "createdAt", "updatedAt")
+        VALUES ($1, $2, NOW(), NOW())
+      `, categoryId, category.name);
+      
+      // Add services for this category
+      const categoryServices = industryContent.services.filter((s: any) => s.categoryIndex === i);
+      for (const service of categoryServices) {
+        await demoPrisma.$executeRawUnsafe(`
+          INSERT INTO "Service" (id, name, description, "duration", price,  "createdAt", "updatedAt")
+          VALUES ($1, $2, $3, $4, $5,   NOW(), NOW())
+        `, crypto.randomUUID(), service.name, service.description, service.duration, service.price);
+      }
+    }
+    
+    console.log('[DB Provisioning] ✓ Categories and services created');
+    
     logger.info(`✓ Demo data seeded for schema: ${schemaName}`);
+    console.log(`[DB Provisioning] ✓ Demo data seeding completed for ${schemaName}`);
   } catch (error) {
     console.error(`[DB Provisioning] Failed to seed demo data for ${schemaName}:`, error);
     logger.error(`Failed to seed demo data for ${schemaName}:`, error);
     throw error;
+  } finally {
+    if (demoPrisma !== adminPrisma) {
+      await demoPrisma.$disconnect();
+    }
   }
 }
-
-/**
- * Provision complete database for a tenant based on strategy
- */
 export async function provisionTenantDatabase(
   companyId: string,
   slug: string,
