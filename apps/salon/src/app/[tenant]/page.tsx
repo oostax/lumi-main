@@ -23,9 +23,10 @@ export default async function TenantPage({ params }: TenantPageProps) {
     redirect('/');
   }
 
-  // Redirect to home with tenant in query parameter
-  // Middleware will set the cookie automatically
-  redirect(`/?tenant=${tenantSlug}`);
+  // Don't redirect - just stay on this page
+  // The middleware already set the tenant context
+  // This allows the URL to remain /tenant-slug instead of /?tenant=...
+  redirect('/');
 }
 
 // Generate metadata for SEO
