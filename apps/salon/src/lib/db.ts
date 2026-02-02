@@ -19,6 +19,9 @@ if (process.env.NODE_ENV !== "production") globalThis.tenantPrismaClients = tena
 /**
  * Get a Prisma client configured for a specific tenant schema
  * Uses connection pooling and caching to avoid creating multiple clients
+ * 
+ * IMPORTANT: This returns a client with search_path set via $extends
+ * All queries will automatically use the tenant schema
  */
 export function getPrismaForTenant(tenantSlug: string | null): PrismaClient {
   // If no tenant, return default client
@@ -33,10 +36,32 @@ export function getPrismaForTenant(tenantSlug: string | null): PrismaClient {
     return tenantClients.get(tenantSlug)!;
   }
 
-  // For now, return default client and set search_path manually in queries
-  // This is simpler and more reliable than Prisma extensions
-  console.log(`[DB] Using default client for tenant: ${tenantSlug} (will set search_path per query)`);
-  return db;
+  // Create new client with tenant schema extension
+  const schemaName = `tenant_${tenantSlug}`;
+  console.log(`[DB] Creating new Prisma client for tenant: ${tenantSlug}, schema: ${schemaName}`);
+  
+  // Use Prisma extension to set search_path for all queries
+  const tenantClient = db.$extends({
+    query: {
+      $allModels: {
+        async $allOperations({ operation, model, args, query }) {
+          // Set search_path before each query
+          await db.$executeRawUnsafe(`SET search_path TO "${schemaName}"`);
+          try {
+            return await query(args);
+          } finally {
+            // Reset to public after query
+            await db.$executeRawUnsafe(`SET search_path TO "public"`);
+          }
+        },
+      },
+    },
+  }) as unknown as PrismaClient;
+
+  // Cache the client
+  tenantClients.set(tenantSlug, tenantClient);
+  
+  return tenantClient;
 }
 
 /**
