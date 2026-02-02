@@ -9,6 +9,26 @@ import { logger } from './logger';
 const adminPrisma = new PrismaClient();
 
 /**
+ * Get Prisma client for demo database (where tenant schemas are created)
+ */
+function getDemoPrismaClient(): PrismaClient {
+  const demoUrl = process.env.DEMO_DATABASE_URL;
+  if (!demoUrl) {
+    console.warn('[DB Provisioning] DEMO_DATABASE_URL not set, using DATABASE_URL');
+    return adminPrisma;
+  }
+  
+  // Create new client for demo database
+  return new PrismaClient({
+    datasources: {
+      db: {
+        url: demoUrl,
+      },
+    },
+  });
+}
+
+/**
  * Get the connection URL for admin database
  */
 function getAdminDatabaseUrl(): string {
@@ -23,12 +43,14 @@ function getAdminDatabaseUrl(): string {
  * Create a new schema for a tenant in the shared database
  */
 export async function createTenantSchema(schemaName: string): Promise<void> {
+  const demoPrisma = getDemoPrismaClient();
+  
   try {
-    console.log(`[DB Provisioning] Creating schema: ${schemaName}`);
-    logger.info(`Creating schema: ${schemaName}`);
+    console.log(`[DB Provisioning] Creating schema: ${schemaName} in DEMO database`);
+    logger.info(`Creating schema: ${schemaName} in DEMO database`);
     
-    // Create schema
-    await adminPrisma.$executeRawUnsafe(`CREATE SCHEMA IF NOT EXISTS "${schemaName}"`);
+    // Create schema in demo database
+    await demoPrisma.$executeRawUnsafe(`CREATE SCHEMA IF NOT EXISTS "${schemaName}"`);
     
     console.log(`[DB Provisioning] ✓ Schema created: ${schemaName}`);
     logger.info(`✓ Schema created: ${schemaName}`);
@@ -36,6 +58,10 @@ export async function createTenantSchema(schemaName: string): Promise<void> {
     console.error(`[DB Provisioning] Failed to create schema ${schemaName}:`, error);
     logger.error(`Failed to create schema ${schemaName}:`, error);
     throw error;
+  } finally {
+    if (demoPrisma !== adminPrisma) {
+      await demoPrisma.$disconnect();
+    }
   }
 }
 
@@ -43,15 +69,21 @@ export async function createTenantSchema(schemaName: string): Promise<void> {
  * Drop a tenant schema (used for cleanup)
  */
 export async function dropTenantSchema(schemaName: string): Promise<void> {
+  const demoPrisma = getDemoPrismaClient();
+  
   try {
-    logger.info(`Dropping schema: ${schemaName}`);
+    logger.info(`Dropping schema: ${schemaName} from DEMO database`);
     
-    await adminPrisma.$executeRawUnsafe(`DROP SCHEMA IF EXISTS "${schemaName}" CASCADE`);
+    await demoPrisma.$executeRawUnsafe(`DROP SCHEMA IF EXISTS "${schemaName}" CASCADE`);
     
     logger.info(`✓ Schema dropped: ${schemaName}`);
   } catch (error) {
     logger.error(`Failed to drop schema ${schemaName}:`, error);
     throw error;
+  } finally {
+    if (demoPrisma !== adminPrisma) {
+      await demoPrisma.$disconnect();
+    }
   }
 }
 
@@ -459,9 +491,11 @@ export async function seedTenantDemoData(
     logger.info(`Seeding demo data for schema: ${schemaName}`);
     
     // Set search path to tenant schema
-    await adminPrisma.$executeRawUnsafe(`SET search_path TO "${schemaName}"`);
+    await demoPrisma.$executeRawUnsafe(`SET search_path TO "${schemaName}"`);
     
     // Execute each INSERT separately
+  const demoPrisma = getDemoPrismaClient();
+
     const escapedName = companyName.replace(/'/g, "''");
     const tenantSlug = schemaName.replace('tenant_', '');
     
@@ -469,7 +503,7 @@ export async function seedTenantDemoData(
     const industryContent = getIndustryContent(industry || 'BEAUTY');
     
     // 1. Insert site settings
-    await adminPrisma.$executeRawUnsafe(`
+    await demoPrisma.$executeRawUnsafe(`
       INSERT INTO "SiteSettings" (id, "siteName", "siteDescription", "createdAt", "updatedAt")
       VALUES (
         gen_random_uuid()::text,
@@ -481,7 +515,7 @@ export async function seedTenantDemoData(
     `);
 
     // 2. Insert demo salon
-    await adminPrisma.$executeRawUnsafe(`
+    await demoPrisma.$executeRawUnsafe(`
       INSERT INTO "Salon" (id, name, description, address, phone, "isActive", "createdAt", "updatedAt")
       VALUES (
         gen_random_uuid()::text,
@@ -496,7 +530,7 @@ export async function seedTenantDemoData(
     `);
 
     // 3. Insert demo admin user
-    await adminPrisma.$executeRawUnsafe(`
+    await demoPrisma.$executeRawUnsafe(`
       INSERT INTO "User" (id, name, email, phone, password, role, "isVerified", "createdAt", "updatedAt")
       VALUES (
         gen_random_uuid()::text,
@@ -517,7 +551,7 @@ export async function seedTenantDemoData(
       `(gen_random_uuid()::text, '${cat.name.replace(/'/g, "''")}', '${cat.description.replace(/'/g, "''")}', '${cat.icon}', ${idx + 1}, true, NOW(), NOW())`
     ).join(',\n        ');
     
-    await adminPrisma.$executeRawUnsafe(`
+    await demoPrisma.$executeRawUnsafe(`
       INSERT INTO "ServiceCategory" (id, name, description, icon, "displayOrder", "isActive", "createdAt", "updatedAt")
       VALUES
         ${categoryInserts}
@@ -541,7 +575,7 @@ export async function seedTenantDemoData(
         NOW()`;
     }).join('\n      UNION ALL\n');
     
-    await adminPrisma.$executeRawUnsafe(`
+    await demoPrisma.$executeRawUnsafe(`
       INSERT INTO "Service" (id, name, description, price, duration, "categoryId", "isActive", "displayOrder", "createdAt", "updatedAt")
       ${serviceInserts}
     `);
